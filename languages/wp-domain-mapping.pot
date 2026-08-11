@@ -1,0 +1,1759 @@
+# Copyright (C) 2026 WPDomain.com
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: WP Domain Mapping 2.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-domain-mapping\n"
+"POT-Creation-Date: 2026-08-12 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: wp-domain-mapping\n"
+"X-Generator: WP-CLI 2.12.0\n"
+
+#. Plugin Name of the plugin
+#: wp-domain-mapping.php
+msgid "WP Domain Mapping"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: wp-domain-mapping.php
+msgid "https://wenpai.org/plugins/wp-domain-mapping/"
+msgstr ""
+
+#. Description of the plugin
+#: wp-domain-mapping.php
+msgid ""
+"Map any site on a WordPress website to another domain with enhanced "
+"management features."
+msgstr ""
+
+#. Author of the plugin
+#: wp-domain-mapping.php
+msgid "WPDomain.com"
+msgstr ""
+
+#. Author URI of the plugin
+#: wp-domain-mapping.php
+msgid "https://wpdomain.com/"
+msgstr ""
+
+#: admin/domains-page.php:18 admin/pages.php:21 admin/settings-page.php:39
+#, php-format
+msgid "Version: %s"
+msgstr ""
+
+#: admin/domains-page.php:21 admin/pages.php:24 admin/settings-page.php:42
+msgid "Document"
+msgstr ""
+
+#: admin/domains-page.php:24 admin/pages.php:27 admin/settings-page.php:45
+msgid "Support"
+msgstr ""
+
+#: admin/domains-page.php:29
+msgid "Edit Domain"
+msgstr ""
+
+#: admin/domains-page.php:29 admin/templates.php:386 admin/user-page.php:43
+msgid "Add New Domain"
+msgstr ""
+
+#: admin/domains-page.php:36 admin/domains-page.php:307
+#: includes/admin-ui.php:32 includes/admin-ui.php:130
+#: includes/admin-ui.php:323 includes/class-site-id.php:115
+#: includes/class-tools.php:160
+msgid "Site ID"
+msgstr ""
+
+#: admin/domains-page.php:46 includes/admin-ui.php:42
+#, php-format
+msgid ""
+"Not sure about Site ID? <a href=\"%s\" target=\"_blank\">View all sites</a> "
+"to find the ID."
+msgstr ""
+
+#: admin/domains-page.php:57 admin/domains-page.php:309
+#: admin/logs-table.php:73 admin/pages.php:984 admin/templates.php:393
+#: admin/templates.php:429 admin/templates.php:578 admin/user-page.php:50
+#: admin/user-page.php:86 includes/admin-ui.php:53 includes/admin-ui.php:132
+#: includes/admin-ui.php:322 includes/class-health.php:251
+msgid "Domain"
+msgstr ""
+
+#: admin/domains-page.php:62 admin/templates.php:398 admin/user-page.php:55
+#: includes/admin-ui.php:58
+msgid "Enter the domain without http:// or https:// (e.g., example.com)"
+msgstr ""
+
+#: admin/domains-page.php:67 admin/domains-page.php:310
+#: admin/templates.php:430 admin/user-page.php:87 includes/admin-ui.php:63
+#: includes/admin-ui.php:133 includes/class-admin.php:281
+#: includes/class-admin.php:302
+msgid "Primary"
+msgstr ""
+
+#: admin/domains-page.php:71 includes/admin-ui.php:67
+msgid "Set as the primary domain for this site"
+msgstr ""
+
+#: admin/domains-page.php:78 admin/domains-page.php:368
+#: includes/admin-ui.php:74 includes/admin-ui.php:233
+msgid "Warning! Primary domains are currently disabled in network settings."
+msgstr ""
+
+#: admin/domains-page.php:85 includes/admin-ui.php:81
+msgid "Update Domain"
+msgstr ""
+
+#: admin/domains-page.php:86 admin/templates.php:417 admin/user-page.php:74
+#: includes/admin-ui.php:82
+msgid "Add Domain"
+msgstr ""
+
+#: admin/domains-page.php:90 includes/admin-ui.php:86
+msgid "Cancel"
+msgstr ""
+
+#: admin/domains-page.php:98
+msgid "Search & Filter Domains"
+msgstr ""
+
+#: admin/domains-page.php:103
+msgid "Domain:"
+msgstr ""
+
+#: admin/domains-page.php:108
+msgid "Site ID:"
+msgstr ""
+
+#: admin/domains-page.php:113
+msgid "Primary:"
+msgstr ""
+
+#: admin/domains-page.php:115
+msgid "All"
+msgstr ""
+
+#: admin/domains-page.php:117 admin/domains-page.php:339
+#: admin/templates.php:446 admin/user-page.php:103 includes/admin-ui.php:162
+msgid "Yes"
+msgstr ""
+
+#: admin/domains-page.php:120 admin/domains-page.php:342
+#: includes/admin-ui.php:165
+msgid "No"
+msgstr ""
+
+#: admin/domains-page.php:126 admin/logs-table.php:31
+msgid "Filter"
+msgstr ""
+
+#: admin/domains-page.php:129 admin/logs-table.php:35
+msgid "Clear"
+msgstr ""
+
+#: admin/domains-page.php:140 admin/pages.php:289 admin/settings-page.php:175
+#: admin/templates.php:73 includes/class-admin.php:382
+msgid "Manage Domains"
+msgstr ""
+
+#: admin/domains-page.php:143
+msgid "Domain Logs"
+msgstr ""
+
+#. translators: %s: number of items
+#: admin/domains-page.php:217
+#, php-format
+msgid "%s item"
+msgid_plural "%s items"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: IDN warning message
+#: admin/domains-page.php:230
+#, php-format
+msgid "<strong>Note:</strong> %s"
+msgstr ""
+
+#: admin/domains-page.php:245 includes/class-admin.php:273
+msgid "Domain Statistics"
+msgstr ""
+
+#: admin/domains-page.php:249 includes/class-admin.php:277
+msgid "Total Domains"
+msgstr ""
+
+#: admin/domains-page.php:253
+msgid "Primary Domains"
+msgstr ""
+
+#: admin/domains-page.php:257
+msgid "Sites with Mapped Domains"
+msgstr ""
+
+#: admin/domains-page.php:280 admin/pages.php:1069 admin/templates.php:744
+#: includes/admin-ui.php:103 includes/class-admin.php:667
+#: includes/class-health.php:417
+msgid "No domains found."
+msgstr ""
+
+#: admin/domains-page.php:292 includes/admin-ui.php:115
+msgid "Select bulk action"
+msgstr ""
+
+#: admin/domains-page.php:294 includes/admin-ui.php:117
+msgid "Bulk Actions"
+msgstr ""
+
+#: admin/domains-page.php:295 admin/domains-page.php:355
+#: admin/templates.php:462 admin/user-page.php:119 includes/admin-ui.php:118
+#: includes/admin-ui.php:178
+msgid "Delete"
+msgstr ""
+
+#: admin/domains-page.php:297 includes/admin-ui.php:120
+msgid "Apply"
+msgstr ""
+
+#: admin/domains-page.php:308 includes/admin-ui.php:131
+msgid "Site Name"
+msgstr ""
+
+#: admin/domains-page.php:311 admin/pages.php:990 admin/templates.php:431
+#: admin/templates.php:584 admin/user-page.php:88 includes/admin-ui.php:134
+#: includes/class-health.php:257
+msgid "Actions"
+msgstr ""
+
+#: admin/domains-page.php:316 admin/pages.php:998 admin/templates.php:592
+#: includes/admin-ui.php:139 includes/class-admin.php:357
+#: includes/class-health.php:265
+msgid "Unknown"
+msgstr ""
+
+#: admin/domains-page.php:349 includes/admin-ui.php:172
+msgid "Edit"
+msgstr ""
+
+#: admin/domains-page.php:385 includes/admin-ui.php:305
+msgid ""
+"Domain mapping logs table is missing. Please deactivate and reactivate the "
+"plugin."
+msgstr ""
+
+#: admin/domains-page.php:421
+msgid "No domain mapping logs available."
+msgstr ""
+
+#: admin/logs-table.php:21
+msgid "Filter by action"
+msgstr ""
+
+#: admin/logs-table.php:23
+msgid "All actions"
+msgstr ""
+
+#. translators: %s: number of items
+#: admin/logs-table.php:59 admin/logs-table.php:156
+#, php-format
+msgid "%s log entry"
+msgid_plural "%s log entries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/logs-table.php:71 includes/admin-ui.php:320
+msgid "User"
+msgstr ""
+
+#: admin/logs-table.php:72 includes/admin-ui.php:321
+msgid "Action"
+msgstr ""
+
+#: admin/logs-table.php:74 admin/pages.php:985 admin/templates.php:579
+#: includes/class-health.php:252
+msgid "Site"
+msgstr ""
+
+#: admin/logs-table.php:75
+msgid "Date"
+msgstr ""
+
+#: admin/logs-table.php:88 includes/admin-ui.php:330
+#, php-format
+msgid "User #%d"
+msgstr ""
+
+#: admin/logs-table.php:102
+#, php-format
+msgid "Site #%d"
+msgstr ""
+
+#. translators: %s: time ago
+#: admin/logs-table.php:128
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: admin/pages.php:38
+msgid "Settings"
+msgstr ""
+
+#: admin/pages.php:39
+msgid "DNS Setup"
+msgstr ""
+
+#: admin/pages.php:40 includes/class-health.php:87
+#: includes/class-health.php:88
+msgid "Domain Health"
+msgstr ""
+
+#: admin/pages.php:41
+msgid "Import/Export"
+msgstr ""
+
+#: admin/pages.php:47 admin/templates.php:535 includes/class-health.php:208
+msgid "Domain health check completed."
+msgstr ""
+
+#: admin/pages.php:53
+msgid "Domain health check started. The check is running in the background."
+msgstr ""
+
+#: admin/pages.php:59 admin/templates.php:541 includes/class-admin.php:1325
+#: includes/class-health.php:214
+msgid "Settings saved."
+msgstr ""
+
+#: admin/pages.php:67 admin/templates.php:823 includes/class-importer.php:89
+#, php-format
+msgid "%d domain mapping imported successfully."
+msgid_plural "%d domain mappings imported successfully."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/pages.php:80 admin/templates.php:836 includes/class-importer.php:102
+msgid "Domain mappings exported successfully."
+msgstr ""
+
+#: admin/pages.php:177 admin/settings-page.php:54
+msgid "Server Configuration"
+msgstr ""
+
+#: admin/pages.php:178 admin/settings-page.php:55
+msgid "Configure the IP address or CNAME for domain mapping."
+msgstr ""
+
+#: admin/pages.php:182 admin/settings-page.php:59
+msgid "Server IP Address:"
+msgstr ""
+
+#: admin/pages.php:186 admin/settings-page.php:63
+msgid ""
+"Enter the IP address(es) users should point their DNS A records to. Use "
+"commas to separate multiple IPs."
+msgstr ""
+
+#: admin/pages.php:191 admin/settings-page.php:77
+msgid "Server CNAME Domain:"
+msgstr ""
+
+#. translators: %s: IDN warning message
+#: admin/pages.php:198 admin/settings-page.php:84
+#, php-format
+msgid "Use a CNAME instead of an IP (overrides IP settings). %s"
+msgstr ""
+
+#: admin/pages.php:207 admin/pages.php:213 admin/settings-page.php:93
+#: admin/settings-page.php:99
+msgid "Domain Options"
+msgstr ""
+
+#: admin/pages.php:216 admin/settings-page.php:102
+msgid "Enable Remote Login"
+msgstr ""
+
+#: admin/pages.php:219 admin/settings-page.php:105
+msgid ""
+"Allows users to log in from mapped domains and be redirected to the original"
+" domain for authentication."
+msgstr ""
+
+#: admin/pages.php:228 admin/settings-page.php:114 admin/templates.php:12
+msgid "Permanent Redirect"
+msgstr ""
+
+#: admin/pages.php:231 admin/settings-page.php:117 admin/templates.php:15
+msgid "Use Permanent Redirect (301)"
+msgstr ""
+
+#: admin/pages.php:234 admin/settings-page.php:120 admin/templates.php:18
+msgid ""
+"Use 301 redirects instead of 302 redirects. This is better for SEO but may "
+"cause caching issues."
+msgstr ""
+
+#: admin/pages.php:243 admin/settings-page.php:129 admin/templates.php:27
+msgid "User Settings"
+msgstr ""
+
+#: admin/pages.php:246 admin/settings-page.php:132 admin/templates.php:30
+msgid "Enable User Domain Mapping Page"
+msgstr ""
+
+#: admin/pages.php:249 admin/settings-page.php:135 admin/templates.php:33
+msgid ""
+"Allow site administrators to manage their domain mappings from the Tools "
+"menu."
+msgstr ""
+
+#: admin/pages.php:258 admin/settings-page.php:144 admin/templates.php:42
+msgid "Redirect Admin"
+msgstr ""
+
+#: admin/pages.php:261 admin/settings-page.php:147 admin/templates.php:45
+msgid "Redirect Admin Pages to Original Domain"
+msgstr ""
+
+#: admin/pages.php:264 admin/settings-page.php:150 admin/templates.php:48
+msgid ""
+"Force admin pages to use the original WordPress domain instead of the mapped"
+" domain."
+msgstr ""
+
+#: admin/pages.php:273 admin/settings-page.php:159 admin/templates.php:57
+msgid "Disable Primary Domain"
+msgstr ""
+
+#: admin/pages.php:276 admin/settings-page.php:162 admin/templates.php:60
+msgid "Disable Primary Domain Check"
+msgstr ""
+
+#: admin/pages.php:279 admin/settings-page.php:165 admin/templates.php:63
+msgid ""
+"Do not redirect to the primary domain, but allow access through any mapped "
+"domain."
+msgstr ""
+
+#: admin/pages.php:287 admin/settings-page.php:173 admin/templates.php:71
+msgid "Save Configuration"
+msgstr ""
+
+#: admin/pages.php:301 admin/pages.php:414 admin/settings-page.php:182
+#: admin/templates.php:80
+msgid "DNS Setup Instructions"
+msgstr ""
+
+#: admin/pages.php:305 admin/pages.php:418 admin/settings-page.php:186
+#: admin/templates.php:84 admin/templates.php:488 admin/user-page.php:145
+msgid "CNAME Method (Recommended)"
+msgstr ""
+
+#. translators: %s: CNAME value
+#: admin/pages.php:310 admin/pages.php:423 admin/settings-page.php:191
+#: admin/templates.php:88
+#, php-format
+msgid ""
+"Tell your users to add a DNS \"CNAME\" record for their domain pointing to: "
+"%s"
+msgstr ""
+
+#: admin/pages.php:316 admin/pages.php:356 admin/pages.php:429
+#: admin/pages.php:469 admin/settings-page.php:197 admin/settings-page.php:229
+#: admin/templates.php:94 admin/templates.php:125
+msgid "Example DNS Record"
+msgstr ""
+
+#: admin/pages.php:320 admin/pages.php:360 admin/pages.php:433
+#: admin/pages.php:473 admin/settings-page.php:201 admin/settings-page.php:233
+#: admin/templates.php:98 admin/templates.php:129
+msgid "Type"
+msgstr ""
+
+#: admin/pages.php:321 admin/pages.php:361 admin/pages.php:434
+#: admin/pages.php:474 admin/settings-page.php:202 admin/settings-page.php:234
+#: admin/templates.php:99 admin/templates.php:130
+msgid "Name"
+msgstr ""
+
+#: admin/pages.php:322 admin/pages.php:362 admin/pages.php:435
+#: admin/pages.php:475 admin/pages.php:534 admin/settings-page.php:203
+#: admin/settings-page.php:235 admin/settings-page.php:287
+#: admin/templates.php:100 admin/templates.php:131 admin/templates.php:183
+msgid "Value"
+msgstr ""
+
+#: admin/pages.php:323 admin/pages.php:363 admin/pages.php:436
+#: admin/pages.php:476
+msgid "TTL"
+msgstr ""
+
+#: admin/pages.php:329 admin/pages.php:373 admin/pages.php:442
+#: admin/pages.php:486 admin/settings-page.php:209 admin/settings-page.php:245
+#: admin/templates.php:106 admin/templates.php:141
+msgid "(or empty)"
+msgstr ""
+
+#: admin/pages.php:345 admin/pages.php:458 admin/settings-page.php:218
+#: admin/templates.php:115 admin/templates.php:493 admin/user-page.php:150
+msgid "A Record Method"
+msgstr ""
+
+#. translators: %s: IP address(es)
+#: admin/pages.php:350 admin/pages.php:463 admin/settings-page.php:223
+#: admin/templates.php:119
+#, php-format
+msgid "Tell your users to add a DNS \"A\" record for their domain pointing to: %s"
+msgstr ""
+
+#: admin/pages.php:392
+msgid ""
+"Please configure either a Server IP Address or CNAME in the Settings tab to "
+"provide DNS setup instructions."
+msgstr ""
+
+#: admin/pages.php:397 admin/pages.php:510 admin/settings-page.php:262
+#: admin/templates.php:158
+msgid "Additional DNS Tips"
+msgstr ""
+
+#: admin/pages.php:399 admin/pages.php:512 admin/settings-page.php:265
+#: admin/templates.php:161
+msgid "Most DNS changes take 24-48 hours to fully propagate worldwide."
+msgstr ""
+
+#: admin/pages.php:400 admin/pages.php:513 admin/settings-page.php:268
+#: admin/templates.php:164
+msgid ""
+"For \"www\" subdomain, create a separate CNAME record with \"www\" as the "
+"name pointing to the same value."
+msgstr ""
+
+#: admin/pages.php:401 admin/pages.php:514 admin/settings-page.php:271
+#: admin/templates.php:167
+msgid ""
+"If you're using Cloudflare or similar services, you may need to adjust proxy"
+" settings."
+msgstr ""
+
+#: admin/pages.php:402 admin/pages.php:515 admin/settings-page.php:274
+#: admin/templates.php:170
+msgid ""
+"For SSL to work properly, make sure your web server is configured with the "
+"appropriate SSL certificates for mapped domains."
+msgstr ""
+
+#: admin/pages.php:505 admin/settings-page.php:257 admin/templates.php:153
+msgid ""
+"Please configure either a Server IP Address or CNAME to provide DNS setup "
+"instructions."
+msgstr ""
+
+#: admin/pages.php:528 admin/settings-page.php:281 admin/templates.php:177
+msgid "Installation Check"
+msgstr ""
+
+#: admin/pages.php:532 admin/settings-page.php:285 admin/templates.php:181
+msgid "Status"
+msgstr ""
+
+#: admin/pages.php:533 admin/settings-page.php:286 admin/templates.php:182
+msgid "Check"
+msgstr ""
+
+#: admin/pages.php:544 admin/settings-page.php:297 admin/templates.php:193
+msgid "sunrise.php file"
+msgstr ""
+
+#: admin/pages.php:547 admin/settings-page.php:300 admin/templates.php:196
+msgid "Found"
+msgstr ""
+
+#. translators: %s: WordPress content directory
+#: admin/pages.php:552 admin/settings-page.php:305 admin/templates.php:200
+#, php-format
+msgid "Not found - copy sunrise.php to %s"
+msgstr ""
+
+#: admin/pages.php:567 admin/settings-page.php:320 admin/templates.php:215
+msgid "SUNRISE constant"
+msgstr ""
+
+#. translators: %s: SUNRISE constant value
+#: admin/pages.php:573 admin/settings-page.php:326 admin/templates.php:220
+#, php-format
+msgid "Defined as: %s"
+msgstr ""
+
+#: admin/pages.php:578 admin/settings-page.php:331 admin/templates.php:225
+msgid "Not defined - add to wp-config.php: "
+msgstr ""
+
+#: admin/pages.php:591 admin/settings-page.php:344 admin/templates.php:238
+msgid "SUNRISE_LOADED"
+msgstr ""
+
+#: admin/pages.php:594 admin/settings-page.php:347 admin/templates.php:241
+msgid "Loaded successfully"
+msgstr ""
+
+#: admin/pages.php:598 admin/settings-page.php:351 admin/templates.php:245
+msgid ""
+"Not loaded - make sure SUNRISE is defined before the require_once() in wp-"
+"config.php"
+msgstr ""
+
+#: admin/pages.php:600 admin/settings-page.php:353 admin/templates.php:247
+msgid "Not loaded - SUNRISE constant not defined"
+msgstr ""
+
+#: admin/pages.php:620 admin/settings-page.php:373 admin/templates.php:261
+msgid "COOKIE_DOMAIN"
+msgstr ""
+
+#: admin/pages.php:631 admin/settings-page.php:384
+msgid ""
+"This may cause login issues on mapped domains. Consider removing the "
+"COOKIE_DOMAIN definition from wp-config.php."
+msgstr ""
+
+#: admin/pages.php:638 admin/settings-page.php:391
+msgid ""
+"Remove the define('COOKIE_DOMAIN', ...) line from wp-config.php to enable "
+"dynamic cookie domain handling."
+msgstr ""
+
+#: admin/pages.php:668 admin/settings-page.php:424 admin/templates.php:297
+msgid "Database tables"
+msgstr ""
+
+#: admin/pages.php:671 admin/settings-page.php:427 admin/templates.php:300
+msgid "All tables exist"
+msgstr ""
+
+#: admin/pages.php:673 admin/settings-page.php:429 admin/templates.php:302
+msgid "Some tables are missing - deactivate and reactivate the plugin"
+msgstr ""
+
+#: admin/pages.php:685 admin/settings-page.php:441 admin/templates.php:314
+msgid "Multisite"
+msgstr ""
+
+#: admin/pages.php:688 admin/settings-page.php:444 admin/templates.php:317
+msgid "Enabled"
+msgstr ""
+
+#: admin/pages.php:690 admin/settings-page.php:446 admin/templates.php:319
+msgid "Not enabled - this plugin requires WordPress Multisite"
+msgstr ""
+
+#: admin/pages.php:721 admin/templates.php:547 includes/class-health.php:220
+msgid "Domain Health Status"
+msgstr ""
+
+#: admin/pages.php:726
+msgid "Health check in progress..."
+msgstr ""
+
+#: admin/pages.php:730
+#, php-format
+msgid "Processed %d of %d domains (%d%%)"
+msgstr ""
+
+#: admin/pages.php:739
+msgid "Stop Check"
+msgstr ""
+
+#: admin/pages.php:746
+msgid "This process runs in the background. You can safely leave this page."
+msgstr ""
+
+#: admin/pages.php:873
+msgid "Processed "
+msgstr ""
+
+#: admin/pages.php:874
+msgid "of"
+msgstr ""
+
+#: admin/pages.php:875
+msgid "domains"
+msgstr ""
+
+#: admin/pages.php:958 admin/templates.php:553 includes/class-health.php:226
+msgid "Check All Domains Now"
+msgstr ""
+
+#: admin/pages.php:969 admin/templates.php:563 includes/class-health.php:236
+#, php-format
+msgid "%s domain"
+msgid_plural "%s domains"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/pages.php:973 admin/templates.php:567 includes/class-health.php:240
+msgid "No domains found"
+msgstr ""
+
+#: admin/pages.php:986 admin/templates.php:580 admin/templates.php:679
+#: includes/class-health.php:253 includes/class-health.php:352
+msgid "DNS Status"
+msgstr ""
+
+#: admin/pages.php:987 admin/templates.php:581 includes/class-health.php:254
+msgid "SSL Status"
+msgstr ""
+
+#: admin/pages.php:988 admin/templates.php:582 includes/class-health.php:255
+#: includes/class-tools.php:192 includes/class-tools.php:205
+msgid "Reachable"
+msgstr ""
+
+#: admin/pages.php:989 admin/templates.php:583 admin/templates.php:675
+#: includes/class-health.php:256 includes/class-health.php:348
+msgid "Last Check"
+msgstr ""
+
+#: admin/pages.php:1004 admin/templates.php:403 admin/templates.php:406
+#: admin/templates.php:598 admin/user-page.php:60 admin/user-page.php:63
+#: includes/class-admin.php:236 includes/class-health.php:271
+msgid "Primary Domain"
+msgstr ""
+
+#: admin/pages.php:1018 admin/templates.php:612 admin/templates.php:684
+#: includes/class-health.php:285 includes/class-health.php:357
+msgid "DNS correctly configured"
+msgstr ""
+
+#: admin/pages.php:1023 admin/pages.php:1037 admin/pages.php:1048
+#: admin/templates.php:617 admin/templates.php:631 admin/templates.php:642
+#: includes/class-health.php:290 includes/class-health.php:304
+#: includes/class-health.php:315
+msgid "Not checked yet"
+msgstr ""
+
+#: admin/pages.php:1029 admin/templates.php:623 includes/class-health.php:296
+msgid "SSL certificate valid"
+msgstr ""
+
+#: admin/pages.php:1031 admin/templates.php:625 includes/class-health.php:298
+#, php-format
+msgid "Expires: %s"
+msgstr ""
+
+#: admin/pages.php:1034 admin/templates.php:628 includes/class-health.php:301
+msgid "SSL certificate issue"
+msgstr ""
+
+#: admin/pages.php:1043 admin/templates.php:637 includes/class-health.php:310
+#: includes/class-tools.php:258
+msgid "Site is accessible"
+msgstr ""
+
+#: admin/pages.php:1045 admin/templates.php:639 includes/class-health.php:312
+#: includes/class-tools.php:260
+msgid "Site is not accessible"
+msgstr ""
+
+#: admin/pages.php:1054 admin/templates.php:648 includes/class-health.php:321
+msgid "ago"
+msgstr ""
+
+#: admin/pages.php:1056 admin/templates.php:650 includes/class-health.php:323
+msgid "Never"
+msgstr ""
+
+#: admin/pages.php:1062 admin/templates.php:656 includes/class-health.php:329
+#: includes/class-health.php:505 includes/class-health.php:510
+msgid "Check Now"
+msgstr ""
+
+#: admin/pages.php:1075 admin/templates.php:752 includes/class-health.php:425
+msgid "Health Check Settings"
+msgstr ""
+
+#: admin/pages.php:1083 admin/pages.php:1086 admin/templates.php:760
+#: admin/templates.php:763 includes/class-health.php:433
+#: includes/class-health.php:436
+msgid "Automatic Health Checks"
+msgstr ""
+
+#: admin/pages.php:1089 admin/templates.php:766 includes/class-health.php:439
+msgid "Enable automatic daily health checks"
+msgstr ""
+
+#: admin/pages.php:1095 admin/pages.php:1098 admin/templates.php:772
+#: admin/templates.php:775 includes/class-health.php:445
+#: includes/class-health.php:448
+msgid "Email Notifications"
+msgstr ""
+
+#: admin/pages.php:1101 admin/templates.php:778 includes/class-health.php:451
+msgid "Send email notifications when domain health issues are detected"
+msgstr ""
+
+#: admin/pages.php:1107 admin/templates.php:784 includes/class-health.php:457
+msgid "Notification Email"
+msgstr ""
+
+#: admin/pages.php:1110 admin/templates.php:787 includes/class-health.php:460
+msgid "Email address for domain health notifications."
+msgstr ""
+
+#: admin/pages.php:1114 admin/templates.php:791 includes/class-health.php:464
+msgid "SSL Expiry Warning"
+msgstr ""
+
+#: admin/pages.php:1117 admin/templates.php:794 includes/class-health.php:467
+msgid "days"
+msgstr ""
+
+#: admin/pages.php:1118 admin/templates.php:795 includes/class-health.php:468
+msgid ""
+"Send notifications when SSL certificates are expiring within this many days."
+msgstr ""
+
+#: admin/pages.php:1122
+msgid "Batch Size"
+msgstr ""
+
+#: admin/pages.php:1125
+msgid "domains per batch"
+msgstr ""
+
+#: admin/pages.php:1126
+msgid ""
+"Number of domains to check in each batch. Lower values prevent timeouts but "
+"take longer."
+msgstr ""
+
+#: admin/pages.php:1132 admin/templates.php:801 includes/class-health.php:474
+msgid "Save Changes"
+msgstr ""
+
+#: admin/pages.php:1144 includes/class-admin.php:753
+#: includes/class-health.php:488
+msgid "Checking..."
+msgstr ""
+
+#: admin/pages.php:1161 admin/pages.php:1167 includes/class-health.php:504
+#: includes/class-health.php:509
+msgid "An error occurred during the health check."
+msgstr ""
+
+#: admin/pages.php:1219
+#, php-format
+msgid ""
+"Install the %s high-performance component to use batch domain import/export."
+msgstr ""
+
+#: admin/pages.php:1223
+msgid "文派叶子 🍃（WPCY.COM）"
+msgstr ""
+
+#: admin/pages.php:1231 admin/templates.php:844
+#: includes/class-importer.php:112
+msgid "Export Domain Mappings"
+msgstr ""
+
+#: admin/pages.php:1233 admin/templates.php:845
+#: includes/class-importer.php:113
+msgid "Export all domain mappings to a CSV file."
+msgstr ""
+
+#: admin/pages.php:1242 admin/templates.php:854
+#: includes/class-importer.php:122
+msgid "Include column headers"
+msgstr ""
+
+#: admin/pages.php:1247 admin/templates.php:859
+#: includes/class-importer.php:127
+msgid "Export for specific site ID (optional):"
+msgstr ""
+
+#: admin/pages.php:1249 admin/templates.php:861
+#: includes/class-importer.php:129
+msgid "Leave empty to export all domains."
+msgstr ""
+
+#: admin/pages.php:1253 admin/templates.php:865
+#: includes/class-importer.php:133
+msgid "Export to CSV"
+msgstr ""
+
+#: admin/pages.php:1258 admin/templates.php:871
+#: includes/class-importer.php:139
+msgid "Import Domain Mappings"
+msgstr ""
+
+#: admin/pages.php:1260 admin/templates.php:872
+#: includes/class-importer.php:140
+msgid "Import domain mappings from a CSV file."
+msgstr ""
+
+#: admin/pages.php:1267 admin/templates.php:879
+#: includes/class-importer.php:147
+msgid "CSV File:"
+msgstr ""
+
+#: admin/pages.php:1270 admin/templates.php:882
+#: includes/class-importer.php:150
+msgid ""
+"The CSV file should have the columns: blog_id, domain, active (1 or 0)."
+msgstr ""
+
+#: admin/pages.php:1271 admin/templates.php:883
+#: includes/class-importer.php:151
+msgid "Example: 1,example.com,1"
+msgstr ""
+
+#: admin/pages.php:1278 admin/templates.php:890
+#: includes/class-importer.php:158
+msgid "First row contains column headers"
+msgstr ""
+
+#: admin/pages.php:1285 admin/templates.php:897
+#: includes/class-importer.php:165
+msgid "Update existing mappings"
+msgstr ""
+
+#: admin/pages.php:1287 admin/templates.php:899
+#: includes/class-importer.php:167
+msgid "If unchecked, will skip domains that already exist."
+msgstr ""
+
+#: admin/pages.php:1293 admin/templates.php:905
+#: includes/class-importer.php:173
+msgid "Validate site IDs"
+msgstr ""
+
+#: admin/pages.php:1295 admin/templates.php:907
+#: includes/class-importer.php:175
+msgid "If checked, will only import domains for existing sites."
+msgstr ""
+
+#: admin/pages.php:1299 admin/templates.php:911
+#: includes/class-importer.php:179
+msgid "Import from CSV"
+msgstr ""
+
+#: admin/pages.php:1304 admin/templates.php:916
+#: includes/class-importer.php:184
+msgid "Processing import..."
+msgstr ""
+
+#: admin/pages.php:1312 admin/templates.php:924
+#: includes/class-importer.php:192
+msgid "Import Results"
+msgstr ""
+
+#: admin/pages.php:1318 admin/templates.php:931
+#: includes/class-importer.php:199
+msgid "CSV Format"
+msgstr ""
+
+#: admin/pages.php:1319 admin/templates.php:932
+#: includes/class-importer.php:200
+msgid "The CSV file should follow this format:"
+msgstr ""
+
+#: admin/pages.php:1344 admin/templates.php:957
+#: includes/class-importer.php:225
+msgid "The ID of the WordPress site (required)"
+msgstr ""
+
+#: admin/pages.php:1345 admin/templates.php:958
+#: includes/class-importer.php:226
+msgid "The domain name without http:// or https:// (required)"
+msgstr ""
+
+#: admin/pages.php:1346 admin/templates.php:959
+#: includes/class-importer.php:227
+msgid "Set to 1 to make this the primary domain, 0 otherwise (required)"
+msgstr ""
+
+#: admin/pages.php:1414 includes/class-importer.php:302
+msgid "An error occurred during import."
+msgstr ""
+
+#: admin/pages.php:1449 includes/class-admin.php:1264
+#, php-format
+msgid ""
+"<strong>Warning!</strong> This plugin will only work if WordPress is "
+"installed in the root directory of your webserver. It is currently installed"
+" in '%s'."
+msgstr ""
+
+#: admin/pages.php:1568
+msgid ""
+"Not defined in wp-config.php (optimal). Currently managed by domain mapping."
+msgstr ""
+
+#: admin/pages.php:1570
+msgid "Not defined in wp-config.php (optimal for domain mapping)"
+msgstr ""
+
+#: admin/pages.php:1576
+msgid "Defined in wp-config.php but currently working"
+msgstr ""
+
+#: admin/pages.php:1579
+msgid "Defined in wp-config.php (may affect some domain mapping features)"
+msgstr ""
+
+#. translators: %s: Server IP address
+#: admin/settings-page.php:69
+#, php-format
+msgid "Detected server IP: %s"
+msgstr ""
+
+#: admin/templates.php:264
+msgid "Not defined (correct)"
+msgstr ""
+
+#: admin/templates.php:268
+#, php-format
+msgid "Defined as: %s - remove this from wp-config.php"
+msgstr ""
+
+#: admin/templates.php:367 admin/user-page.php:23 includes/class-admin.php:921
+msgid "Domain added successfully."
+msgstr ""
+
+#: admin/templates.php:370 admin/user-page.php:26
+msgid "This domain is already mapped to a site."
+msgstr ""
+
+#: admin/templates.php:373 admin/user-page.php:29
+msgid "Primary domain updated."
+msgstr ""
+
+#: admin/templates.php:376 admin/user-page.php:32
+#: includes/class-admin.php:1030
+msgid "Domain deleted successfully."
+msgid_plural "%d domains deleted successfully."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/templates.php:383 admin/user-page.php:15 includes/class-admin.php:115
+#: includes/class-admin.php:116 includes/class-admin.php:130
+#: includes/class-admin.php:131
+msgid "Domain Mapping"
+msgstr ""
+
+#: admin/templates.php:409 admin/user-page.php:66
+msgid "Set this domain as the primary domain for this site"
+msgstr ""
+
+#: admin/templates.php:424 admin/user-page.php:81
+msgid "Your Mapped Domains"
+msgstr ""
+
+#: admin/templates.php:452 admin/user-page.php:109
+msgid "Make Primary"
+msgstr ""
+
+#: admin/templates.php:461 admin/user-page.php:118 includes/admin-ui.php:209
+msgid "Are you sure you want to delete this domain?"
+msgstr ""
+
+#: admin/templates.php:474 admin/user-page.php:131
+msgid "DNS Configuration Instructions"
+msgstr ""
+
+#: admin/templates.php:482 admin/user-page.php:139
+msgid ""
+"The site administrator has not configured the DNS settings. Please contact "
+"them for assistance."
+msgstr ""
+
+#: admin/templates.php:485 admin/user-page.php:142
+msgid ""
+"To map your domain to this site, you need to update your DNS records with "
+"your domain registrar."
+msgstr ""
+
+#: admin/templates.php:489 admin/user-page.php:146
+#, php-format
+msgid "Create a CNAME record for your domain pointing to: <code>%s</code>"
+msgstr ""
+
+#: admin/templates.php:494 admin/user-page.php:151
+#, php-format
+msgid "Create an A record for your domain pointing to: <code>%s</code>"
+msgstr ""
+
+#: admin/templates.php:497 admin/user-page.php:154
+msgid ""
+"DNS changes may take 24-48 hours to fully propagate across the internet."
+msgstr ""
+
+#: admin/templates.php:510 admin/templates.php:815
+#: includes/class-health.php:183 includes/class-importer.php:81
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: admin/templates.php:661 includes/class-health.php:334
+msgid "Details"
+msgstr ""
+
+#: admin/templates.php:670 includes/class-health.php:343
+#, php-format
+msgid "Health Details for %s"
+msgstr ""
+
+#: admin/templates.php:690 admin/templates.php:710
+#: includes/class-health.php:363 includes/class-health.php:383
+#: includes/class-tools.php:263
+msgid "Not checked"
+msgstr ""
+
+#: admin/templates.php:695 includes/class-health.php:368
+msgid "Resolved IP"
+msgstr ""
+
+#: admin/templates.php:699 includes/class-health.php:372
+msgid "SSL Valid"
+msgstr ""
+
+#: admin/templates.php:704 includes/class-health.php:377
+msgid "Valid"
+msgstr ""
+
+#: admin/templates.php:707 includes/class-health.php:380
+msgid "Invalid"
+msgstr ""
+
+#: admin/templates.php:715 includes/class-health.php:388
+msgid "SSL Expiry"
+msgstr ""
+
+#: admin/templates.php:719 includes/class-health.php:392
+msgid "Response Code"
+msgstr ""
+
+#: admin/user-page.php:168 includes/class-admin.php:749
+msgid "Processing..."
+msgstr ""
+
+#: includes/admin-ui.php:287 includes/functions.php:171
+#, php-format
+msgid ""
+"International Domain Names should be in <a href=\"%s\" "
+"target=\"_blank\">punycode</a> format."
+msgstr ""
+
+#: includes/admin-ui.php:313
+msgid "No logs available."
+msgstr ""
+
+#: includes/admin-ui.php:324
+msgid "Timestamp"
+msgstr ""
+
+#: includes/admin-ui.php:335 includes/functions.php:507
+msgid "Added"
+msgstr ""
+
+#: includes/admin-ui.php:338 includes/functions.php:509
+msgid "Updated"
+msgstr ""
+
+#: includes/admin-ui.php:341 includes/functions.php:511
+msgid "Deleted"
+msgstr ""
+
+#: includes/class-admin.php:110
+#, php-format
+msgid ""
+"The domain mapping plugin only works if WordPress is installed in the root "
+"directory of your webserver. It is currently installed in '%s'."
+msgstr ""
+
+#: includes/class-admin.php:139 includes/class-admin.php:140
+#: includes/class-admin.php:1379
+msgid "Domains"
+msgstr ""
+
+#: includes/class-admin.php:163
+msgid "Domain Mapping Status"
+msgstr ""
+
+#: includes/class-admin.php:251
+msgid "SSL Active"
+msgstr ""
+
+#: includes/class-admin.php:253 includes/class-tools.php:227
+msgid "No SSL"
+msgstr ""
+
+#: includes/class-admin.php:263
+msgid "Using original domain:"
+msgstr ""
+
+#: includes/class-admin.php:285
+msgid "Secondary"
+msgstr ""
+
+#: includes/class-admin.php:293
+msgid "All Mapped Domains"
+msgstr ""
+
+#: includes/class-admin.php:314
+msgid "Health Status"
+msgstr ""
+
+#: includes/class-admin.php:317
+msgid "Refresh"
+msgstr ""
+
+#: includes/class-admin.php:333
+msgid "DNS Configuration"
+msgstr ""
+
+#: includes/class-admin.php:336
+#, php-format
+msgid "Point your domain CNAME to: %s"
+msgstr ""
+
+#: includes/class-admin.php:338
+#, php-format
+msgid "Point your domain A record to: %s"
+msgstr ""
+
+#: includes/class-admin.php:353
+msgid "Recent Activity"
+msgstr ""
+
+#: includes/class-admin.php:367
+#, php-format
+msgid "by %s %s ago"
+msgstr ""
+
+#: includes/class-admin.php:386
+msgid "Check Health"
+msgstr ""
+
+#: includes/class-admin.php:555
+msgid "Show health status"
+msgstr ""
+
+#: includes/class-admin.php:578
+msgid "No domains to check."
+msgstr ""
+
+#: includes/class-admin.php:591
+msgid "Not accessible"
+msgstr ""
+
+#: includes/class-admin.php:596
+msgid "SSL issue"
+msgstr ""
+
+#: includes/class-admin.php:601
+msgid "DNS issue"
+msgstr ""
+
+#: includes/class-admin.php:613
+msgid "All domains are healthy!"
+msgstr ""
+
+#: includes/class-admin.php:630
+#, php-format
+msgid "Last checked: %s ago"
+msgstr ""
+
+#: includes/class-admin.php:643 includes/class-admin.php:660
+#: includes/class-admin.php:835
+msgid "Permission denied."
+msgstr ""
+
+#: includes/class-admin.php:687
+msgid "Health check completed."
+msgstr ""
+
+#: includes/class-admin.php:746
+msgid "Domain is required."
+msgstr ""
+
+#: includes/class-admin.php:747
+msgid "Site ID is required."
+msgstr ""
+
+#: includes/class-admin.php:748
+msgid "Saving..."
+msgstr ""
+
+#: includes/class-admin.php:750
+msgid "An error occurred."
+msgstr ""
+
+#: includes/class-admin.php:751
+msgid "Please select at least one domain."
+msgstr ""
+
+#: includes/class-admin.php:752 includes/class-admin.php:863
+msgid "Invalid domain format."
+msgstr ""
+
+#. translators: %1$s: Content directory, %2$s: WordPress install path
+#: includes/class-admin.php:771
+#, php-format
+msgid ""
+"Please copy sunrise.php to %1$s/sunrise.php and ensure the SUNRISE "
+"definition is in %2$swp-config.php"
+msgstr ""
+
+#: includes/class-admin.php:777 includes/class-admin.php:790
+#: includes/class-admin.php:803 includes/class-admin.php:1353
+msgid "This plugin has not been configured correctly yet."
+msgstr ""
+
+#. translators: %s: WordPress install path
+#: includes/class-admin.php:785
+#, php-format
+msgid ""
+"Please uncomment the line <em>define( 'SUNRISE', 'on' );</em> or add it to "
+"your %swp-config.php"
+msgstr ""
+
+#. translators: %s: WordPress install path
+#: includes/class-admin.php:798
+#, php-format
+msgid ""
+"Please edit your %swp-config.php and move the line <em>define( 'SUNRISE', "
+"'on' );</em> above the last require_once() in that file or make sure you "
+"updated sunrise.php."
+msgstr ""
+
+#: includes/class-admin.php:813
+msgid "Domain Mapping Disabled."
+msgstr ""
+
+#: includes/class-admin.php:817
+#, php-format
+msgid "You must <a href=\"%1$s\">create a network</a> for it to work."
+msgstr ""
+
+#: includes/class-admin.php:830 includes/class-health.php:121
+#: includes/class-health.php:145 includes/class-health.php:580
+#: includes/class-tools.php:358 includes/class-tools.php:397
+#: includes/class-tools.php:442 includes/class-tools.php:493
+#: includes/class-tools.php:525
+msgid "Security check failed."
+msgstr ""
+
+#: includes/class-admin.php:851 includes/class-admin.php:1051
+msgid "Invalid action."
+msgstr ""
+
+#: includes/class-admin.php:858
+msgid "Invalid site ID."
+msgstr ""
+
+#: includes/class-admin.php:868
+msgid "Site does not exist."
+msgstr ""
+
+#: includes/class-admin.php:880
+#, php-format
+msgid "Domain %s is already mapped to site ID %d."
+msgstr ""
+
+#: includes/class-admin.php:924
+msgid "Failed to add domain."
+msgstr ""
+
+#: includes/class-admin.php:931
+msgid "Original domain not found or access denied."
+msgstr ""
+
+#: includes/class-admin.php:971
+msgid "Domain updated successfully."
+msgstr ""
+
+#: includes/class-admin.php:974
+msgid "No changes were made or update failed."
+msgstr ""
+
+#: includes/class-admin.php:980
+msgid "An error occurred while saving domain."
+msgstr ""
+
+#: includes/class-admin.php:993
+msgid "No valid domains provided for deletion."
+msgstr ""
+
+#: includes/class-admin.php:1041
+msgid "No domains were deleted."
+msgstr ""
+
+#: includes/class-admin.php:1046
+msgid "An error occurred while deleting domains."
+msgstr ""
+
+#: includes/class-admin.php:1069 includes/class-admin.php:1146
+msgid "You must enter a domain"
+msgstr ""
+
+#: includes/class-admin.php:1082
+msgid "Invalid domain format"
+msgstr ""
+
+#: includes/class-admin.php:1101
+#, php-format
+msgid "Domain '%s' is already mapped to another site."
+msgstr ""
+
+#: includes/class-admin.php:1158 includes/class-admin.php:1206
+msgid "Domain not found or does not belong to this site."
+msgstr ""
+
+#: includes/class-admin.php:1211
+msgid ""
+"Cannot delete the primary domain. Please set another domain as primary "
+"first."
+msgstr ""
+
+#: includes/class-admin.php:1349
+msgid ""
+"Please set the IP address or CNAME of your server in the <a href='wp-"
+"admin/network/settings.php?page=domain-mapping'>site admin page</a>."
+msgstr ""
+
+#: includes/class-admin.php:1391
+msgid "Mapping"
+msgstr ""
+
+#: includes/class-admin.php:1435
+msgid "New domain added."
+msgstr ""
+
+#: includes/class-admin.php:1438
+msgid "New domain already exists."
+msgstr ""
+
+#: includes/class-admin.php:1441
+msgid "New primary domain."
+msgstr ""
+
+#: includes/class-admin.php:1444
+msgid "Domain deleted."
+msgstr ""
+
+#: includes/class-core.php:182
+msgid "Domain mapping database tables created."
+msgstr ""
+
+#: includes/class-core.php:535
+msgid "Login key expired"
+msgstr ""
+
+#: includes/class-core.php:559
+msgid "Incorrect or out of date login key"
+msgstr ""
+
+#: includes/class-core.php:562
+msgid "Unknown login key"
+msgstr ""
+
+#: includes/class-core.php:574
+msgid "Logout key expired"
+msgstr ""
+
+#: includes/class-core.php:588
+msgid "Unknown logout key"
+msgstr ""
+
+#: includes/class-health.php:126 includes/class-health.php:150
+#: includes/class-health.php:575 includes/class-tools.php:363
+#: includes/class-tools.php:402 includes/class-tools.php:437
+#: includes/class-tools.php:488 includes/class-tools.php:520
+msgid "You do not have sufficient permissions to perform this action."
+msgstr ""
+
+#: includes/class-health.php:586 includes/class-tools.php:448
+msgid "No domain specified."
+msgstr ""
+
+#: includes/class-health.php:654 includes/class-tools.php:787
+msgid "DNS check not performed"
+msgstr ""
+
+#: includes/class-health.php:673 includes/class-tools.php:806
+msgid "Domain A record is correctly pointing to server IP."
+msgstr ""
+
+#: includes/class-health.php:693 includes/class-tools.php:826
+msgid "Domain CNAME record is correctly configured."
+msgstr ""
+
+#: includes/class-health.php:695 includes/class-tools.php:828
+msgid "Domain is not pointing to the correct server."
+msgstr ""
+
+#: includes/class-health.php:698 includes/class-tools.php:831
+msgid "Cannot verify DNS configuration."
+msgstr ""
+
+#: includes/class-health.php:701 includes/class-tools.php:834
+msgid "Domain does not resolve to an IP address."
+msgstr ""
+
+#: includes/class-health.php:846 includes/class-tools.php:994
+#, php-format
+msgid "[%s] Domain Mapping Health Alert"
+msgstr ""
+
+#: includes/class-health.php:849 includes/class-tools.php:997
+#, php-format
+msgid "Domain health issues were detected on %s."
+msgstr ""
+
+#: includes/class-health.php:850 includes/class-tools.php:998
+msgid "The following domains have issues:"
+msgstr ""
+
+#: includes/class-health.php:853 includes/class-tools.php:1001
+#, php-format
+msgid "Domain: %s"
+msgstr ""
+
+#: includes/class-health.php:857 includes/class-tools.php:1005
+#, php-format
+msgid "DNS Issue: %s"
+msgstr ""
+
+#: includes/class-health.php:862 includes/class-tools.php:1010
+msgid "SSL Certificate is invalid or missing."
+msgstr ""
+
+#: includes/class-health.php:870 includes/class-tools.php:1018
+#, php-format
+msgid "SSL Certificate expires on %s (within %d days)."
+msgstr ""
+
+#: includes/class-health.php:879 includes/class-tools.php:1027
+msgid "Site is not accessible."
+msgstr ""
+
+#: includes/class-health.php:881 includes/class-tools.php:1029
+#, php-format
+msgid "HTTP Response Code: %d"
+msgstr ""
+
+#: includes/class-health.php:890 includes/class-tools.php:1038
+#, php-format
+msgid "To view and manage these issues, please visit: %s"
+msgstr ""
+
+#: includes/class-importer.php:67 includes/class-importer.php:68
+msgid "Import/Export Domains"
+msgstr ""
+
+#: includes/class-importer.php:343 includes/class-tools.php:1150
+msgid "You do not have sufficient permissions to export data."
+msgstr ""
+
+#: includes/class-importer.php:348 includes/class-importer.php:405
+#: includes/class-tools.php:1155 includes/class-tools.php:1211
+msgid "Invalid security token. Please try again."
+msgstr ""
+
+#: includes/class-importer.php:400 includes/class-tools.php:1206
+msgid "You do not have sufficient permissions to import data."
+msgstr ""
+
+#: includes/class-importer.php:410 includes/class-tools.php:1216
+msgid "No file uploaded or upload error."
+msgstr ""
+
+#: includes/class-importer.php:421 includes/class-tools.php:1302
+msgid "Could not open the uploaded file."
+msgstr ""
+
+#: includes/class-importer.php:444
+#, php-format
+msgid "Row %d: Invalid format. Expected at least 3 columns."
+msgstr ""
+
+#: includes/class-importer.php:460 includes/class-tools.php:1379
+#, php-format
+msgid "Row %d: Invalid blog ID: %d"
+msgstr ""
+
+#: includes/class-importer.php:471 includes/class-tools.php:1390
+#, php-format
+msgid "Row %d: Site ID %d does not exist."
+msgstr ""
+
+#: includes/class-importer.php:482 includes/class-tools.php:1401
+#, php-format
+msgid "Row %d: Invalid domain format: %s"
+msgstr ""
+
+#: includes/class-importer.php:501 includes/class-tools.php:1415
+#, php-format
+msgid "Row %d: Domain %s is already mapped to blog ID %d."
+msgstr ""
+
+#: includes/class-importer.php:508 includes/class-tools.php:1422
+#, php-format
+msgid "Row %d: Domain %s already exists for blog ID %d. Skipped."
+msgstr ""
+
+#: includes/class-importer.php:525 includes/class-tools.php:1433
+#, php-format
+msgid "Row %d: Updated domain %s for blog ID %d."
+msgstr ""
+
+#: includes/class-importer.php:532 includes/class-tools.php:1440
+#, php-format
+msgid "Row %d: Failed to update domain %s for blog ID %d."
+msgstr ""
+
+#: includes/class-importer.php:559 includes/class-tools.php:1453
+#, php-format
+msgid "Row %d: Added domain %s for blog ID %d."
+msgstr ""
+
+#: includes/class-importer.php:566 includes/class-tools.php:1460
+#, php-format
+msgid "Row %d: Failed to add domain %s for blog ID %d."
+msgstr ""
+
+#: includes/class-importer.php:580 includes/class-tools.php:1482
+#, php-format
+msgid "Import completed: %d imported, %d skipped, %d errors."
+msgstr ""
+
+#: includes/class-site-id.php:97 includes/class-tools.php:142
+#, php-format
+msgid "Site ID: %d"
+msgstr ""
+
+#: includes/class-site-id.php:100 includes/class-tools.php:145
+msgid "Edit this site"
+msgstr ""
+
+#: includes/class-site-id.php:100 includes/class-tools.php:145
+msgid "Current site ID"
+msgstr ""
+
+#: includes/class-tools.php:191 includes/class-tools.php:204
+msgid "SSL"
+msgstr ""
+
+#: includes/class-tools.php:225
+msgid "SSL Enabled"
+msgstr ""
+
+#: includes/class-tools.php:235
+msgid "Main site is accessible"
+msgstr ""
+
+#: includes/class-tools.php:266
+msgid "No domain"
+msgstr ""
+
+#: includes/class-tools.php:459
+msgid "Main site is always accessible"
+msgstr ""
+
+#: includes/class-tools.php:503
+msgid "No health check in progress."
+msgstr ""
+
+#: includes/class-tools.php:537
+msgid "Health check stopped successfully."
+msgstr ""
+
+#: includes/class-tools.php:658
+msgid "Health check completed successfully."
+msgstr ""
+
+#: includes/class-tools.php:746
+#, php-format
+msgid "Processed %d of %d domains (%d%% complete)"
+msgstr ""
+
+#: includes/class-tools.php:1221
+msgid "File size exceeds 5MB limit."
+msgstr ""
+
+#: includes/class-tools.php:1231
+msgid "Only CSV files are allowed. File extension detected: "
+msgstr ""
+
+#: includes/class-tools.php:1288
+msgid "File does not appear to be a valid CSV format. MIME type detected: "
+msgstr ""
+
+#: includes/class-tools.php:1327
+msgid "Could not read CSV file or file is empty."
+msgstr ""
+
+#: includes/class-tools.php:1349
+#, php-format
+msgid "Row %d: Invalid format. Expected at least 3 columns, got %d."
+msgstr ""
+
+#: includes/class-tools.php:1365
+#, php-format
+msgid "Row %d: Domain %s already processed in this import. Skipped duplicate."
+msgstr ""
+
+#: includes/functions.php:513
+msgid "Imported"
+msgstr ""
+
+#: includes/functions.php:709
+msgid "Domain cannot be empty"
+msgstr ""
+
+#: includes/functions.php:715
+msgid "Domain name too long (max 253 characters)"
+msgstr ""
+
+#: includes/functions.php:720
+msgid "Domain contains invalid characters"
+msgstr ""
+
+#: includes/functions.php:725
+msgid "Domain cannot start or end with a dot"
+msgstr ""
+
+#: includes/functions.php:730
+msgid "Domain cannot contain consecutive dots"
+msgstr ""
+
+#: includes/functions.php:738
+msgid "Domain must have at least two parts (e.g., domain.com)"
+msgstr ""
+
+#: includes/functions.php:744
+#, php-format
+msgid "Domain part %d is empty"
+msgstr ""
+
+#: includes/functions.php:749
+#, php-format
+msgid "Domain part \"%s\" too long (max 63 characters)"
+msgstr ""
+
+#: includes/functions.php:753
+#, php-format
+msgid "Domain part \"%s\" cannot start or end with hyphen"
+msgstr ""
+
+#: includes/functions.php:757
+#, php-format
+msgid "Domain part \"%s\" contains invalid characters"
+msgstr ""
+
+#: includes/functions.php:765
+msgid "Invalid top-level domain (TLD)"
+msgstr ""
