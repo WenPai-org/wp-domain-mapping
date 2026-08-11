@@ -165,6 +165,14 @@ msgstr "管理域名"
 msgid "Domain Logs"
 msgstr "域名日志"
 
+#: admin/domains-page.php:205 admin/logs-table.php:47 admin/logs-table.php:144
+msgid "&laquo;"
+msgstr "上一页"
+
+#: admin/domains-page.php:206 admin/logs-table.php:48 admin/logs-table.php:145
+msgid "&raquo;"
+msgstr "下一页"
+
 #. translators: %s: number of items
 #: admin/domains-page.php:217
 #, php-format
@@ -486,7 +494,7 @@ msgstr "数值"
 #: admin/pages.php:323 admin/pages.php:363 admin/pages.php:436
 #: admin/pages.php:476
 msgid "TTL"
-msgstr "TTL"
+msgstr "TTL 生存时间"
 
 #: admin/pages.php:329 admin/pages.php:373 admin/pages.php:442
 #: admin/pages.php:486 admin/settings-page.php:209 admin/settings-page.php:245
@@ -586,12 +594,12 @@ msgid "Defined as: %s"
 msgstr "定义为：%s"
 
 #: admin/pages.php:578 admin/settings-page.php:331 admin/templates.php:225
-msgid "Not defined - add to wp-config.php: "
+msgid "Not defined - add to wp-config.php:"
 msgstr "未定义 - 添加到 wp-config.php："
 
 #: admin/pages.php:591 admin/settings-page.php:344 admin/templates.php:238
 msgid "SUNRISE_LOADED"
-msgstr "SUNRISE_LOADED"
+msgstr "SUNRISE_LOADED 常量"
 
 #: admin/pages.php:594 admin/settings-page.php:347 admin/templates.php:241
 msgid "Loaded successfully"
@@ -609,7 +617,7 @@ msgstr "未加载 - SUNRISE 常量未定义"
 
 #: admin/pages.php:620 admin/settings-page.php:373 admin/templates.php:261
 msgid "COOKIE_DOMAIN"
-msgstr "COOKIE_DOMAIN"
+msgstr "COOKIE_DOMAIN 常量"
 
 #: admin/pages.php:631 admin/settings-page.php:384
 msgid ""
@@ -669,12 +677,12 @@ msgid "This process runs in the background. You can safely leave this page."
 msgstr "此过程在后台运行。您可以安全地离开此页面。"
 
 #: admin/pages.php:873
-msgid "Processed "
-msgstr "正在处理"
+msgid "Processed"
+msgstr "已加工"
 
 #: admin/pages.php:874
 msgid "of"
-msgstr "/"
+msgstr "共"
 
 #: admin/pages.php:875
 msgid "domains"
@@ -1644,7 +1652,7 @@ msgstr "当前站点 ID"
 
 #: includes/class-tools.php:191 includes/class-tools.php:204
 msgid "SSL"
-msgstr "SSL"
+msgstr "SSL 证书"
 
 #: includes/class-tools.php:225
 msgid "SSL Enabled"
@@ -1684,11 +1692,11 @@ msgid "File size exceeds 5MB limit."
 msgstr "文件大小超过5MB限制。"
 
 #: includes/class-tools.php:1231
-msgid "Only CSV files are allowed. File extension detected: "
+msgid "Only CSV files are allowed. File extension detected:"
 msgstr "仅允许 CSV 文件。检测到文件扩展名："
 
 #: includes/class-tools.php:1288
-msgid "File does not appear to be a valid CSV format. MIME type detected: "
+msgid "File does not appear to be a valid CSV format. MIME type detected:"
 msgstr "文件似乎不是有效的 CSV 格式。检测到的 MIME 类型："
 
 #: includes/class-tools.php:1327

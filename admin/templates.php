@@ -222,7 +222,7 @@ function dm_render_settings_page_continued($dm_301_redirect, $dm_redirect_admin,
                                 );
                                 ?>
                             <?php else : ?>
-                                <?php _e('Not defined - add to wp-config.php: ', 'wp-domain-mapping'); ?>
+                                <?php _e('Not defined - add to wp-config.php:', 'wp-domain-mapping'); ?>
                                 <code>define( 'SUNRISE', 'on' );</code>
                             <?php endif; ?>
                         </td>

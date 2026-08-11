@@ -1228,7 +1228,7 @@ class WP_Domain_Mapping_Tools {
 
         // Check file extension
         if (!in_array($file_extension, array('csv', 'txt'))) {
-            wp_send_json_error(__('Only CSV files are allowed. File extension detected: ' . $file_extension, 'wp-domain-mapping'));
+            wp_send_json_error(__( 'Only CSV files are allowed. File extension detected:', 'wp-domain-mapping' ) . ' ' . $file_extension);
             return;
         }
 
@@ -1285,7 +1285,7 @@ class WP_Domain_Mapping_Tools {
                 }
 
                 if (!$looks_like_csv) {
-                    wp_send_json_error(__('File does not appear to be a valid CSV format. MIME type detected: ' . $file_mime_type, 'wp-domain-mapping'));
+                    wp_send_json_error(__( 'File does not appear to be a valid CSV format. MIME type detected:', 'wp-domain-mapping' ) . ' ' . $file_mime_type);
                     return;
                 }
             }

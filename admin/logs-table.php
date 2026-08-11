@@ -44,8 +44,8 @@ if ( ! defined( 'ABSPATH' ) ) {
         echo paginate_links( array(
             'base'      => add_query_arg( 'logs_paged', '%#%' ),
             'format'    => '',
-            'prev_text' => __( '&laquo;' ),
-            'next_text' => __( '&raquo;' ),
+            'prev_text' => __( '&laquo;', 'wp-domain-mapping' ),
+            'next_text' => __( '&raquo;', 'wp-domain-mapping' ),
             'total'     => $total_pages,
             'current'   => $paged,
             'mid_size'  => 2,
@@ -141,8 +141,8 @@ if ( ! defined( 'ABSPATH' ) ) {
         echo paginate_links( array(
             'base'      => add_query_arg( 'logs_paged', '%#%' ),
             'format'    => '',
-            'prev_text' => __( '&laquo;' ),
-            'next_text' => __( '&raquo;' ),
+            'prev_text' => __( '&laquo;', 'wp-domain-mapping' ),
+            'next_text' => __( '&raquo;', 'wp-domain-mapping' ),
             'total'     => $total_pages,
             'current'   => $paged,
             'mid_size'  => 2,

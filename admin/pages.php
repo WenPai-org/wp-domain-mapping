@@ -575,7 +575,7 @@ function dm_render_installation_check() {
                             );
                             ?>
                         <?php else : ?>
-                            <?php esc_html_e( 'Not defined - add to wp-config.php: ', 'wp-domain-mapping' ); ?>
+                            <?php esc_html_e( 'Not defined - add to wp-config.php:', 'wp-domain-mapping' ); ?>
                             <code>define( 'SUNRISE', 'on' );</code>
                         <?php endif; ?>
                     </td>
@@ -870,7 +870,7 @@ function dm_render_installation_check() {
 
                  // Update progress text
                  $('#health-check-progress-text').text(
-                     '<?php _e( 'Processed ', 'wp-domain-mapping' ); ?>' +
+                     '<?php _e( 'Processed', 'wp-domain-mapping' ); ?>' +
                      processed + ' <?php _e( 'of', 'wp-domain-mapping' ); ?> ' +
                      total + ' <?php _e( 'domains', 'wp-domain-mapping' ); ?> (' +
                      percentage + '%)'

@@ -165,6 +165,14 @@ msgstr ""
 msgid "Domain Logs"
 msgstr ""
 
+#: admin/domains-page.php:205 admin/logs-table.php:47 admin/logs-table.php:144
+msgid "&laquo;"
+msgstr ""
+
+#: admin/domains-page.php:206 admin/logs-table.php:48 admin/logs-table.php:145
+msgid "&raquo;"
+msgstr ""
+
 #. translators: %s: number of items
 #: admin/domains-page.php:217
 #, php-format
@@ -589,7 +597,7 @@ msgid "Defined as: %s"
 msgstr ""
 
 #: admin/pages.php:578 admin/settings-page.php:331 admin/templates.php:225
-msgid "Not defined - add to wp-config.php: "
+msgid "Not defined - add to wp-config.php:"
 msgstr ""
 
 #: admin/pages.php:591 admin/settings-page.php:344 admin/templates.php:238
@@ -672,7 +680,7 @@ msgid "This process runs in the background. You can safely leave this page."
 msgstr ""
 
 #: admin/pages.php:873
-msgid "Processed "
+msgid "Processed"
 msgstr ""
 
 #: admin/pages.php:874
@@ -1685,11 +1693,11 @@ msgid "File size exceeds 5MB limit."
 msgstr ""
 
 #: includes/class-tools.php:1231
-msgid "Only CSV files are allowed. File extension detected: "
+msgid "Only CSV files are allowed. File extension detected:"
 msgstr ""
 
 #: includes/class-tools.php:1288
-msgid "File does not appear to be a valid CSV format. MIME type detected: "
+msgid "File does not appear to be a valid CSV format. MIME type detected:"
 msgstr ""
 
 #: includes/class-tools.php:1327

@@ -328,7 +328,7 @@ settings_errors( 'dm_settings' );
                             );
                             ?>
                         <?php else : ?>
-                            <?php esc_html_e( 'Not defined - add to wp-config.php: ', 'wp-domain-mapping' ); ?>
+                            <?php esc_html_e( 'Not defined - add to wp-config.php:', 'wp-domain-mapping' ); ?>
                             <code>define( 'SUNRISE', 'on' );</code>
                         <?php endif; ?>
                     </td>
