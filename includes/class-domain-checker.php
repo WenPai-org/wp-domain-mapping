@@ -162,12 +162,14 @@ class WP_Domain_Mapping_Checker {
 
 		if ( is_object( $wpdb ) ) {
 			$tables = dm_get_table_names();
-			$mapped = $wpdb->get_row(
-				$wpdb->prepare(
-					"SELECT blog_id, domain, active FROM {$tables['domains']} WHERE domain = %s LIMIT 1",
-					$domain
+			$mapped = ( ! function_exists( 'dm_table_exists' ) || dm_table_exists( 'domains' ) )
+				? $wpdb->get_row(
+					$wpdb->prepare(
+						"SELECT blog_id, domain, active FROM {$tables['domains']} WHERE domain = %s LIMIT 1",
+						$domain
+					)
 				)
-			);
+				: null;
 
 			if ( is_object( $mapped ) && isset( $mapped->blog_id ) ) {
 				$owner = (int) $mapped->blog_id;

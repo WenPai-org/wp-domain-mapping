@@ -148,7 +148,7 @@ class WPDM_Mock_WPDB {
 	public function get_var( $query ) {
 		$q = trim( (string) $query );
 		if ( preg_match( "/SHOW TABLES LIKE '([^']+)'/i", $q, $m ) ) {
-			return $m[1];
+			return str_replace( array( '\\\\_', '\\_', '\\\\%', '\\%' ), array( '_', '_', '%', '%' ), $m[1] );
 		}
 		if ( preg_match( "/SELECT blog_id FROM wp_domain_mapping WHERE domain = '([^']+)'/i", $q, $m ) ) {
 			foreach ( $this->domains_rows as $r ) {
@@ -468,6 +468,7 @@ function register_deactivation_hook( $file, $cb ) {}
 function wp_next_scheduled( $hook ) { return time() + 3600; }
 function wp_schedule_event( $ts, $rec, $hook ) { return true; }
 function wp_unschedule_event( $ts, $hook ) { return true; }
+function wp_clear_scheduled_hook( $hook ) { return 0; }
 function load_plugin_textdomain( $d, $f = false, $p = '' ) { return true; }
 function wp_register_ability_category( $slug, array $args ) {
 	$GLOBALS['wpdm_test_state']['ability_cats'][ $slug ] = $args;

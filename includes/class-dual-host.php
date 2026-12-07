@@ -167,7 +167,9 @@ class WP_Domain_Mapping_Dual_Host {
 		$original_domain = isset( $blog['domain'] ) ? strtolower( (string) $blog['domain'] ) : '';
 		$original_path   = isset( $blog['path'] ) && '' !== (string) $blog['path'] ? (string) $blog['path'] : '/';
 
-		$rows           = dm_get_domains_by_blog_id( $blog_id );
+		$rows           = ( function_exists( 'dm_table_exists' ) && ! dm_table_exists( 'domains' ) )
+			? array()
+			: dm_get_domains_by_blog_id( $blog_id );
 		$rows           = is_array( $rows ) ? $rows : array();
 		$primary_domain = null;
 		$mapped_domains = array();
