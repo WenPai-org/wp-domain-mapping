@@ -1,165 +1,189 @@
 <?php
 /**
  * Plugin Name: WP Domain Mapping
- * Plugin URI: https://wenpai.org/plugins/wp-domain-mapping/
- * Description: Map any site on a WordPress website to another domain with enhanced management features.
- * Version: 2.0.0
- * Author: WPDomain.com
- * Author URI: https://wpdomain.com/
+ * Plugin URI: https://wpmultisite.com/plugins/wp-domain-mapping/
+ * Description: Map any site on a WordPress multisite network to custom domains with Public/Admin dual-host routing, batch URL rewriting, DNS/HTTPS precheck, and WPMultisite AI Abilities.
+ * Version: 3.0.0
+ * Author: WPMultisite.com
+ * Author URI: https://wpmultisite.com/
+ * Update URI: https://updates.wenpai.net
  * Network: true
+ * Requires at least: 6.7
+ * Tested up to: 7.2
+ * Requires PHP: 7.4
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wp-domain-mapping
  * Domain Path: /languages
- * Requires at least: 6.7.2
  */
 
-// Prevent direct access
+// Prevent direct access.
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
-// Define plugin constants
-define( 'WP_DOMAIN_MAPPING_VERSION', '2.0.0' );
+// Define plugin constants.
+define( 'WP_DOMAIN_MAPPING_VERSION', '3.0.0' );
 define( 'WP_DOMAIN_MAPPING_DIR_URL', plugin_dir_url( __FILE__ ) );
 define( 'WP_DOMAIN_MAPPING_DIR_PATH', plugin_dir_path( __FILE__ ) );
 define( 'WP_DOMAIN_MAPPING_BASENAME', plugin_basename( __FILE__ ) );
 
-// Define table name constants if not already defined
+// Define table name constants if not already defined (backward compatible with sunrise.php).
 if ( ! defined( 'WP_DOMAIN_MAPPING_TABLE_DOMAINS' ) ) {
-    define( 'WP_DOMAIN_MAPPING_TABLE_DOMAINS', 'domain_mapping' );
-    define( 'WP_DOMAIN_MAPPING_TABLE_LOGINS', 'domain_mapping_logins' );
-    define( 'WP_DOMAIN_MAPPING_TABLE_LOGS', 'domain_mapping_logs' );
+	define( 'WP_DOMAIN_MAPPING_TABLE_DOMAINS', 'domain_mapping' );
+	define( 'WP_DOMAIN_MAPPING_TABLE_LOGINS', 'domain_mapping_logins' );
+	define( 'WP_DOMAIN_MAPPING_TABLE_LOGS', 'domain_mapping_logs' );
 }
 
-// Include required files
+// Include core and legacy modules.
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/functions.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-core.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-admin.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-tools.php';
 
+// Include v3.0 modules (updater, precheck, dual-host routing, batch URL rewriter, abilities).
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-wenpai-updater.php';
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-domain-checker.php';
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-dual-host.php';
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-url-rewriter.php';
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-v3-network-admin.php';
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-abilities.php';
+
 /**
- * Main Domain Mapping Class
+ * Main Domain Mapping Class.
  */
 class WP_Domain_Mapping {
 
-    /**
-     * Plugin instance
-     *
-     * @var WP_Domain_Mapping
-     */
-    private static $instance = null;
+	/**
+	 * Plugin instance.
+	 *
+	 * @var WP_Domain_Mapping|null
+	 */
+	private static $instance = null;
 
-    /**
-     * Core instance
-     *
-     * @var WP_Domain_Mapping_Core
-     */
-    public $core;
+	/**
+	 * Core instance.
+	 *
+	 * @var WP_Domain_Mapping_Core
+	 */
+	public $core;
 
-    /**
-     * Admin instance
-     *
-     * @var WP_Domain_Mapping_Admin
-     */
-    public $admin;
+	/**
+	 * Admin instance.
+	 *
+	 * @var WP_Domain_Mapping_Admin
+	 */
+	public $admin;
 
-    /**
-     * Tools instance
-     *
-     * @var WP_Domain_Mapping_Tools
-     */
-    public $tools;
+	/**
+	 * Tools instance.
+	 *
+	 * @var WP_Domain_Mapping_Tools
+	 */
+	public $tools;
 
-    /**
-     * Get plugin instance
-     *
-     * @return WP_Domain_Mapping
-     */
-    public static function get_instance() {
-        if ( null === self::$instance ) {
-            self::$instance = new self();
-        }
-        return self::$instance;
-    }
+	/**
+	 * Dual-host routing instance.
+	 *
+	 * @var WP_Domain_Mapping_Dual_Host
+	 */
+	public $dual_host;
 
-    /**
-     * Constructor
-     */
-    private function __construct() {
-        $this->init();
-    }
+	/**
+	 * Network Admin v3 tools page instance.
+	 *
+	 * @var WP_Domain_Mapping_V3_Network_Admin
+	 */
+	public $v3_network_admin;
 
-    /**
-     * Initialize plugin
-     */
-    private function init() {
-        // Load text domain
-        add_action( 'init', array( $this, 'load_textdomain' ) );
+	/**
+	 * Get plugin instance.
+	 *
+	 * @return WP_Domain_Mapping
+	 */
+	public static function get_instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
 
-        // Initialize plugin update checker
-        $this->setup_updater();
+	/**
+	 * Constructor.
+	 */
+	private function __construct() {
+		$this->init();
+	}
 
-        // Initialize components
-        $this->core = WP_Domain_Mapping_Core::get_instance();
-        $this->admin = WP_Domain_Mapping_Admin::get_instance();
-        $this->tools = WP_Domain_Mapping_Tools::get_instance();
+	/**
+	 * Initialize plugin components and WordPress hooks.
+	 *
+	 * @return void
+	 */
+	private function init() {
+		add_action( 'init', array( $this, 'load_textdomain' ) );
 
-        // Check plugin requirements on activation
-        register_activation_hook( __FILE__, array( $this, 'plugin_activation' ) );
-        register_deactivation_hook( __FILE__, array( $this, 'plugin_deactivation' ) );
-    }
+		$this->setup_updater();
 
-    /**
-     * Load plugin textdomain
-     */
-    public function load_textdomain() {
-        load_plugin_textdomain( 'wp-domain-mapping', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-    }
+		$this->core             = WP_Domain_Mapping_Core::get_instance();
+		$this->dual_host        = WP_Domain_Mapping_Dual_Host::get_instance();
+		$this->admin            = WP_Domain_Mapping_Admin::get_instance();
+		$this->tools            = WP_Domain_Mapping_Tools::get_instance();
+		$this->v3_network_admin = WP_Domain_Mapping_V3_Network_Admin::get_instance();
 
-    /**
-     * Setup plugin updater
-     */
-    private function setup_updater() {
-        // Only include the updater if the PUC library exists
-        if ( file_exists( plugin_dir_path( __FILE__ ) . 'lib/plugin-update-checker/plugin-update-checker.php' ) ) {
-            require_once plugin_dir_path( __FILE__ ) . 'lib/plugin-update-checker/plugin-update-checker.php';
+		WP_Domain_Mapping_Abilities::init();
 
-            if ( class_exists( 'YahnisElsts\PluginUpdateChecker\v5p3\PucFactory' ) ) {
-                \YahnisElsts\PluginUpdateChecker\v5p3\PucFactory::buildUpdateChecker(
-                    'https://updates.weixiaoduo.com/wp-domain-mapping.json',
-                    __FILE__,
-                    'wp-domain-mapping'
-                );
-            }
-        }
-    }
+		register_activation_hook( __FILE__, array( $this, 'plugin_activation' ) );
+		register_deactivation_hook( __FILE__, array( $this, 'plugin_deactivation' ) );
+	}
 
-    /**
-     * Actions to perform on plugin activation
-     */
-    public function plugin_activation() {
-        // Create database tables
-        $this->core->create_tables();
+	/**
+	 * Load plugin textdomain.
+	 *
+	 * @return void
+	 */
+	public function load_textdomain() {
+		load_plugin_textdomain( 'wp-domain-mapping', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	}
 
-        // Initialize remote login hash
-        $this->core->get_hash();
+	/**
+	 * Setup WenPai Bridge update client via Update URI: https://updates.wenpai.net.
+	 *
+	 * @return void
+	 */
+	private function setup_updater() {
+		if ( class_exists( 'WP_Domain_Mapping_Updater' ) ) {
+			new WP_Domain_Mapping_Updater( WP_DOMAIN_MAPPING_BASENAME, WP_DOMAIN_MAPPING_VERSION );
+		}
+	}
 
-        // Schedule health check
-        $this->tools->schedule_health_check();
-    }
+	/**
+	 * Actions to perform on plugin activation.
+	 *
+	 * @return void
+	 */
+	public function plugin_activation() {
+		$this->core->create_tables();
+		$this->core->get_hash();
+		$this->tools->schedule_health_check();
+	}
 
-    /**
-     * Actions to perform on plugin deactivation
-     */
-    public function plugin_deactivation() {
-        // Unschedule health check
-        $this->tools->unschedule_health_check();
-    }
+	/**
+	 * Actions to perform on plugin deactivation.
+	 *
+	 * @return void
+	 */
+	public function plugin_deactivation() {
+		$this->tools->unschedule_health_check();
+	}
 }
 
-// Initialize the plugin
+/**
+ * Initialize the plugin singleton.
+ *
+ * @return WP_Domain_Mapping
+ */
 function wp_domain_mapping_init() {
-    return WP_Domain_Mapping::get_instance();
+	return WP_Domain_Mapping::get_instance();
 }
 wp_domain_mapping_init();
