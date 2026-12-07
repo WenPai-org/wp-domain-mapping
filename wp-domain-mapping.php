@@ -163,7 +163,7 @@ class WP_Domain_Mapping {
 	 * @return void
 	 */
 	public function plugin_activation() {
-		$this->core->create_tables();
+		$this->core->create_tables( true );
 		$this->core->get_hash();
 		$this->tools->schedule_health_check();
 	}
