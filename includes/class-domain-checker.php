@@ -134,7 +134,7 @@ class WP_Domain_Mapping_Checker {
 		$valid_tld = ( strlen( $tld ) >= 2 && preg_match( '/^[a-z]{2,63}$/', $tld ) )
 			|| ( 0 === strpos( $tld, 'xn--' ) && strlen( $tld ) >= 6 && preg_match( '/^xn--[a-z0-9-]{2,59}$/', $tld ) );
 		if ( ! $valid_tld ) {
-			return self::invalid_host_result( $domain, 'invalid_tld', __( '顶级域名（TLD）格式无效。', 'wp-domain-mapping' ) );
+			return self::invalid_host_result( $domain, 'invalid_tld', __( '顶级域名格式无效。', 'wp-domain-mapping' ) );
 		}
 
 		return array(

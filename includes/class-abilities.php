@@ -154,7 +154,7 @@ class WP_Domain_Mapping_Abilities {
 		if ( ! function_exists( 'current_user_can' ) || true !== (bool) current_user_can( 'manage_network_options' ) ) {
 			return new WP_Error(
 				'wpmu_super_admin_required',
-				__( '需要网络超级管理员权限（manage_network_options）。', 'wp-domain-mapping' ),
+				__( '需要网络超级管理员权限。', 'wp-domain-mapping' ),
 				array( 'status' => 403 )
 			);
 		}

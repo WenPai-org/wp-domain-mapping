@@ -90,43 +90,32 @@
   font-size: var(--wenpai-text-body);
 }
 
-.wenpai-app .simple-row .dm-row-input {
+.wenpai-app .simple-row .dm-row-input,
+.wenpai-app .simple-row .dm-file-input {
   width: 280px;
   min-width: 280px;
   max-width: 100%;
 }
 
-.wenpai-app .dm-file-field {
+.wenpai-app .dm-when-group {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wenpai-space-4);
+  flex-direction: column;
+  border-top: 1px solid var(--wenpai-line-soft);
 }
 
-.wenpai-app .dm-file-field .field-ctl {
-  flex: none;
-  width: 280px;
-  max-width: 100%;
+.wenpai-app .dm-when-group > .simple-row:first-of-type {
+  padding-top: var(--wenpai-space-4);
 }
 
-.wenpai-app .dm-file-field .dm-file-input {
-  width: 100%;
-  max-width: none;
+.wenpai-app .dm-when-group[hidden] {
+  display: none;
 }
 
 @media (max-width: 782px) {
-  .wenpai-app .simple-row .dm-row-input {
+  .wenpai-app .simple-row .dm-row-input,
+  .wenpai-app .simple-row .dm-file-input {
     width: 100%;
     min-width: 0;
-  }
-
-  .wenpai-app .dm-file-field {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .wenpai-app .dm-file-field .field-ctl {
-    width: 100%;
   }
 }
 

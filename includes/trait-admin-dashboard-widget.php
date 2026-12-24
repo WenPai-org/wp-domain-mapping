@@ -100,18 +100,10 @@ trait WP_Domain_Mapping_Admin_Dashboard_Widget_Trait {
 					</p>
 					<?php
 				} else {
-					$orig_url    = WP_Domain_Mapping_Core::get_instance()->get_original_url( 'siteurl' );
-					$orig_domain = (string) wp_parse_url( $orig_url, PHP_URL_HOST );
 					?>
 					<p class="dm-no-primary">
 						<span class="dashicons dashicons-admin-site"></span>
-						<?php
-						printf(
-							/* translators: %s: original domain host */
-							esc_html__( '当前使用默认地址：%s', 'wp-domain-mapping' ),
-							esc_html( '' !== $orig_domain ? $orig_domain : '—' )
-						);
-						?>
+						<?php esc_html_e( '当前站点使用默认网络地址，尚未绑定独立域名。', 'wp-domain-mapping' ); ?>
 					</p>
 					<?php
 				}

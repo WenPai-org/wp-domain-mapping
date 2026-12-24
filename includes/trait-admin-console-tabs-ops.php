@@ -117,7 +117,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 			$right_html = Wenpai_Admin_UI::pill_html( array( 'text' => __( '已启用', 'wp-domain-mapping' ), 'state' => 'ok' ) );
 			$set_url    = ! empty( $wpcy['settings_url'] ) ? (string) $wpcy['settings_url'] : '';
 			if ( '' !== $set_url ) {
-				$right_html .= Wenpai_Admin_UI::button_html( array( 'label' => __( '打开设置', 'wp-domain-mapping' ), 'variant' => 'secondary', 'size' => 'sm', 'href' => $set_url ) );
+				$right_html .= Wenpai_Admin_UI::button_html( array( 'label' => __( '打开设置', 'wp-domain-mapping' ), 'variant' => 'ghost', 'size' => 'sm', 'href' => $set_url ) );
 			}
 			Wenpai_Admin_UI::row( array(
 				'icon'       => $wpcy_icon,
@@ -135,7 +135,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 				: $plugins_url;
 			$right_html  = Wenpai_Admin_UI::pill_html( array( 'text' => __( '已安装', 'wp-domain-mapping' ), 'state' => 'warn' ) );
 			if ( '' !== $act_url ) {
-				$right_html .= Wenpai_Admin_UI::button_html( array( 'label' => __( '立即启用', 'wp-domain-mapping' ), 'variant' => 'secondary', 'size' => 'sm', 'href' => $act_url ) );
+				$right_html .= Wenpai_Admin_UI::button_html( array( 'label' => __( '立即启用', 'wp-domain-mapping' ), 'variant' => 'ghost', 'size' => 'sm', 'href' => $act_url ) );
 			}
 			Wenpai_Admin_UI::row( array(
 				'icon'       => $wpcy_icon,
@@ -171,14 +171,14 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 			: __( "未定义，请在 wp-config.php 加入 define( 'SUNRISE', 'on' );", 'wp-domain-mapping' );
 
 		$sunrise_dropin_val = ! empty( $sunrise['dropin_exists'] )
-			? __( '已就绪（wp-content/sunrise.php 已存在）', 'wp-domain-mapping' )
+			? __( '已就绪', 'wp-domain-mapping' )
 			: __( '未找到，请将插件目录中的 sunrise.php 复制到 wp-content/sunrise.php', 'wp-domain-mapping' );
 
 		$sunrise_loaded_val = ! empty( $sunrise['loaded'] )
-			? __( '已成功加载（SUNRISE_LOADED）', 'wp-domain-mapping' )
+			? __( '已成功加载', 'wp-domain-mapping' )
 			: ( ! empty( $sunrise['constant_defined'] )
-				? __( '未加载，请确认 SUNRISE 定义在 require_once wp-settings.php 之前', 'wp-domain-mapping' )
-				: __( '未加载，尚未启用 SUNRISE 常量', 'wp-domain-mapping' ) );
+				? __( '未加载，请确认早期引导常量定义在加载核心配置之前', 'wp-domain-mapping' )
+				: __( '未加载，尚未开启早期引导常量', 'wp-domain-mapping' ) );
 
 		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		Wenpai_Admin_UI::card_open( array(
@@ -200,7 +200,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 					'tone'  => ! empty( $sunrise['dropin_exists'] ) ? 'ok' : 'warn',
 				),
 				array(
-					'label' => __( 'wp-config.php SUNRISE 常量', 'wp-domain-mapping' ),
+					'label' => __( '早期引导常量', 'wp-domain-mapping' ),
 					'value' => $sunrise_const_val,
 					'tone'  => ! empty( $sunrise['constant_defined'] ) ? 'ok' : 'warn',
 				),
@@ -210,7 +210,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 					'tone'  => ! empty( $sunrise['loaded'] ) ? 'ok' : 'warn',
 				),
 				array(
-					'label' => 'COOKIE_DOMAIN',
+					'label' => __( '跨域名登录配置', 'wp-domain-mapping' ),
 					'value' => (string) ( $cookie_status['message'] ?? '' ),
 					'tone'  => ! empty( $cookie_status['is_optimal'] ) ? 'ok' : 'warn',
 				),
@@ -220,17 +220,17 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 					'tone'  => 'ok',
 				),
 				array(
-					'label' => __( '域名映射表（domain_mapping）', 'wp-domain-mapping' ),
+					'label' => __( '域名映射表', 'wp-domain-mapping' ),
 					'value' => dm_table_exists( 'domains' ) ? __( '已创建', 'wp-domain-mapping' ) : __( '未创建', 'wp-domain-mapping' ),
 					'tone'  => dm_table_exists( 'domains' ) ? 'ok' : 'bad',
 				),
 				array(
-					'label' => __( '登录令牌表（domain_mapping_logins）', 'wp-domain-mapping' ),
+					'label' => __( '登录令牌表', 'wp-domain-mapping' ),
 					'value' => dm_table_exists( 'logins' ) ? __( '已创建', 'wp-domain-mapping' ) : __( '未创建', 'wp-domain-mapping' ),
 					'tone'  => dm_table_exists( 'logins' ) ? 'ok' : 'warn',
 				),
 				array(
-					'label' => __( '操作日志表（domain_mapping_logs）', 'wp-domain-mapping' ),
+					'label' => __( '操作日志表', 'wp-domain-mapping' ),
 					'value' => dm_table_exists( 'logs' ) ? __( '已创建', 'wp-domain-mapping' ) : __( '未创建', 'wp-domain-mapping' ),
 					'tone'  => dm_table_exists( 'logs' ) ? 'ok' : 'warn',
 				),
@@ -307,7 +307,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 					'items' => array(
 						array( 'title' => __( '为什么未配置 sunrise.php 仍能打开设置页？', 'wp-domain-mapping' ), 'body' => __( "未启用 sunrise.php 时仍可打开后台查看环境自检并预先配置参数；将插件目录中的 sunrise.php 复制到 wp-content/ 并在 wp-config.php 加入 define( 'SUNRISE', 'on' ); 后，域名映射即刻生效。", 'wp-domain-mapping' ) ),
 						array( 'title' => __( '什么是前后台双域路由？', 'wp-domain-mapping' ), 'body' => __( '可将公开访问域名与后台管理域名分离，阻止公开域名直接暴露 wp-login.php，统一走受信任 HTTPS 管理域，并可与文派备案配合实现分站独立备案公示隔离。', 'wp-domain-mapping' ) ),
-						array( 'title' => __( '如何使用 CSV 批量导入与健康巡检？', 'wp-domain-mapping' ), 'body' => __( '在「改写与导入导出 → CSV 导入导出」可导出全网映射或上传标准三列（blog_id, domain, active）CSV；在「DNS 与健康 → 域名健康检查」可一键批量检测并配置定时巡检与邮件告警。', 'wp-domain-mapping' ) ),
+						array( 'title' => __( '如何使用 CSV 批量导入与健康巡检？', 'wp-domain-mapping' ), 'body' => __( '在「改写与导入导出 → CSV 导入导出」可导出全网映射或上传标准三列 CSV；在「DNS 与健康 → 域名健康检查」可执行批量检测并配置定时巡检与邮件告警。', 'wp-domain-mapping' ) ),
 					),
 				),
 			),

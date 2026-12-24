@@ -80,7 +80,9 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			);
 		}
 
-		$sites_list  = function_exists( 'get_sites' ) ? (array) get_sites( array( 'number' => 100, 'orderby' => 'id', 'order' => 'ASC' ) ) : array();
+		$sites_raw   = function_exists( 'get_sites' ) ? (array) get_sites( array( 'number' => 51, 'orderby' => 'id', 'order' => 'ASC' ) ) : array();
+		$many_sites  = count( $sites_raw ) > 50;
+		$sites_list  = $many_sites ? array_slice( $sites_raw, 0, 50 ) : $sites_raw;
 		$post_url    = $this->page_url( array( 'tab' => 'domains', 'section' => 'list' ) );
 		$nonce_add   = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( self::NONCE_ACTION, '_wpnonce', true, false ) : '';
 		$idn_pattern = '^[a-zA-Z0-9\u00A0-\uFFFF]([a-zA-Z0-9\u00A0-\uFFFF-]*[a-zA-Z0-9\u00A0-\uFFFF])?(\.[a-zA-Z0-9\u00A0-\uFFFF]([a-zA-Z0-9\u00A0-\uFFFF-]*[a-zA-Z0-9\u00A0-\uFFFF])?)+$';
@@ -91,22 +93,31 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		echo '<form method="post" action="' . esc_url( $post_url ) . '" class="dm-inline-form">';
 		echo $nonce_add; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="hidden" name="wpdm_console_action" value="add_domain">';
-		echo '<div class="wenpai-grid-3 dm-form-grid">';
-		echo '<label class="dm-field">' . $this->label_with_tip_html( __( '选择网络站点', 'wp-domain-mapping' ), __( '下拉展示前 100 个子站；超出数量可在右侧直接填写站点 ID。', 'wp-domain-mapping' ) ) . '<select name="site_select" class="dm-site-select">';
-		echo '<option value="">' . esc_html__( '选择子站或右侧手填 ID', 'wp-domain-mapping' ) . '</option>';
-		foreach ( $sites_list as $site_obj ) {
-			$sid   = (int) ( $site_obj->blog_id ?? 0 );
-			$sdom  = (string) ( $site_obj->domain ?? '' );
-			$spath = (string) ( $site_obj->path ?? '/' );
-			$sname = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $sid, 'blogname', '' ) : '';
-			$label = '#' . $sid . ' ' . ( '' !== $sname ? $sname . ' (' . $sdom . $spath . ')' : $sdom . $spath );
-			echo '<option value="' . esc_attr( (string) $sid ) . '"' . selected( $filter_blog, $sid, false ) . '>' . esc_html( $label ) . '</option>';
-		}
-		echo '</select></label>';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '站点 ID', 'wp-domain-mapping' ) . '</span><input type="number" name="blog_id" class="dm-blog-id-input" min="1" required value="' . esc_attr( $filter_blog > 0 ? (string) $filter_blog : '' ) . '" placeholder="2"></label>';
-		echo '<label class="dm-field">' . $this->label_with_tip_html( __( '独立域名', 'wp-domain-mapping' ), __( '不含 http:// 或 https:// 的纯域名，支持多级子域与中文/国际化域名（IDN）。', 'wp-domain-mapping' ) ) . '<input type="text" name="domain" required pattern="' . esc_attr( $idn_pattern ) . '" placeholder="shop.wenpai.org"></label>';
-		echo '</div>';
 		echo '<div class="dm-switch-list">';
+
+		$site_sel_name = $many_sites ? 'site_select' : 'blog_id';
+		$site_select   = '<select id="dm-add-site" name="' . esc_attr( $site_sel_name ) . '" class="dm-row-input dm-site-select"' . ( $many_sites ? '' : ' required' ) . '>';
+		$site_select  .= '<option value="">' . esc_html__( '请选择目标子站', 'wp-domain-mapping' ) . '</option>';
+		foreach ( $sites_list as $site_obj ) {
+			$sid          = (int) ( $site_obj->blog_id ?? 0 );
+			$sdom         = (string) ( $site_obj->domain ?? '' );
+			$spath        = (string) ( $site_obj->path ?? '/' );
+			$sname        = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $sid, 'blogname', '' ) : '';
+			$label        = '#' . $sid . ' ' . ( '' !== $sname ? $sname . ' (' . $sdom . $spath . ')' : $sdom . $spath );
+			$site_select .= '<option value="' . esc_attr( (string) $sid ) . '"' . selected( $filter_blog, $sid, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		$site_select .= '</select>';
+		$site_tip     = $many_sites ? __( '下拉展示前 50 个子站；超出数量可在下方直接填写站点 ID。', 'wp-domain-mapping' ) : '';
+		echo $this->control_row_html( 'dm-add-site', __( '目标子站', 'wp-domain-mapping' ), $site_select, $site_tip ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+		if ( $many_sites ) {
+			$bid_input = '<input type="number" id="dm-add-blog-id" name="blog_id" class="dm-row-input dm-blog-id-input" min="1" required value="' . esc_attr( $filter_blog > 0 ? (string) $filter_blog : '' ) . '" placeholder="2">';
+			echo $this->control_row_html( 'dm-add-blog-id', __( '站点 ID', 'wp-domain-mapping' ), $bid_input, __( '网络子站超过 50 个时，可直接输入目标站点 ID。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+
+		$dom_input = '<input type="text" id="dm-add-domain" name="domain" class="dm-row-input" required pattern="' . esc_attr( $idn_pattern ) . '" placeholder="shop.wenpai.org">';
+		echo $this->control_row_html( 'dm-add-domain', __( '独立域名', 'wp-domain-mapping' ), $dom_input, __( '不含协议头的纯域名，支持多级子域与国际化域名。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
 		echo $this->switch_row_html( 'dm-add-active', 'active', __( '设为站点主域名', 'wp-domain-mapping' ), true, __( '开启后将该域名设为主域，其余绑定域作为别名访问。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div>';
 		Wenpai_Admin_UI::card_foot( array(
@@ -120,25 +131,28 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		Wenpai_Admin_UI::card_close();
 
 		$filter_action = strtok( $post_url, '?' );
+		$has_filters   = ( '' !== $search || $filter_blog > 0 || '' !== $filter_act );
 		Wenpai_Admin_UI::card_open( array( 'title' => sprintf( __( '已绑定域名（共 %d 条）', 'wp-domain-mapping' ), $total ), 'tile' => false ) );
-		echo '<form method="get" action="' . esc_url( (string) $filter_action ) . '" class="dm-filter-bar">';
-		echo '<input type="hidden" name="page" value="' . esc_attr( self::PAGE_SLUG ) . '">';
-		echo '<input type="hidden" name="tab" value="domains">';
-		echo '<input type="hidden" name="section" value="list">';
-		echo '<div class="dm-filter-inline">';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '域名关键字', 'wp-domain-mapping' ) . '</span><input type="text" name="s" value="' . esc_attr( $search ) . '" placeholder="wenpai.org"></label>';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '按站点 ID 筛选', 'wp-domain-mapping' ) . '</span><input type="number" name="blog_id" min="1" value="' . esc_attr( $filter_blog > 0 ? (string) $filter_blog : '' ) . '" placeholder="全部"></label>';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '主域角色', 'wp-domain-mapping' ) . '</span><select name="active">'
-			. '<option value="">' . esc_html__( '全部角色', 'wp-domain-mapping' ) . '</option>'
-			. '<option value="1"' . selected( $filter_act, '1', false ) . '>' . esc_html__( '仅主域', 'wp-domain-mapping' ) . '</option>'
-			. '<option value="0"' . selected( $filter_act, '0', false ) . '>' . esc_html__( '仅别名', 'wp-domain-mapping' ) . '</option>'
-			. '</select></label>';
-		echo '<div class="dm-filter-actions">';
-		echo '<button type="submit" class="btn btn-secondary">' . esc_html__( '搜索', 'wp-domain-mapping' ) . '</button>';
-		if ( '' !== $search || $filter_blog > 0 || '' !== $filter_act ) {
-			echo '<a class="btn btn-ghost" href="' . esc_url( $post_url ) . '">' . esc_html__( '重置', 'wp-domain-mapping' ) . '</a>';
+		if ( $total > 0 || $has_filters ) {
+			echo '<form method="get" action="' . esc_url( (string) $filter_action ) . '" class="dm-filter-bar">';
+			echo '<input type="hidden" name="page" value="' . esc_attr( self::PAGE_SLUG ) . '">';
+			echo '<input type="hidden" name="tab" value="domains">';
+			echo '<input type="hidden" name="section" value="list">';
+			echo '<div class="dm-filter-inline">';
+			echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '域名关键字', 'wp-domain-mapping' ) . '</span><input type="text" name="s" value="' . esc_attr( $search ) . '" placeholder="wenpai.org"></label>';
+			echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '按站点 ID 筛选', 'wp-domain-mapping' ) . '</span><input type="number" name="blog_id" min="1" value="' . esc_attr( $filter_blog > 0 ? (string) $filter_blog : '' ) . '" placeholder="全部"></label>';
+			echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '主域角色', 'wp-domain-mapping' ) . '</span><select name="active">'
+				. '<option value="">' . esc_html__( '全部角色', 'wp-domain-mapping' ) . '</option>'
+				. '<option value="1"' . selected( $filter_act, '1', false ) . '>' . esc_html__( '仅主域', 'wp-domain-mapping' ) . '</option>'
+				. '<option value="0"' . selected( $filter_act, '0', false ) . '>' . esc_html__( '仅别名', 'wp-domain-mapping' ) . '</option>'
+				. '</select></label>';
+			echo '<div class="dm-filter-actions">';
+			echo '<button type="submit" class="btn btn-secondary">' . esc_html__( '搜索', 'wp-domain-mapping' ) . '</button>';
+			if ( $has_filters ) {
+				echo '<a class="btn btn-ghost" href="' . esc_url( $post_url ) . '">' . esc_html__( '重置', 'wp-domain-mapping' ) . '</a>';
+			}
+			echo '</div></div></form>';
 		}
-		echo '</div></div></form>';
 
 		$table_rows = array();
 		foreach ( $rows_data as $item ) {
@@ -182,17 +196,28 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			);
 		}
 
-		Wenpai_Admin_UI::table( array(
-			'columns' => array(
-				'blog_id' => __( '站点', 'wp-domain-mapping' ),
-				'domain'  => __( '绑定域名', 'wp-domain-mapping' ),
-				'primary' => __( '角色', 'wp-domain-mapping' ),
-				'health'  => __( '健康状态', 'wp-domain-mapping' ),
-				'actions' => __( '操作', 'wp-domain-mapping' ),
-			),
-			'rows'    => $table_rows,
-			'empty'   => array( 'title' => __( '未找到域名映射记录', 'wp-domain-mapping' ), 'text' => __( '在上方选择站点并填写独立域名即可新增映射，或调整当前筛选条件。', 'wp-domain-mapping' ) ),
-		) );
+		if ( empty( $table_rows ) ) {
+			$empty_args = array(
+				'icon' => 'link',
+				'text' => $has_filters ? __( '未找到符合条件的域名映射', 'wp-domain-mapping' ) : __( '尚未绑定独立域名', 'wp-domain-mapping' ),
+				'meta' => $has_filters ? __( '可调整筛选关键字或重置条件后重新查询。', 'wp-domain-mapping' ) : __( '在上方选择目标子站并填写独立域名，提交后即可在此管理。', 'wp-domain-mapping' ),
+			);
+			if ( $has_filters ) {
+				$empty_args['action'] = array( 'label' => __( '重置筛选', 'wp-domain-mapping' ), 'variant' => 'ghost', 'href' => $post_url );
+			}
+			Wenpai_Admin_UI::empty_state( $empty_args );
+		} else {
+			Wenpai_Admin_UI::table( array(
+				'columns' => array(
+					'blog_id' => __( '站点', 'wp-domain-mapping' ),
+					'domain'  => __( '绑定域名', 'wp-domain-mapping' ),
+					'primary' => __( '角色', 'wp-domain-mapping' ),
+					'health'  => __( '健康状态', 'wp-domain-mapping' ),
+					'actions' => __( '操作', 'wp-domain-mapping' ),
+				),
+				'rows'    => $table_rows,
+			) );
+		}
 
 		$total_pages = $total > 0 ? (int) ceil( $total / $per_page ) : 1;
 		if ( $total_pages > 1 ) {
@@ -250,24 +275,26 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		$logs_url  = $this->page_url( array( 'tab' => 'domains', 'section' => 'logs' ) );
 
 		Wenpai_Admin_UI::card_open( array( 'title' => sprintf( __( '域名变更操作日志（共 %d 条）', 'wp-domain-mapping' ), $total ), 'tile' => false ) );
-		echo '<form method="get" action="' . esc_url( (string) strtok( $logs_url, '?' ) ) . '" class="dm-filter-bar">';
-		echo '<input type="hidden" name="page" value="' . esc_attr( self::PAGE_SLUG ) . '">';
-		echo '<input type="hidden" name="tab" value="domains">';
-		echo '<input type="hidden" name="section" value="logs">';
-		echo '<div class="dm-logs-filter-bar">';
-		echo '<label for="dm-log-action-filter" class="dm-inline-label">' . esc_html__( '按动作筛选', 'wp-domain-mapping' ) . '</label>';
-		echo '<select id="dm-log-action-filter" name="log_action" class="dm-inline-select">';
-		echo '<option value="">' . esc_html__( '全部动作', 'wp-domain-mapping' ) . '</option>';
-		foreach ( $actions as $act_item ) {
-			$act_key = (string) $act_item;
-			echo '<option value="' . esc_attr( $act_key ) . '"' . selected( $action_filter, $act_key, false ) . '>' . esc_html( dm_format_action_name( $act_key ) ) . '</option>';
+		if ( $total > 0 || '' !== $action_filter ) {
+			echo '<form method="get" action="' . esc_url( (string) strtok( $logs_url, '?' ) ) . '" class="dm-filter-bar">';
+			echo '<input type="hidden" name="page" value="' . esc_attr( self::PAGE_SLUG ) . '">';
+			echo '<input type="hidden" name="tab" value="domains">';
+			echo '<input type="hidden" name="section" value="logs">';
+			echo '<div class="dm-logs-filter-bar">';
+			echo '<label for="dm-log-action-filter" class="dm-inline-label">' . esc_html__( '按动作筛选', 'wp-domain-mapping' ) . '</label>';
+			echo '<select id="dm-log-action-filter" name="log_action" class="dm-inline-select">';
+			echo '<option value="">' . esc_html__( '全部动作', 'wp-domain-mapping' ) . '</option>';
+			foreach ( $actions as $act_item ) {
+				$act_key = (string) $act_item;
+				echo '<option value="' . esc_attr( $act_key ) . '"' . selected( $action_filter, $act_key, false ) . '>' . esc_html( dm_format_action_name( $act_key ) ) . '</option>';
+			}
+			echo '</select>';
+			echo '<button type="submit" class="btn btn-secondary">' . esc_html__( '筛选', 'wp-domain-mapping' ) . '</button>';
+			if ( '' !== $action_filter ) {
+				echo '<a class="btn btn-ghost" href="' . esc_url( $logs_url ) . '">' . esc_html__( '清除', 'wp-domain-mapping' ) . '</a>';
+			}
+			echo '</div></form>';
 		}
-		echo '</select>';
-		echo '<button type="submit" class="btn btn-secondary">' . esc_html__( '筛选', 'wp-domain-mapping' ) . '</button>';
-		if ( '' !== $action_filter ) {
-			echo '<a class="btn btn-ghost" href="' . esc_url( $logs_url ) . '">' . esc_html__( '清除', 'wp-domain-mapping' ) . '</a>';
-		}
-		echo '</div></form>';
 
 		$log_rows = array();
 		foreach ( $logs as $entry ) {
@@ -288,17 +315,24 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			);
 		}
 
-		Wenpai_Admin_UI::table( array(
-			'columns' => array(
-				'action' => __( '动作', 'wp-domain-mapping' ),
-				'site'   => __( '站点', 'wp-domain-mapping' ),
-				'domain' => __( '域名', 'wp-domain-mapping' ),
-				'user'   => __( '操作人', 'wp-domain-mapping' ),
-				'time'   => array( 'label' => __( '操作时间', 'wp-domain-mapping' ), 'num' => true ),
-			),
-			'rows'    => $log_rows,
-			'empty'   => array( 'title' => __( '暂无操作日志记录', 'wp-domain-mapping' ), 'text' => __( '新增、切换主域、解除映射或批量导入域名后，变更记录会自动归档至此。', 'wp-domain-mapping' ) ),
-		) );
+		if ( empty( $log_rows ) ) {
+			Wenpai_Admin_UI::empty_state( array(
+				'icon' => 'inbox',
+				'text' => __( '暂无操作日志记录', 'wp-domain-mapping' ),
+				'meta' => __( '新增、切换主域、解除映射或批量导入域名后，变更记录会自动归档至此。', 'wp-domain-mapping' ),
+			) );
+		} else {
+			Wenpai_Admin_UI::table( array(
+				'columns' => array(
+					'action' => __( '动作', 'wp-domain-mapping' ),
+					'site'   => __( '站点', 'wp-domain-mapping' ),
+					'domain' => __( '域名', 'wp-domain-mapping' ),
+					'user'   => __( '操作人', 'wp-domain-mapping' ),
+					'time'   => array( 'label' => __( '操作时间', 'wp-domain-mapping' ), 'num' => true ),
+				),
+				'rows'    => $log_rows,
+			) );
+		}
 
 		$total_pages = $total > 0 ? (int) ceil( $total / $per_page ) : 1;
 		if ( $total_pages > 1 ) {
@@ -327,7 +361,9 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		$enabled    = ! empty( $policy['enabled'] );
 		$site_map   = get_site_option( WP_Domain_Mapping_Dual_Host::SITE_ADMIN_HOSTS_OPTION, array() );
 		$site_map   = is_array( $site_map ) ? $site_map : array();
-		$sites_list = function_exists( 'get_sites' ) ? (array) get_sites( array( 'number' => 100, 'orderby' => 'id', 'order' => 'ASC' ) ) : array();
+		$sites_raw  = function_exists( 'get_sites' ) ? (array) get_sites( array( 'number' => 51, 'orderby' => 'id', 'order' => 'ASC' ) ) : array();
+		$many_sites = count( $sites_raw ) > 50;
+		$sites_list = $many_sites ? array_slice( $sites_raw, 0, 50 ) : $sites_raw;
 		$post_url   = $this->page_url( array( 'tab' => 'dual-host' ) );
 		$nonce      = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( self::NONCE_ACTION, '_wpnonce', true, false ) : '';
 
@@ -338,26 +374,27 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		echo '<input type="hidden" name="wpdm_console_action" value="save_dual_host">';
 		echo '<div class="dm-switch-list">';
 		echo $this->switch_row_html( 'dm-dh-enabled', 'enabled', __( '启用全网前后台双域分离路由', 'wp-domain-mapping' ), $enabled, __( '开启后，公开访问走独立绑定域，后台管理统一走受信任后台主机。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</div>';
-
-		echo '<div class="wenpai-stack dm-depends-group" data-wenpai-depends-on="enabled" data-wenpai-depends-value="1"' . ( $enabled ? '' : ' hidden' ) . '>';
-		echo '<div class="dm-switch-list">';
+		echo '<div class="dm-when-group" data-wenpai-when="#dm-dh-enabled" data-wenpai-depends-on="enabled" data-wenpai-depends-value="1"' . ( $enabled ? '' : ' hidden inert' ) . '>';
 		echo $this->input_row_html( 'dm-dh-host', 'network_admin_host', __( '默认后台主机模板', 'wp-domain-mapping' ), (string) ( $policy['network_admin_host'] ?? 'original' ), 'original', __( '支持填 original 沿用原始网络域、固定管理域名，或使用 {blog_id} / {subdomain} 变量。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo $this->switch_row_html( 'dm-dh-block-login', 'block_public_login', __( '前台域名拦截登录并跳转后台主机', 'wp-domain-mapping' ), ! empty( $policy['block_public_login'] ), __( '访问前台公开域名的 wp-login.php 或 wp-admin 时自动重定向至后台主机。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $this->switch_row_html( 'dm-dh-block-login', 'block_public_login', __( '前台域名拦截登录并跳转后台主机', 'wp-domain-mapping' ), ! empty( $policy['block_public_login'] ), __( '访问前台公开域名的登录页或后台路径时自动重定向至后台主机。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $this->switch_row_html( 'dm-dh-force-https', 'force_admin_https', __( '后台主机强制使用 HTTPS', 'wp-domain-mapping' ), ! empty( $policy['force_admin_https'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $this->switch_row_html( 'dm-dh-redir-pub', 'redirect_public_from_admin_host', __( '访问后台主机前台路径时跳转公开域名', 'wp-domain-mapping' ), ! empty( $policy['redirect_public_from_admin_host'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</div>';
-		echo '<div class="wenpai-grid-3 dm-form-grid">';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '单站覆盖：选择站点', 'wp-domain-mapping' ) . '</span><select name="site_select" class="dm-site-select">';
-		echo '<option value="">' . esc_html__( '可选：为单个子站指定后台主机', 'wp-domain-mapping' ) . '</option>';
+
+		$dh_sel_name = $many_sites ? 'site_select' : 'site_blog_id';
+		$dh_select   = '<select id="dm-dh-site" name="' . esc_attr( $dh_sel_name ) . '" class="dm-row-input dm-site-select">';
+		$dh_select  .= '<option value="">' . esc_html__( '可选：为单个子站指定后台主机', 'wp-domain-mapping' ) . '</option>';
 		foreach ( $sites_list as $site_obj ) {
-			$sid   = (int) ( $site_obj->blog_id ?? 0 );
-			$sname = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $sid, 'blogname', '' ) : '';
-			echo '<option value="' . esc_attr( (string) $sid ) . '">' . esc_html( '#' . $sid . ( '' !== $sname ? ' ' . $sname : '' ) ) . '</option>';
+			$sid        = (int) ( $site_obj->blog_id ?? 0 );
+			$sname      = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $sid, 'blogname', '' ) : '';
+			$dh_select .= '<option value="' . esc_attr( (string) $sid ) . '">' . esc_html( '#' . $sid . ( '' !== $sname ? ' ' . $sname : '' ) ) . '</option>';
 		}
-		echo '</select></label>';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '站点 ID', 'wp-domain-mapping' ) . '</span><input type="number" name="site_blog_id" class="dm-blog-id-input" min="1" placeholder="2"></label>';
-		echo '<label class="dm-field">' . $this->label_with_tip_html( __( '单站独立后台主机', 'wp-domain-mapping' ), __( '为该子站单独指定管理域名；留空提交或点击下方移除按钮可恢复默认模板。', 'wp-domain-mapping' ) ) . '<input type="text" name="site_admin_host" placeholder="admin.wenpai.org"></label>';
+		$dh_select .= '</select>';
+		echo $this->control_row_html( 'dm-dh-site', __( '单站覆盖子站', 'wp-domain-mapping' ), $dh_select ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		if ( $many_sites ) {
+			$dh_bid = '<input type="number" id="dm-dh-site-id" name="site_blog_id" class="dm-row-input dm-blog-id-input" min="1" placeholder="2">';
+			echo $this->control_row_html( 'dm-dh-site-id', __( '覆盖站点 ID', 'wp-domain-mapping' ), $dh_bid ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+		echo $this->input_row_html( 'dm-dh-site-host', 'site_admin_host', __( '单站独立后台主机', 'wp-domain-mapping' ), '', 'admin.wenpai.org', __( '为所选子站单独指定管理域名；留空提交或点击下方移除可恢复默认模板。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div></div>';
 		Wenpai_Admin_UI::card_foot( array(
 			'start'   => true,
@@ -388,23 +425,30 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			);
 		}
 		Wenpai_Admin_UI::card_open( array( 'title' => __( '已配置单站后台主机', 'wp-domain-mapping' ), 'tile' => false ) );
-		Wenpai_Admin_UI::table( array(
-			'columns' => array(
-				'blog_id' => array( 'label' => __( '站点', 'wp-domain-mapping' ), 'num' => true ),
-				'host'    => __( '独立后台主机', 'wp-domain-mapping' ),
-				'status'  => __( '状态', 'wp-domain-mapping' ),
-				'actions' => __( '操作', 'wp-domain-mapping' ),
-			),
-			'rows'    => $host_rows,
-			'empty'   => array( 'title' => __( '暂无单站覆盖记录', 'wp-domain-mapping' ), 'text' => __( '未单独指定的子站将自动沿用上方全网后台主机模板。', 'wp-domain-mapping' ) ),
-		) );
+		if ( empty( $host_rows ) ) {
+			Wenpai_Admin_UI::empty_state( array(
+				'icon' => 'server',
+				'text' => __( '暂无单站覆盖记录', 'wp-domain-mapping' ),
+				'meta' => __( '未单独指定的子站将自动沿用上方全网后台主机模板。', 'wp-domain-mapping' ),
+			) );
+		} else {
+			Wenpai_Admin_UI::table( array(
+				'columns' => array(
+					'blog_id' => array( 'label' => __( '站点', 'wp-domain-mapping' ), 'num' => true ),
+					'host'    => __( '独立后台主机', 'wp-domain-mapping' ),
+					'status'  => __( '状态', 'wp-domain-mapping' ),
+					'actions' => __( '操作', 'wp-domain-mapping' ),
+				),
+				'rows'    => $host_rows,
+			) );
+		}
 		Wenpai_Admin_UI::card_close();
 
 		$this->render_wpicp_collab_card( $hide_wl );
 		echo '</div>';
 	}
 
-	/** Renders WPICP per-site ICP isolation collaboration card with live install/activate/open action. */
+	/** Renders WPICP per-site ICP isolation collaboration card (D-51 single-line row + blue ghost action). */
 	private function render_wpicp_collab_card( bool $hide_wl ): void {
 		$wpicp_file      = 'wpicp/wpicp.php';
 		$wpicp_active    = defined( 'WPICP_VERSION' ) || class_exists( 'WPICP', false ) || class_exists( 'WPICP\\Plugin', false );
@@ -412,45 +456,33 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		if ( $hide_wl && ! $wpicp_active ) {
 			return;
 		}
-		$status_text  = $wpicp_active ? __( '已激活', 'wp-domain-mapping' ) : ( $wpicp_installed ? __( '已安装', 'wp-domain-mapping' ) : __( '未安装', 'wp-domain-mapping' ) );
-		$status_state = $wpicp_active ? 'ok' : ( $wpicp_installed ? 'warn' : '' );
-		Wenpai_Admin_UI::card_open( array(
-			'title'             => __( '与文派备案分站独立备案隔离协同', 'wp-domain-mapping' ),
-			'tile'              => false,
-			'head_control_html' => Wenpai_Admin_UI::pill_html( array( 'text' => $status_text, 'state' => $status_state ) ),
-		) );
-		Wenpai_Admin_UI::row( array(
-			'title'      => __( '前台独立备案隔离', 'wp-domain-mapping' ),
-			'desc'       => __( '子站绑定不同主体独立域名时，按子站分别配置 ICP 与公安网安备信息，页脚仅展示当前域名所属主体公示。', 'wp-domain-mapping' ),
-			'icon_style' => 'none',
-		) );
-		Wenpai_Admin_UI::row( array(
-			'title'      => __( '双域后台合规分离', 'wp-domain-mapping' ),
-			'desc'       => __( '后台管理统一走受信任网络管理域，不影响前台各子站独立备案展示与电子证照徽章核验。', 'wp-domain-mapping' ),
-			'icon_style' => 'none',
-		) );
-
-		$foot_actions = array();
+		$status_text  = $wpicp_active ? __( '已启用', 'wp-domain-mapping' ) : ( $wpicp_installed ? __( '已安装', 'wp-domain-mapping' ) : __( '未安装', 'wp-domain-mapping' ) );
+		$status_state = $wpicp_active ? 'ok' : ( $wpicp_installed ? 'warn' : 'mute' );
+		$right_html   = Wenpai_Admin_UI::pill_html( array( 'text' => $status_text, 'state' => $status_state ) );
 		if ( $wpicp_active ) {
 			$open_url = class_exists( 'Wenpai_Admin_Menu', false ) && method_exists( 'Wenpai_Admin_Menu', 'plugin_url' )
 				? (string) Wenpai_Admin_Menu::plugin_url( 'wpicp' )
 				: ( function_exists( 'admin_url' ) ? admin_url( 'options-general.php?page=wpicp' ) : '' );
 			if ( '' !== $open_url ) {
-				$foot_actions[] = array( 'href' => $open_url, 'variant' => 'secondary', 'label' => __( '打开文派备案', 'wp-domain-mapping' ) );
+				$right_html .= Wenpai_Admin_UI::button_html( array( 'href' => $open_url, 'variant' => 'ghost', 'size' => 'sm', 'label' => __( '打开设置', 'wp-domain-mapping' ) ) );
 			}
 		} elseif ( $wpicp_installed && function_exists( 'wp_nonce_url' ) && function_exists( 'network_admin_url' ) ) {
-			$act_url        = wp_nonce_url( network_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $wpicp_file ) ), 'activate-plugin_' . $wpicp_file );
-			$foot_actions[] = array( 'href' => $act_url, 'variant' => 'secondary', 'label' => __( '立即启用', 'wp-domain-mapping' ) );
+			$act_url     = wp_nonce_url( network_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $wpicp_file ) ), 'activate-plugin_' . $wpicp_file );
+			$right_html .= Wenpai_Admin_UI::button_html( array( 'href' => $act_url, 'variant' => 'ghost', 'size' => 'sm', 'label' => __( '立即启用', 'wp-domain-mapping' ) ) );
 		} elseif ( ! $hide_wl && function_exists( 'network_admin_url' ) ) {
-			$foot_actions[] = array( 'href' => network_admin_url( 'plugin-install.php?tab=wenpai' ), 'variant' => 'secondary', 'label' => __( '前往安装', 'wp-domain-mapping' ) );
+			$right_html .= Wenpai_Admin_UI::button_html( array( 'href' => network_admin_url( 'plugin-install.php?tab=wenpai' ), 'variant' => 'ghost', 'size' => 'sm', 'label' => __( '前往安装', 'wp-domain-mapping' ) ) );
 		}
-		if ( ! empty( $foot_actions ) ) {
-			Wenpai_Admin_UI::card_foot( array(
-				'start'   => true,
-				'meta'    => $wpicp_active ? __( '已与当前站点双域路由协同运行', 'wp-domain-mapping' ) : __( '推荐配合文派备案实现多主体子站合规公示', 'wp-domain-mapping' ),
-				'actions' => $foot_actions,
-			) );
-		}
+
+		Wenpai_Admin_UI::card_open( array(
+			'title' => __( '与文派备案分站独立备案隔离协同', 'wp-domain-mapping' ),
+			'tile'  => false,
+		) );
+		Wenpai_Admin_UI::row( array(
+			'icon'       => 'shield-check',
+			'title'      => __( '文派备案', 'wp-domain-mapping' ),
+			'tip'        => __( '子站绑定不同主体独立域名时，按子站分别配置 ICP 与公安网安备公示；后台管理统一走独立管理域，前后台合规互不干扰。', 'wp-domain-mapping' ),
+			'right_html' => $right_html,
+		) );
 		Wenpai_Admin_UI::card_close();
 	}
 }
