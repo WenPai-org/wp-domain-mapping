@@ -78,7 +78,6 @@ trait WP_Domain_Mapping_Admin_Actions_Trait {
                     }
                 }
 
-                $wpdb->query( 'START TRANSACTION' );
 
                 try {
                     if ( empty( $orig_domain ) ) {
@@ -109,17 +108,14 @@ trait WP_Domain_Mapping_Admin_Actions_Trait {
                             dm_log_action( 'add', $domain, $blog_id, $current_user_id );
                             dm_clear_domain_cache( $blog_id, array( $domain ) );
 
-                            $wpdb->query( 'COMMIT' );
                             wp_send_json_success( __( 'Domain added successfully.', 'wp-domain-mapping' ) );
                         } else {
-                            $wpdb->query( 'ROLLBACK' );
                             wp_send_json_error( __( 'Failed to add domain.', 'wp-domain-mapping' ) );
                         }
                     } else {
                         // Validate original domain exists
                         $orig_exists = dm_get_domain_by_name( $orig_domain );
                         if ( ! $orig_exists || $orig_exists->blog_id != $blog_id ) {
-                            $wpdb->query( 'ROLLBACK' );
                             wp_send_json_error( __( 'Original domain not found or access denied.', 'wp-domain-mapping' ) );
                         }
 
@@ -160,15 +156,12 @@ trait WP_Domain_Mapping_Admin_Actions_Trait {
                             dm_log_action( 'edit', $domain, $blog_id, $current_user_id );
                             dm_clear_domain_cache( $blog_id, array( $orig_domain, $domain ) );
 
-                            $wpdb->query( 'COMMIT' );
                             wp_send_json_success( __( 'Domain updated successfully.', 'wp-domain-mapping' ) );
                         } else {
-                            $wpdb->query( 'ROLLBACK' );
                             wp_send_json_error( __( 'No changes were made or update failed.', 'wp-domain-mapping' ) );
                         }
                     }
                 } catch ( Exception $e ) {
-                    $wpdb->query( 'ROLLBACK' );
                     error_log( 'Domain mapping error: ' . $e->getMessage() );
                     wp_send_json_error( __( 'An error occurred while saving domain.', 'wp-domain-mapping' ) );
                 }
@@ -186,7 +179,6 @@ trait WP_Domain_Mapping_Admin_Actions_Trait {
                     wp_send_json_error( __( 'No valid domains provided for deletion.', 'wp-domain-mapping' ) );
                 }
 
-                $wpdb->query( 'START TRANSACTION' );
                 $deleted = 0;
 
                 try {
@@ -219,7 +211,6 @@ trait WP_Domain_Mapping_Admin_Actions_Trait {
                     }
 
                     if ( $deleted > 0 ) {
-                        $wpdb->query( 'COMMIT' );
                         $message = sprintf(
                             _n(
                                 'Domain deleted successfully.',
@@ -231,11 +222,9 @@ trait WP_Domain_Mapping_Admin_Actions_Trait {
                         );
                         wp_send_json_success( $message );
                     } else {
-                        $wpdb->query( 'ROLLBACK' );
                         wp_send_json_error( __( 'No domains were deleted.', 'wp-domain-mapping' ) );
                     }
                 } catch ( Exception $e ) {
-                    $wpdb->query( 'ROLLBACK' );
                     error_log( 'Domain mapping deletion error: ' . $e->getMessage() );
                     wp_send_json_error( __( 'An error occurred while deleting domains.', 'wp-domain-mapping' ) );
                 }

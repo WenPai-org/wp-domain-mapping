@@ -5,7 +5,7 @@
  * Description: Map any site on a WordPress multisite network to custom domains with Public/Admin dual-host routing, batch URL rewriting, DNS/HTTPS precheck, and WPMultisite AI Abilities.
  * Version: 3.0.0
  * Author: 文派开源
- * Author URI: https://wpmultisite.com/
+ * Author URI: https://wpcy.com
  * Update URI: https://updates.wenpai.net
  * Network: true
  * Requires at least: 6.7
@@ -46,6 +46,7 @@ require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-wenpai-updater.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-domain-checker.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-dual-host.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-url-rewriter.php';
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-admin-shell-console.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-v3-network-admin.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-abilities.php';
 // Dual-kernel WenPai Admin UI & Plugin Core.
@@ -138,6 +139,7 @@ class WP_Domain_Mapping {
 		$this->dual_host        = WP_Domain_Mapping_Dual_Host::get_instance();
 		$this->admin            = WP_Domain_Mapping_Admin::get_instance();
 		$this->tools            = WP_Domain_Mapping_Tools::get_instance();
+		WP_Domain_Mapping_Admin_Shell_Console::get_instance();
 		$this->v3_network_admin = WP_Domain_Mapping_V3_Network_Admin::get_instance();
 
 		WP_Domain_Mapping_Abilities::init();

@@ -192,7 +192,16 @@ trait WP_Domain_Mapping_URL_Rewriter_Snapshots_Trait {
 
 		$raw_sites = array();
 		if ( function_exists( 'get_sites' ) ) {
-			$raw_sites = get_sites( array( 'number' => 0 ) );
+			$batch_size = 200;
+			$offset     = 0;
+			do {
+				$slice = get_sites( array( 'number' => $batch_size, 'offset' => $offset, 'update_site_cache' => false, 'update_site_meta_cache' => false ) );
+				if ( ! is_array( $slice ) || empty( $slice ) ) {
+					break;
+				}
+				$raw_sites = array_merge( $raw_sites, $slice );
+				$offset   += $batch_size;
+			} while ( count( $slice ) === $batch_size );
 		} elseif ( is_object( $wpdb ) && ! empty( $wpdb->blogs ) ) {
 			$raw_sites = $wpdb->get_results( "SELECT blog_id, domain, path, archived, deleted, spam FROM {$wpdb->blogs} ORDER BY blog_id ASC" );
 		}

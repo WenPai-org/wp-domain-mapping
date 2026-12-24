@@ -227,10 +227,50 @@ class WPDM_Mock_WPDB {
 			);
 			return $out;
 		}
+		if ( preg_match( '/FROM wp_domain_mapping WHERE blog_id IN \(([^)]+)\)/i', $q, $m ) ) {
+			$ids = array_map( 'intval', explode( ',', $m[1] ) );
+			$out = array();
+			foreach ( $this->domains_rows as $r ) {
+				if ( in_array( (int) $r->blog_id, $ids, true ) ) {
+					$out[] = clone $r;
+				}
+			}
+			return $out;
+		}
 		if ( false !== stripos( $q, 'FROM wp_blogs' ) ) {
 			$out = array();
 			foreach ( $this->blogs_rows as $b ) {
 				$out[] = clone $b;
+			}
+			if ( preg_match( '/LIMIT\s+(\d+)(?:\s+OFFSET\s+(\d+))?/i', $q, $lm ) ) {
+				$out = array_slice( $out, isset( $lm[2] ) ? (int) $lm[2] : 0, (int) $lm[1] );
+			}
+			return $out;
+		}
+		return array();
+	}
+
+	public function get_col( $query ) {
+		$q = trim( (string) $query );
+		if ( preg_match( '/SELECT\s+domain\s+FROM\s+wp_domain_mapping\s+WHERE\s+blog_id\s*=\s*(\d+)/i', $q, $m ) ) {
+			$bid = (int) $m[1];
+			$out = array();
+			foreach ( $this->domains_rows as $r ) {
+				if ( (int) $r->blog_id === $bid ) {
+					$out[] = (string) $r->domain;
+				}
+			}
+			return $out;
+		}
+		if ( preg_match( '/SELECT\s+DISTINCT\s+blog_id\s+FROM\s+wp_domain_mapping/i', $q ) ) {
+			$ids = array();
+			foreach ( $this->domains_rows as $r ) {
+				$ids[ (int) $r->blog_id ] = (int) $r->blog_id;
+			}
+			ksort( $ids );
+			$out = array_values( $ids );
+			if ( preg_match( '/LIMIT\s+(\d+)(?:\s+OFFSET\s+(\d+))?/i', $q, $lm ) ) {
+				$out = array_slice( $out, isset( $lm[2] ) ? (int) $lm[2] : 0, (int) $lm[1] );
 			}
 			return $out;
 		}
@@ -349,7 +389,7 @@ function plugin_dir_path( $file ) { return rtrim( dirname( $file ), '/\\' ) . '/
 function plugin_basename( $file ) { return 'wp-domain-mapping/' . basename( $file ); }
 function is_multisite() { return ! empty( $GLOBALS['wpdm_test_state']['is_multisite'] ); }
 function is_ssl() { return ! empty( $GLOBALS['wpdm_test_state']['is_ssl'] ); }
-function is_admin() { return false; }
+function is_admin() { return ! empty( $GLOBALS['wpdm_test_state']['is_admin'] ); }
 function get_main_site_id() { return (int) $GLOBALS['wpdm_test_state']['main_site_id']; }
 function is_main_site( $site_id = null ) {
 	$id = null !== $site_id ? (int) $site_id : get_current_blog_id();
@@ -365,7 +405,17 @@ function get_site( $blog_id ) {
 	return isset( $GLOBALS['wpdb']->blogs_rows[ $bid ] ) ? clone $GLOBALS['wpdb']->blogs_rows[ $bid ] : null;
 }
 function get_sites( $args = array() ) {
-	return array_values( array_map( static function ( $b ) { return clone $b; }, $GLOBALS['wpdb']->blogs_rows ) );
+	$rows = array_values( array_map( static function ( $b ) { return clone $b; }, $GLOBALS['wpdb']->blogs_rows ) );
+	if ( ! empty( $args['count'] ) ) {
+		return count( $rows );
+	}
+	$offset = isset( $args['offset'] ) ? max( 0, (int) $args['offset'] ) : 0;
+	if ( isset( $args['number'] ) && (int) $args['number'] > 0 ) {
+		$rows = array_slice( $rows, $offset, (int) $args['number'] );
+	} elseif ( $offset > 0 ) {
+		$rows = array_slice( $rows, $offset );
+	}
+	return $rows;
 }
 function get_site_option( $key, $default = false ) {
 	return array_key_exists( $key, $GLOBALS['wpdm_test_state']['site_options'] ) ? $GLOBALS['wpdm_test_state']['site_options'][ $key ] : $default;

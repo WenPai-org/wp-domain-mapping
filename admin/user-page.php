@@ -115,7 +115,7 @@ $domains = isset($domains) ? $domains : array();
                             <a href="<?php echo wp_nonce_url(add_query_arg(
                                 array('page' => 'domainmapping', 'action' => 'delete', 'domain' => $domain->domain),
                                 admin_url('tools.php')
-                            ), 'delete' . $domain->domain); ?>" class="button button-small button-link-delete" onclick="return confirm('<?php _e('Are you sure you want to delete this domain?', 'wp-domain-mapping'); ?>');">
+                            ), 'delete' . $domain->domain); ?>" class="button button-small button-link-delete" data-wenpai-confirm="<?php echo esc_attr__( '确认删除此域名映射？', 'wp-domain-mapping' ); ?>">
                                 <?php _e('Delete', 'wp-domain-mapping'); ?>
                             </a>
                         <?php endif; ?>
