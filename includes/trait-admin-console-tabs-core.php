@@ -362,7 +362,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 
 		$wpicp_active = defined( 'WPICP_VERSION' ) || class_exists( 'WPICP', false ) || class_exists( 'WPICP\\Plugin', false );
 		Wenpai_Admin_UI::card_open( array(
-			'title'             => __( '与文派备案（WPICP）分站独立备案隔离协同', 'wp-domain-mapping' ),
+			'title'             => __( '与文派备案分站独立备案隔离协同', 'wp-domain-mapping' ),
 			'tile'              => false,
 			'head_control_html' => Wenpai_Admin_UI::pill_html( array(
 				'text'  => $wpicp_active ? __( '文派备案已激活', 'wp-domain-mapping' ) : __( '未检测到文派备案', 'wp-domain-mapping' ),
@@ -374,7 +374,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			'items'   => array(
 				array(
 					'label' => __( '前台独立备案隔离', 'wp-domain-mapping' ),
-					'value' => __( '多站点子站绑定不同主体独立域名时，配合文派备案（WPICP）按子站独立配置 ICP 备案号与公安网安备信息，前台页脚仅输出当前域名所属主体公示，防止主站与子站主体信息串站。', 'wp-domain-mapping' ),
+					'value' => __( '多站点子站绑定不同主体独立域名时，配合文派备案按子站独立配置 ICP 备案号与公安网安备信息，前台页脚仅输出当前域名所属主体公示，防止主站与子站主体信息串站。', 'wp-domain-mapping' ),
 					'tone'  => $wpicp_active ? 'ok' : '',
 				),
 				array(

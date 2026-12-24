@@ -199,7 +199,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 					'title' => __( '常见问题', 'wp-domain-mapping' ),
 					'items' => array(
 						array( 'title' => __( '为什么未配置 sunrise.php 仍能打开设置页？', 'wp-domain-mapping' ), 'body' => __( '新版控制台改为非阻断式内联安装提示，方便先检查环境参数与完成配置，复制 sunrise.php 并在 wp-config.php 启用 SUNRISE 后映射即刻生效。', 'wp-domain-mapping' ) ),
-						array( 'title' => __( '什么是前后台双域路由？', 'wp-domain-mapping' ), 'body' => __( '可将公开访问域名与后台管理域名分离，阻止公开域名直接暴露 wp-login.php，统一走受信任 HTTPS 管理域，并可与文派备案（WPICP）配合实现分站独立备案公示隔离。', 'wp-domain-mapping' ) ),
+						array( 'title' => __( '什么是前后台双域路由？', 'wp-domain-mapping' ), 'body' => __( '可将公开访问域名与后台管理域名分离，阻止公开域名直接暴露 wp-login.php，统一走受信任 HTTPS 管理域，并可与文派备案配合实现分站独立备案公示隔离。', 'wp-domain-mapping' ) ),
 						array( 'title' => __( '如何使用 CSV 批量导入与健康巡检？', 'wp-domain-mapping' ), 'body' => __( '在「改写与导入导出 → CSV 导入导出」可导出全网映射或上传标准三列（blog_id, domain, active）CSV；在「DNS 与健康 → 域名健康检查」可一键批处理检测并配置定时巡检与邮件告警。', 'wp-domain-mapping' ) ),
 					),
 				),
