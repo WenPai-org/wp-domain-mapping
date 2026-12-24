@@ -49,7 +49,11 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
 
         if ( empty( $domains ) ) {
             // No data
-            wp_redirect( add_query_arg( array( 'page' => 'domain-mapping', 'tab' => 'import-export', 'export' => 'empty' ), network_admin_url( 'settings.php' ) ) );
+            $redir_args = array( 'tab' => 'tools', 'section' => 'import-export', 'export' => 'empty' );
+            $redir_url  = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+                ? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->page_url( $redir_args )
+                : add_query_arg( array_merge( array( 'page' => 'domain-mapping' ), $redir_args ), network_admin_url( 'settings.php' ) );
+            wp_safe_redirect( $redir_url );
             exit;
         }
 

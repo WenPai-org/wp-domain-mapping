@@ -239,18 +239,29 @@ class WP_Domain_Mapping_Admin {
         );
 
         wp_localize_script( 'wp-domain-mapping-admin', 'wpDomainMapping', array(
-            'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-            'nonce' => wp_create_nonce( 'domain_mapping' ),
+            'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
+            'nonce'    => wp_create_nonce( 'domain_mapping' ),
+            'nonces'   => array(
+                'domainMapping' => wp_create_nonce( 'domain_mapping' ),
+                'healthCheck'   => wp_create_nonce( 'dm_check_domain_health' ),
+                'healthBatch'   => wp_create_nonce( 'dm_check_domain_health_batch' ),
+                'healthStop'    => wp_create_nonce( 'dm_stop_health_check' ),
+                'importCsv'     => wp_create_nonce( 'domain_mapping_import' ),
+            ),
             'messages' => array(
-                'domainRequired' => __( 'Domain is required.', 'wp-domain-mapping' ),
-                'siteRequired' => __( 'Site ID is required.', 'wp-domain-mapping' ),
-                'saving' => __( 'Saving...', 'wp-domain-mapping' ),
-                'processing' => __( 'Processing...', 'wp-domain-mapping' ),
-                'error' => __( 'An error occurred.', 'wp-domain-mapping' ),
-                'noSelection' => __( 'Please select at least one domain.', 'wp-domain-mapping' ),
-                'invalidDomain' => __( 'Invalid domain format.', 'wp-domain-mapping' ),
-                'checking' => __( 'Checking...', 'wp-domain-mapping' ), // 新增
-            )
+                'domainRequired' => __( '请输入独立域名。', 'wp-domain-mapping' ),
+                'siteRequired'   => __( '请选择或输入站点 ID。', 'wp-domain-mapping' ),
+                'saving'         => __( '正在保存...', 'wp-domain-mapping' ),
+                'processing'     => __( '正在处理...', 'wp-domain-mapping' ),
+                'error'          => __( '操作失败，请稍后重试。', 'wp-domain-mapping' ),
+                'noSelection'    => __( '请至少选择一条域名记录。', 'wp-domain-mapping' ),
+                'invalidDomain'  => __( '域名格式无效。', 'wp-domain-mapping' ),
+                'checking'       => __( '检测中...', 'wp-domain-mapping' ),
+                'copied'         => __( '已复制', 'wp-domain-mapping' ),
+                'copyFailed'     => __( '复制失败，请手动选中复制。', 'wp-domain-mapping' ),
+                'importing'      => __( '正在上传并导入 CSV...', 'wp-domain-mapping' ),
+                'importError'    => __( 'CSV 导入请求失败，请检查文件格式与网络。', 'wp-domain-mapping' ),
+            ),
         ));
     }
 

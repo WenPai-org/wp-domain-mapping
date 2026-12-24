@@ -4,7 +4,7 @@
  *
  * Consolidates legacy `domain-mapping`, `domains`, and `domain-mapping-v3-tools`
  * pages into a single Network Admin entry (`domain-mapping`) with 6 tabs:
- * `domains`, `dual-host`, `rewriter`, `health`, `settings`, and `help`.
+ * `domains`, `dns-health`, `dual-host`, `tools`, `settings`, and `help`.
  *
  * @package WP_Domain_Mapping
  * @since   3.0.0
@@ -15,11 +15,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/trait-admin-console-tabs-core.php';
+require_once __DIR__ . '/trait-admin-console-tabs-dns-health.php';
+require_once __DIR__ . '/trait-admin-console-tabs-tools.php';
 require_once __DIR__ . '/trait-admin-console-tabs-ops.php';
 
 class WP_Domain_Mapping_Admin_Shell_Console {
 
 	use WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait;
+	use WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait;
+	use WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait;
 	use WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait;
 
 	const PAGE_SLUG    = 'domain-mapping';
@@ -67,7 +71,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Legacy bookmark redirect.
 		$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : '';
 		if ( 'domains' === $page ) {
-			$args = array( 'tab' => 'domains' );
+			$args = array( 'tab' => 'domains', 'section' => 'list' );
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preserves blog filter.
 			if ( ! empty( $_GET['blog_id'] ) ) {
 				$args['blog_id'] = absint( $_GET['blog_id'] );
@@ -126,6 +130,53 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		return $entries;
 	}
 
+	/** Normalizes current tab and default subnav section (preserving legacy tab aliases). */
+	private function resolve_route( string $forced_tab = '' ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab selector.
+		$raw_tab = '' !== $forced_tab ? $forced_tab : ( isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'domains' );
+		$aliases = array(
+			'health'        => array( 'dns-health', 'health' ),
+			'dns-setup'     => array( 'dns-health', 'dns' ),
+			'rewriter'      => array( 'tools', 'rewriter' ),
+			'import-export' => array( 'tools', 'import-export' ),
+		);
+		if ( isset( $aliases[ $raw_tab ] ) ) {
+			return $aliases[ $raw_tab ];
+		}
+		$valid = array( 'domains', 'dns-health', 'dual-host', 'tools', 'settings', 'help' );
+		return array( in_array( $raw_tab, $valid, true ) ? $raw_tab : 'domains', '' );
+	}
+
+	/** Reads optional redirect feedback query args as a 4.0 notice when no POST flash exists. */
+	private function resolve_query_notice(): ?array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only redirect feedback flags.
+		if ( ! empty( $_GET['checking'] ) ) {
+			return array( 'level' => 'info', 'text' => __( '已启动域名批量健康检查，正在后台逐批检测 DNS、SSL 与 HTTP 状态。', 'wp-domain-mapping' ) );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! empty( $_GET['checked'] ) ) {
+			return array( 'level' => 'ok', 'text' => __( '域名健康检查已完成。', 'wp-domain-mapping' ) );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! empty( $_GET['settings-updated'] ) ) {
+			return array( 'level' => 'ok', 'text' => __( '巡检与告警设置已保存。', 'wp-domain-mapping' ) );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$err = isset( $_GET['error'] ) ? sanitize_key( (string) wp_unslash( $_GET['error'] ) ) : '';
+		if ( 'no_domains' === $err ) {
+			return array( 'level' => 'warn', 'text' => __( '当前暂无可供检测的映射域名或子站域名。', 'wp-domain-mapping' ) );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$export = isset( $_GET['export'] ) ? sanitize_key( (string) wp_unslash( $_GET['export'] ) ) : '';
+		if ( 'empty' === $export ) {
+			return array( 'level' => 'warn', 'text' => __( '未找到符合筛选条件的域名映射记录，无法导出 CSV。', 'wp-domain-mapping' ) );
+		}
+		if ( 'success' === $export ) {
+			return array( 'level' => 'ok', 'text' => __( '域名映射已成功导出为 CSV。', 'wp-domain-mapping' ) );
+		}
+		return null;
+	}
+
 	/** Renders the unified 4.0 console page (non-blocking even if sunrise.php is unconfigured). */
 	public function render_page( string $forced_tab = '' ): void {
 		if ( ! dm_is_site_admin() ) {
@@ -139,9 +190,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			$this->handle_post();
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab selector.
-		$raw_tab = '' !== $forced_tab ? $forced_tab : ( isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'domains' );
-		$tab     = in_array( $raw_tab, array( 'domains', 'dual-host', 'rewriter', 'health', 'settings', 'help' ), true ) ? $raw_tab : 'domains';
+		list( $tab, $default_section ) = $this->resolve_route( $forced_tab );
 
 		$display = $this->resolve_display();
 		$hide_wl = $display['hide_vendor_links'];
@@ -153,11 +202,11 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			'mark_html'      => self::brand_mark_svg(),
 			'current'        => 'help' === $tab ? '' : $tab,
 			'tabs'           => array(
-				array( 'id' => 'domains', 'label' => __( '域名列表', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'domains' ) ) ),
+				array( 'id' => 'domains', 'label' => __( '域名与日志', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'domains' ) ) ),
+				array( 'id' => 'dns-health', 'label' => __( 'DNS 与健康', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dns-health' ) ) ),
 				array( 'id' => 'dual-host', 'label' => __( '双域路由', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dual-host' ) ) ),
-				array( 'id' => 'rewriter', 'label' => __( '批量改写', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'rewriter' ) ) ),
-				array( 'id' => 'health', 'label' => __( '健康检查', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'health' ) ) ),
-				array( 'id' => 'settings', 'label' => __( '设置与诊断', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'settings' ) ) ),
+				array( 'id' => 'tools', 'label' => __( '改写与导入导出', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'tools' ) ) ),
+				array( 'id' => 'settings', 'label' => __( '设置与自检', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'settings' ) ) ),
 			),
 			'help_url'       => $this->page_url( array( 'tab' => 'help' ) ),
 			'help_label'     => __( '帮助', 'wp-domain-mapping' ),
@@ -174,17 +223,18 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			? Wenpai_Admin_Shell::open( $shell_args )
 			: ( print '<div class="wenpai-app"><main class="wenpai-main wenpai-wrap">' );
 
-		if ( is_array( $this->flash_notice ) && class_exists( 'Wenpai_Admin_UI', false ) ) {
-			Wenpai_Admin_UI::notice( array( 'level' => $this->flash_notice['level'], 'fade' => 'ok' === $this->flash_notice['level'], 'text' => $this->flash_notice['text'] ) );
+		$notice = is_array( $this->flash_notice ) ? $this->flash_notice : $this->resolve_query_notice();
+		if ( is_array( $notice ) && class_exists( 'Wenpai_Admin_UI', false ) ) {
+			Wenpai_Admin_UI::notice( array( 'level' => $notice['level'], 'fade' => 'ok' === $notice['level'], 'text' => $notice['text'] ) );
 		}
 
 		switch ( $tab ) {
-			case 'dual-host': $this->render_dual_host_tab(); break;
-			case 'rewriter':  $this->render_rewriter_tab(); break;
-			case 'health':    $this->render_health_tab(); break;
-			case 'settings':  $this->render_settings_tab( $hide_wl ); break;
-			case 'help':      $this->render_help_tab( $hide_wl ); break;
-			default:          $this->render_domains_tab(); break;
+			case 'dns-health': $this->render_dns_health_tab( $default_section ); break;
+			case 'dual-host':  $this->render_dual_host_tab(); break;
+			case 'tools':      $this->render_tools_tab( $default_section ); break;
+			case 'settings':   $this->render_settings_tab( $hide_wl ); break;
+			case 'help':       $this->render_help_tab( $hide_wl ); break;
+			default:           $this->render_domains_tab( $default_section ); break;
 		}
 
 		class_exists( 'Wenpai_Admin_Shell', false )
@@ -202,11 +252,19 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 
 		if ( 'add_domain' === $action ) {
 			$blog_id = absint( $_POST['blog_id'] ?? 0 );
+			if ( $blog_id <= 0 && ! empty( $_POST['site_select'] ) ) {
+				$blog_id = absint( $_POST['site_select'] );
+			}
+			if ( $blog_id <= 0 ) {
+				$this->flash_notice = array( 'level' => 'bad', 'text' => __( '请选择有效站点或输入大于 0 的站点 ID。', 'wp-domain-mapping' ) );
+				return;
+			}
 			$raw_dom = sanitize_text_field( (string) wp_unslash( $_POST['domain'] ?? '' ) );
 			$active  = ! empty( $_POST['active'] ) ? 1 : 0;
 			$check   = WP_Domain_Mapping_Checker::validate_bindable_host( $raw_dom );
 			if ( empty( $check['valid'] ) ) {
-				$this->flash_notice = array( 'level' => 'bad', 'text' => (string) ( $check['message'] ?? __( '域名格式无效。', 'wp-domain-mapping' ) ) );
+				$err_msg = ! empty( $check['errors'] ) && is_array( $check['errors'] ) ? implode( ' ', $check['errors'] ) : __( '域名格式无效。', 'wp-domain-mapping' );
+				$this->flash_notice = array( 'level' => 'bad', 'text' => $err_msg );
 				return;
 			}
 			$ok = dm_add_domain( $blog_id, (string) $check['domain'], $active );
@@ -224,8 +282,8 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			$dom = dm_clean_domain( sanitize_text_field( (string) wp_unslash( $_POST['domain'] ?? '' ) ) );
 			$ok  = dm_delete_domain( $dom );
 			$this->flash_notice = $ok
-				? array( 'level' => 'ok', 'text' => sprintf( __( '已删除域名映射 %s。', 'wp-domain-mapping' ), $dom ) )
-				: array( 'level' => 'bad', 'text' => __( '删除域名失败或记录不存在。', 'wp-domain-mapping' ) );
+				? array( 'level' => 'ok', 'text' => sprintf( __( '已解除域名映射 %s。', 'wp-domain-mapping' ), $dom ) )
+				: array( 'level' => 'bad', 'text' => __( '解除域名失败或记录不存在。', 'wp-domain-mapping' ) );
 		} elseif ( 'save_dual_host' === $action ) {
 			$res = WP_Domain_Mapping_Dual_Host::update_network_policy( array(
 				'enabled'                         => ! empty( $_POST['enabled'] ),
@@ -273,11 +331,12 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			$this->flash_notice = is_wp_error( $res )
 				? array( 'level' => 'bad', 'text' => $res->get_error_message() )
 				: array( 'level' => 'ok', 'text' => sprintf( __( '已从快照 %1$s 还原 %2$d 个站点。', 'wp-domain-mapping' ), $sid, (int) ( $res['restored_count'] ?? 0 ) ) );
-		} elseif ( 'run_health_check' === $action ) {
-			if ( class_exists( 'WP_Domain_Mapping_Tools' ) ) {
-				WP_Domain_Mapping_Tools::get_instance()->scheduled_health_check();
-			}
-			$this->flash_notice = array( 'level' => 'ok', 'text' => __( '已启动域名批量健康检查队列。', 'wp-domain-mapping' ) );
+		} elseif ( 'init_tables' === $action ) {
+			$ok     = WP_Domain_Mapping_Core::get_instance()->create_tables( true );
+			$all_ok = $ok && dm_table_exists( 'domains', true ) && dm_table_exists( 'logins', true ) && dm_table_exists( 'logs', true );
+			$this->flash_notice = $all_ok
+				? array( 'level' => 'ok', 'text' => __( '域名映射、登录令牌与操作日志 3 张数据表已全部初始化完成。', 'wp-domain-mapping' ) )
+				: array( 'level' => 'bad', 'text' => __( '数据表初始化未完全成功，请检查数据库用户建表权限。', 'wp-domain-mapping' ) );
 		} elseif ( 'save_settings' === $action ) {
 			$raw_ips = sanitize_text_field( (string) wp_unslash( $_POST['ipaddress'] ?? '' ) );
 			$ip_ok   = true;
@@ -288,9 +347,13 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 					break;
 				}
 			}
-			if ( $ip_ok ) { update_site_option( 'dm_ipaddress', $raw_ips ); }
+			if ( ! $ip_ok ) {
+				$this->flash_notice = array( 'level' => 'bad', 'text' => __( '服务器 IP 地址格式无效，请检查后重试。', 'wp-domain-mapping' ) );
+				return;
+			}
+			update_site_option( 'dm_ipaddress', $raw_ips );
 			$cname = sanitize_text_field( (string) wp_unslash( $_POST['cname'] ?? '' ) );
-			update_site_option( 'dm_cname', ( ! preg_match( '/(--|\.\.)/', $cname ) && preg_match( '/^[a-zA-Z0-9.-]+$/', $cname ) ) ? $cname : '' );
+			update_site_option( 'dm_cname', ( '' !== $cname && ! preg_match( '/(--|\.\.)/', $cname ) && preg_match( '/^[a-zA-Z0-9.-]+$/', $cname ) ) ? $cname : '' );
 			$redirect_admin = ! empty( $_POST['always_redirect_admin'] ) ? 1 : 0;
 			update_site_option( 'dm_301_redirect', ! empty( $_POST['permanent_redirect'] ) ? 1 : 0 );
 			update_site_option( 'dm_redirect_admin', $redirect_admin );
@@ -298,7 +361,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			update_site_option( 'dm_no_primary_domain', ! empty( $_POST['dm_no_primary_domain'] ) ? 1 : 0 );
 			update_site_option( 'dm_remote_login', ( $redirect_admin && ! empty( $_POST['dm_remote_login'] ) ) ? 1 : 0 );
 			update_site_option( 'dm_show_toolbar_site_id', ! empty( $_POST['dm_show_toolbar_site_id'] ) ? 1 : 0 );
-			$this->flash_notice = array( 'level' => 'ok', 'text' => __( '域名映射设置已保存。', 'wp-domain-mapping' ) );
+			$this->flash_notice = array( 'level' => 'ok', 'text' => __( '服务器配置与域名映射选项已保存。', 'wp-domain-mapping' ) );
 		}
 	}
 

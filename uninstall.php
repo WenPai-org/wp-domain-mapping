@@ -42,6 +42,7 @@ $wpdm_site_options = array(
 	'dm_abilities_confirm_secret',
 	'dm_domain_health_results',
 	'dm_health_check_enabled',
+	'dm_health_check_interval',
 	'dm_health_check_batch_size',
 	'dm_health_check_progress',
 	'dm_health_check_queue',
