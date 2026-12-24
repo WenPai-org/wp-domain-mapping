@@ -40,6 +40,7 @@ $ver     = defined( 'WP_DOMAIN_MAPPING_VERSION' ) ? (string) WP_DOMAIN_MAPPING_V
 $shell_args = array(
 	'slug'       => 'wp-domain-mapping',
 	'name'       => $display['name'],
+	'mark_html'  => class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' ) ? WP_Domain_Mapping_Admin_Shell_Console::brand_mark_svg() : '',
 	'home_url'   => $page_url,
 	'whitelabel' => $hide_wl,
 	'version'    => $hide_wl ? $ver : 'WP Domain Mapping ' . $ver,
@@ -51,7 +52,6 @@ if ( ! $hide_wl ) {
 
 if ( class_exists( 'Wenpai_Admin_Shell', false ) ) {
 	Wenpai_Admin_Shell::open( $shell_args );
-	Wenpai_Admin_Shell::page_head( __( '域名映射', 'wp-domain-mapping' ), __( '为当前站点绑定独立域名并设置主域名。', 'wp-domain-mapping' ) );
 } else {
 	echo '<div class="wenpai-app"><main class="wenpai-main wenpai-wrap">';
 }
@@ -67,16 +67,35 @@ if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 	echo '<form method="post" action="' . esc_url( $page_url ) . '">';
 	echo $nonce_field; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	echo '<input type="hidden" name="action" value="add">';
-	echo '<div class="wenpai-stack">';
-	$tip_html = method_exists( 'Wenpai_Admin_UI', 'tip_html' )
-		? Wenpai_Admin_UI::tip_html( array( 'text' => __( '不含 http:// 或 https:// 的纯域名，支持多级子域与中文/国际化域名（IDN）。', 'wp-domain-mapping' ), 'label' => __( '关于独立域名的说明', 'wp-domain-mapping' ) ) )
-		: '';
-	echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '独立域名', 'wp-domain-mapping' ) . $tip_html . '</span>';
-	echo '<input name="domain" id="domain" type="text" value="" placeholder="shop.wenpai.org" pattern="' . esc_attr( $idn_pattern ) . '" required></label>';
-	echo '<div class="wenpai-row">';
-	echo '<label class="dm-field dm-field--check"><input name="primary" type="checkbox" id="primary" value="1"><span>' . esc_html__( '设为当前站点主域名', 'wp-domain-mapping' ) . '</span></label>';
-	echo '<button type="submit" class="btn btn-primary">' . esc_html__( '添加映射', 'wp-domain-mapping' ) . '</button>';
-	echo '</div></div></form>';
+	echo '<div class="dm-switch-list">';
+	$dom_input = '<input name="domain" id="domain" type="text" class="dm-row-input" value="" placeholder="shop.wenpai.org" pattern="' . esc_attr( $idn_pattern ) . '" required>';
+	Wenpai_Admin_UI::row( array(
+		'title'        => __( '独立域名', 'wp-domain-mapping' ),
+		'title_id'     => 'dm-user-domain-label',
+		'tip'          => __( '不含 http:// 或 https:// 的纯域名，支持多级子域与中文/国际化域名（IDN）。', 'wp-domain-mapping' ),
+		'icon_style'   => 'none',
+		'control_html' => $dom_input,
+		'class'        => 'dm-switch-row',
+	) );
+	$pri_switch = class_exists( 'Wenpai_Admin_Settings', false ) && method_exists( 'Wenpai_Admin_Settings', 'switch_html' )
+		? Wenpai_Admin_Settings::switch_html( array( 'id' => 'primary', 'name' => 'primary', 'checked' => false, 'labelledby' => 'dm-user-primary-label' ) )
+		: '<input name="primary" type="checkbox" id="primary" value="1">';
+	Wenpai_Admin_UI::row( array(
+		'title'        => __( '设为当前站点主域名', 'wp-domain-mapping' ),
+		'title_id'     => 'dm-user-primary-label',
+		'icon_style'   => 'none',
+		'control_html' => $pri_switch,
+		'class'        => 'dm-switch-row',
+	) );
+	echo '</div>';
+	Wenpai_Admin_UI::card_foot( array(
+		'start'   => true,
+		'meta'    => __( '添加后请按下方指南完成域名 DNS 记录配置', 'wp-domain-mapping' ),
+		'actions' => array(
+			array( 'type' => 'submit', 'variant' => 'primary', 'label' => __( '添加映射', 'wp-domain-mapping' ) ),
+		),
+	) );
+	echo '</form>';
 	Wenpai_Admin_UI::card_close();
 
 	$rows = array();

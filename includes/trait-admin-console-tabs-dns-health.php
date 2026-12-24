@@ -14,7 +14,6 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 
 	/** Tab 2: DNS guide & domain health checks (`health` | `dns`). */
 	private function render_dns_health_tab( string $default_section = '' ): void {
-		$this->page_head( __( 'DNS 解析与域名健康', 'wp-domain-mapping' ), __( '检测域名解析与证书状态，查看服务器解析指南。', 'wp-domain-mapping' ) );
 		if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 			return;
 		}
@@ -128,8 +127,8 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		$manual_nonce = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( 'dm_manual_health_check', 'dm_manual_health_check_nonce', true, false ) : '';
 
 		echo '<div class="wenpai-stack">';
-		Wenpai_Admin_UI::statbar( array(
-			'items' => array(
+		Wenpai_Admin_UI::stat_hub( array(
+			'stats' => array(
 				array( 'label' => __( '已检测域名', 'wp-domain-mapping' ), 'value' => (string) ( $healthy + $unhealthy ), 'desc' => sprintf( __( '总计 %d 条映射', 'wp-domain-mapping' ), $total ) ),
 				array( 'label' => __( '运行健康', 'wp-domain-mapping' ), 'value' => (string) $healthy ),
 				array( 'label' => __( '待排查异常', 'wp-domain-mapping' ), 'value' => (string) $unhealthy ),
@@ -235,8 +234,15 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '告警通知邮箱', 'wp-domain-mapping' ) . '</span><input type="email" name="notification_email" value="' . esc_attr( $email ) . '" placeholder="ops@wenpai.org"></label>';
 		echo '<label class="dm-field">' . $this->label_with_tip_html( __( 'SSL 临期提醒天数', 'wp-domain-mapping' ), __( '范围 1–90 天，证书剩余有效期低于此天数即触发告警。', 'wp-domain-mapping' ) ) . '<input type="number" name="ssl_expiry_threshold" min="1" max="90" value="' . esc_attr( (string) $ssl_days ) . '"></label>';
 		echo '</div>';
-		echo '<div class="wenpai-row"><button type="submit" class="btn btn-primary">' . esc_html__( '保存设置', 'wp-domain-mapping' ) . '</button></div>';
-		echo '</div></form>';
+		echo '</div>';
+		Wenpai_Admin_UI::card_foot( array(
+			'start'   => true,
+			'meta'    => __( '保存后将自动同步更新 WP-Cron 巡检计划', 'wp-domain-mapping' ),
+			'actions' => array(
+				array( 'type' => 'submit', 'variant' => 'primary', 'label' => __( '保存设置', 'wp-domain-mapping' ) ),
+			),
+		) );
+		echo '</form>';
 		Wenpai_Admin_UI::card_close();
 	}
 

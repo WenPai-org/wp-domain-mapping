@@ -14,7 +14,6 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 
 	/** Tab 5: Server settings (`general`) & environment self-check + ecosystem (`env`). */
 	private function render_settings_tab( bool $hide_wl, string $default_section = '' ): void {
-		$this->page_head( __( '设置与环境自检', 'wp-domain-mapping' ), __( '配置解析指向与重定向规则，核验运行环境状态。', 'wp-domain-mapping' ) );
 		if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 			return;
 		}
@@ -59,16 +58,11 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 		echo '<form method="post" action="' . esc_url( $post_url ) . '">';
 		echo $nonce; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="hidden" name="wpdm_console_action" value="save_settings">';
-		echo '<div class="wenpai-stack">';
-		echo '<div class="wenpai-grid-2 dm-form-grid">';
-		$ip_ph = '' !== $detected_ip ? $detected_ip : '203.0.113.10';
-		echo '<label class="dm-field">' . $this->label_with_tip_html( __( '服务器 IP 地址', 'wp-domain-mapping' ), __( '多个 IP 以逗号分隔，用于生成 A 记录解析指南。', 'wp-domain-mapping' ) ) . '<input type="text" name="ipaddress" value="' . esc_attr( $ip_addr ) . '" placeholder="' . esc_attr( $ip_ph ) . '"></label>';
-		echo '<label class="dm-field">' . $this->label_with_tip_html( __( '服务器 CNAME 域名', 'wp-domain-mapping' ), __( '优先级高于 IP，推荐填写统一接入域名用于 CNAME 解析指南。', 'wp-domain-mapping' ) ) . '<input type="text" name="cname" value="' . esc_attr( $cname ) . '" placeholder="cname.wenpai.org"></label>';
-		echo '</div>';
-		if ( '' !== $detected_ip ) {
-			echo '<p class="dm-hint">' . esc_html( sprintf( __( '自动探测到当前服务器 IP 为 %s，如需固化到 DNS 解析指南请填入上方并保存。', 'wp-domain-mapping' ), $detected_ip ) ) . '</p>';
-		}
 		echo '<div class="dm-switch-list">';
+		$ip_ph   = '' !== $detected_ip ? $detected_ip : '203.0.113.10';
+		$ip_desc = '' !== $detected_ip ? sprintf( __( '自动探测到当前服务器 IP：%s', 'wp-domain-mapping' ), $detected_ip ) : '';
+		echo $this->input_row_html( 'dm-set-ip', 'ipaddress', __( '服务器 IP 地址', 'wp-domain-mapping' ), $ip_addr, $ip_ph, __( '多个 IP 以逗号分隔，用于生成 A 记录解析指南。', 'wp-domain-mapping' ), $ip_desc ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $this->input_row_html( 'dm-set-cname', 'cname', __( '服务器 CNAME 域名', 'wp-domain-mapping' ), $cname, 'cname.wenpai.org', __( '优先级高于 IP，推荐填写统一接入域名用于 CNAME 解析指南。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $this->switch_row_html( 'dm-set-redir-admin', 'always_redirect_admin', __( '重定向管理后台至原始网络域名', 'wp-domain-mapping' ), 1 === $redirect_admin, __( '保持后台登录走原始网络域名，避免多域 Cookie 冲突。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$remote_attrs = array(
 			'data-wenpai-depends-on'    => 'always_redirect_admin',
@@ -90,8 +84,14 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 		echo $this->switch_row_html( 'dm-set-no-primary', 'dm_no_primary_domain', __( '禁止自动跳转至主域', 'wp-domain-mapping' ), 1 === $no_primary, __( '允许同一子站绑定多个域名并行访问，不强制跳回主域。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $this->switch_row_html( 'dm-set-toolbar-id', 'dm_show_toolbar_site_id', __( '在后台顶部工具栏显示站点 ID', 'wp-domain-mapping' ), 1 === $toolbar_site_id, __( '默认关闭，仅在后台管理界面对管理员可见。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div>';
-		echo '<div class="wenpai-row"><button type="submit" class="btn btn-primary">' . esc_html__( '保存配置', 'wp-domain-mapping' ) . '</button></div>';
-		echo '</div></form>';
+		Wenpai_Admin_UI::card_foot( array(
+			'start'   => true,
+			'meta'    => __( '所有配置即时同步至当前多站点网络', 'wp-domain-mapping' ),
+			'actions' => array(
+				array( 'type' => 'submit', 'variant' => 'primary', 'label' => __( '保存配置', 'wp-domain-mapping' ) ),
+			),
+		) );
+		echo '</form>';
 		Wenpai_Admin_UI::card_close();
 
 		if ( method_exists( 'Wenpai_Admin_UI', 'unlock_gate' ) ) {

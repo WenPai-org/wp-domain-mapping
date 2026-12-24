@@ -13,8 +13,29 @@
   border-bottom: 1px solid var(--wenpai-line-soft);
 }
 
-.wenpai-app .dm-filter-bar .wenpai-row {
-  align-items: flex-end;
+.wenpai-app .dm-filter-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--wenpai-space-3);
+}
+
+.wenpai-app .dm-filter-inline--logs {
+  grid-template-columns: minmax(0, 240px) auto;
+}
+
+.wenpai-app .dm-filter-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wenpai-space-2);
+  white-space: nowrap;
+}
+
+@media (max-width: 782px) {
+  .wenpai-app .dm-filter-inline,
+  .wenpai-app .dm-filter-inline--logs {
+    grid-template-columns: 1fr;
+  }
 }
 
 .wenpai-app .dm-field {
@@ -37,7 +58,8 @@
 .wenpai-app .dm-field input[type="text"],
 .wenpai-app .dm-field input[type="number"],
 .wenpai-app .dm-field input[type="email"],
-.wenpai-app .dm-field select {
+.wenpai-app .dm-field select,
+.wenpai-app .dm-row-input {
   width: 100%;
   min-height: var(--wenpai-space-9);
   padding: var(--wenpai-space-1-5) var(--wenpai-space-2-5);
@@ -48,10 +70,15 @@
   font-size: var(--wenpai-text-body);
 }
 
+.wenpai-app .dm-row-input {
+  width: min(320px, 100%);
+}
+
 .wenpai-app .dm-field input[type="text"]:focus-visible,
 .wenpai-app .dm-field input[type="number"]:focus-visible,
 .wenpai-app .dm-field input[type="email"]:focus-visible,
-.wenpai-app .dm-field select:focus-visible {
+.wenpai-app .dm-field select:focus-visible,
+.wenpai-app .dm-row-input:focus-visible {
   border-color: var(--wenpai-accent);
   box-shadow: 0 0 0 2px var(--wenpai-accent-soft);
   outline: none;
@@ -65,25 +92,22 @@
   color: var(--wenpai-ink);
 }
 
-.wenpai-app .dm-field--check {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--wenpai-space-2);
-}
-
-.wenpai-app .dm-field--check > span {
-  color: var(--wenpai-ink);
-  font-size: var(--wenpai-text-body);
-}
-
 .wenpai-app .dm-switch-list {
   display: flex;
   flex-direction: column;
   border-top: 1px solid var(--wenpai-line-soft);
 }
 
+.wenpai-app .card-head + form > .dm-switch-list:first-of-type {
+  border-top: 0;
+}
+
 .wenpai-app .dm-switch-row {
   padding-inline: 0;
+}
+
+.wenpai-app .dm-depends-group {
+  margin-top: var(--wenpai-space-2);
 }
 
 .wenpai-app .dm-row-actions {
