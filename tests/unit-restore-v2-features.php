@@ -224,12 +224,21 @@ $assert( false !== strpos( $html_dns, 'CNAME 方式（推荐）' ) && false !== 
 $assert( false !== strpos( $html_dns, '203.0.113.55' ) && false !== strpos( $html_dns, 'dm-copy-btn' ), 'Tab 2 dns auto-detects server IP and provides one-click copy buttons' );
 $assert( false !== strpos( $html_dns, '常见解析注意事项' ), 'Tab 2 dns renders Chinese DNS notes' );
 
-echo "3. Tab 3 (dual-host): v3 policy + WPICP isolation note\n";
+echo "3. Tab 3 (dual-host): v3 policy, capsule switches, override removal & WPICP isolation note\n";
+WP_Domain_Mapping_Dual_Host::set_site_admin_host( 2, 'admin.wenpai.org' );
 $_GET = array( 'page' => 'domain-mapping', 'tab' => 'dual-host' );
 ob_start();
 $console->render_page( 'dual-host' );
 $html_dh = (string) ob_get_clean();
-$assert( false !== strpos( $html_dh, '文派备案' ) && false !== strpos( $html_dh, '分站独立备案隔离' ), 'Tab 3 dual-host includes WPICP per-site ICP isolation collaboration note' );
+$assert( false !== strpos( $html_dh, 'wenpai-switch' ) && false !== strpos( $html_dh, 'data-wenpai-depends-on="enabled"' ), 'Tab 3 dual-host renders capsule switches with progressive disclosure' );
+$assert( false !== strpos( $html_dh, 'remove_site_admin_host' ) && false !== strpos( $html_dh, 'admin.wenpai.org' ), 'Tab 3 dual-host renders per-site override remove action' );
+$assert( false !== strpos( $html_dh, '文派备案' ) && false !== strpos( $html_dh, '分站独立备案隔离' ) && false !== strpos( $html_dh, 'simple-row' ), 'Tab 3 dual-host renders WPICP per-site ICP isolation note using left-aligned UI::row()' );
+$_POST = array( 'wpdm_console_action' => 'remove_site_admin_host', 'site_blog_id' => '2', '_wpnonce' => 'mock' );
+ob_start();
+$console->render_page( 'dual-host' );
+$html_dh_rm = (string) ob_get_clean();
+$_POST = array();
+$assert( false !== strpos( $html_dh_rm, '已移除站点 #2 的独立后台主机覆盖' ), 'POST remove_site_admin_host clears per-site override and renders ok notice' );
 
 echo "4. Tab 4 (tools): rewriter + CSV import/export subnav\n";
 $_GET = array( 'page' => 'domain-mapping', 'tab' => 'tools', 'section' => 'import-export' );
@@ -240,16 +249,24 @@ $assert( false !== strpos( $html_ie, 'domain_mapping_export_nonce' ) && false !=
 $assert( false !== strpos( $html_ie, 'dm-import-csv-form' ) && false !== strpos( $html_ie, '标准 CSV 列格式说明' ), 'Tab 4 import-export renders upload form and standard CSV format guide' );
 $assert( false === strpos( $html_ie, '🍃' ), 'Tab 4 import-export contains zero Emoji' );
 
-echo "5. Tab 5 (settings): server config, self-check, table init & ecosystem plugins\n";
+echo "5. Tab 5 (settings): general/env subnav, unlock_gate, self-check, table init & ecosystem plugins\n";
 $assert( function_exists( 'dm_check_cookie_domain_status' ) && function_exists( 'dm_is_cookie_domain_safe' ), 'Restored dm_check_cookie_domain_status() & dm_is_cookie_domain_safe() helpers' );
-$_GET = array( 'page' => 'domain-mapping', 'tab' => 'settings' );
+$_GET = array( 'page' => 'domain-mapping', 'tab' => 'settings', 'section' => 'general' );
+ob_start();
+$console->render_page( 'settings' );
+$html_set_gen = (string) ob_get_clean();
+$assert( false !== strpos( $html_set_gen, 'wenpai-subnav' ) && false !== strpos( $html_set_gen, 'wenpai-switch' ), 'Tab 5 general renders subnav and 4.0 capsule switches' );
+$assert( false !== strpos( $html_set_gen, 'wenpai-unlock-gate__body' ) && false !== strpos( $html_set_gen, '全网白标品牌定制与统一站点诊断汇总' ) && false === strpos( $html_set_gen, '文派叶子（WPCY.COM）' ), 'Tab 5 general renders unlock_gate title/desc with pure Chinese brand name' );
+$assert( false === strpos( $html_set_gen, 'example.com' ), 'Tab 5 general contains zero example.com dummy placeholders' );
+
+$_GET = array( 'page' => 'domain-mapping', 'tab' => 'settings', 'section' => 'env' );
 ob_start();
 $console->render_page( 'settings' );
 $html_set = (string) ob_get_clean();
-$assert( false !== strpos( $html_set, '安装环境自检' ) && false !== strpos( $html_set, 'value="init_tables"' ), 'Tab 5 settings renders installation self-check and one-click init_tables button' );
-$assert( false !== strpos( $html_set, 'COOKIE_DOMAIN' ) && false !== strpos( $html_set, 'SUNRISE' ), 'Tab 5 settings checks COOKIE_DOMAIN and SUNRISE constant' );
-$assert( false !== strpos( $html_set, '文派备案' ) && false !== strpos( $html_set, '文派叶子' ) && false !== strpos( $html_set, '文派小蜜蜂' ), 'Tab 5 settings renders affiliated_plugins() for wpicp, wp-china-yes, wpbee' );
-$assert( false !== strpos( $html_set, '菲邮 SMTP' ), 'Tab 5 settings renders partner_plugins_html() for feimail-smtp' );
+$assert( false !== strpos( $html_set, '安装环境自检' ) && false !== strpos( $html_set, 'value="init_tables"' ), 'Tab 5 env renders installation self-check and init_tables button' );
+$assert( false !== strpos( $html_set, 'COOKIE_DOMAIN' ) && false !== strpos( $html_set, 'SUNRISE' ) && false !== strpos( $html_set, 'WP-Cron' ), 'Tab 5 env checks COOKIE_DOMAIN, SUNRISE, and WP-Cron' );
+$assert( false !== strpos( $html_set, '文派备案' ) && false !== strpos( $html_set, '文派叶子' ) && false !== strpos( $html_set, '文派小蜜蜂' ), 'Tab 5 env renders affiliated_plugins() for wpicp, wp-china-yes, wpbee' );
+$assert( false !== strpos( $html_set, '菲邮 SMTP' ), 'Tab 5 env renders partner_plugins_html() for feimail-smtp' );
 
 // Verify init_tables POST action works cleanly.
 $_POST = array( 'wpdm_console_action' => 'init_tables', '_wpnonce' => 'mock' );

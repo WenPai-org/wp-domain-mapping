@@ -58,7 +58,7 @@ class WP_Domain_Mapping_Abilities {
 			self::CATEGORY,
 			array(
 				'label'       => __( 'WPMultisite 网络治理', 'wp-domain-mapping' ),
-				'description' => __( 'WordPress 多站点站群域名映射、双主机路由、预检与批量 URL 治理能力。', 'wp-domain-mapping' ),
+				'description' => __( 'WordPress 多站点域名映射、双域路由、解析预检与批量 URL 治理能力。', 'wp-domain-mapping' ),
 			)
 		);
 	}
@@ -241,7 +241,7 @@ class WP_Domain_Mapping_Abilities {
 					'properties'           => array(
 						'domain'      => array(
 							'type'        => 'string',
-							'description' => '待检查的目标域名（如 shop.example.com）。',
+							'description' => '待检查的目标域名（如 shop.wenpai.org）。',
 						),
 						'blog_id'     => array(
 							'type'        => 'integer',

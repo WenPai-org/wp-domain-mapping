@@ -115,10 +115,11 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		}
 		$sunrise = WP_Domain_Mapping_Checker::check_sunrise_status();
 		$ver     = defined( 'WP_DOMAIN_MAPPING_VERSION' ) ? (string) WP_DOMAIN_MAPPING_VERSION : '3.0.0';
+		$display = $this->resolve_display();
 
 		$entries['wp-domain-mapping'] = array(
 			'slug'        => 'wp-domain-mapping',
-			'label'       => __( '文派多站点域名绑定', 'wp-domain-mapping' ),
+			'label'       => $display['name'],
 			'plugin_name' => 'WP Domain Mapping',
 			'version'     => $ver,
 			'summary'     => sprintf(
@@ -230,9 +231,9 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 
 		switch ( $tab ) {
 			case 'dns-health': $this->render_dns_health_tab( $default_section ); break;
-			case 'dual-host':  $this->render_dual_host_tab(); break;
+			case 'dual-host':  $this->render_dual_host_tab( $hide_wl ); break;
 			case 'tools':      $this->render_tools_tab( $default_section ); break;
-			case 'settings':   $this->render_settings_tab( $hide_wl ); break;
+			case 'settings':   $this->render_settings_tab( $hide_wl, $default_section ); break;
 			case 'help':       $this->render_help_tab( $hide_wl ); break;
 			default:           $this->render_domains_tab( $default_section ); break;
 		}
@@ -296,14 +297,26 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 				$this->flash_notice = array( 'level' => 'bad', 'text' => $res->get_error_message() );
 				return;
 			}
-			if ( ! empty( $_POST['site_blog_id'] ) ) {
-				$sres = WP_Domain_Mapping_Dual_Host::set_site_admin_host( absint( $_POST['site_blog_id'] ), sanitize_text_field( (string) wp_unslash( $_POST['site_admin_host'] ?? '' ) ) );
+			$site_bid = absint( $_POST['site_blog_id'] ?? 0 );
+			if ( $site_bid <= 0 && ! empty( $_POST['site_select'] ) ) {
+				$site_bid = absint( $_POST['site_select'] );
+			}
+			if ( $site_bid > 0 ) {
+				$sres = WP_Domain_Mapping_Dual_Host::set_site_admin_host( $site_bid, sanitize_text_field( (string) wp_unslash( $_POST['site_admin_host'] ?? '' ) ) );
 				if ( is_wp_error( $sres ) ) {
 					$this->flash_notice = array( 'level' => 'bad', 'text' => $sres->get_error_message() );
 					return;
 				}
 			}
 			$this->flash_notice = array( 'level' => 'ok', 'text' => __( '双域路由策略已保存。', 'wp-domain-mapping' ) );
+		} elseif ( 'remove_site_admin_host' === $action ) {
+			$site_bid = absint( $_POST['site_blog_id'] ?? 0 );
+			if ( $site_bid > 0 ) {
+				$sres = WP_Domain_Mapping_Dual_Host::set_site_admin_host( $site_bid, '' );
+				$this->flash_notice = is_wp_error( $sres )
+					? array( 'level' => 'bad', 'text' => $sres->get_error_message() )
+					: array( 'level' => 'ok', 'text' => sprintf( __( '已移除站点 #%d 的独立后台主机覆盖。', 'wp-domain-mapping' ), $site_bid ) );
+			}
 		} elseif ( 'batch_rewrite' === $action ) {
 			$dry = ( 'execute' !== sanitize_key( (string) wp_unslash( $_POST['rewrite_mode'] ?? 'preview' ) ) );
 			$res = WP_Domain_Mapping_URL_Rewriter::rewrite( array(
@@ -373,8 +386,43 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		}
 		Wenpai_Admin_UI::notice( array(
 			'level' => 'warn',
-			'text'  => __( 'sunrise.php 尚未启用：请将插件目录中的 sunrise.php 复制到 wp-content/sunrise.php，并在 wp-config.php 加入 define( "SUNRISE", "on" ); 后即可生效。', 'wp-domain-mapping' ),
+			'text'  => __( "sunrise.php 尚未启用：请将插件目录中的 sunrise.php 复制到 wp-content/sunrise.php，并在 wp-config.php 加入 define( 'SUNRISE', 'on' ); 后生效。", 'wp-domain-mapping' ),
 		) );
+	}
+
+	/** Renders a 4.0 capsule switch row inside a form using kit helpers. */
+	protected function switch_row_html( string $id, string $name, string $label, bool $checked, string $tip = '', array $row_attrs = array() ): string {
+		$switch = class_exists( 'Wenpai_Admin_Settings', false ) && method_exists( 'Wenpai_Admin_Settings', 'switch_html' )
+			? Wenpai_Admin_Settings::switch_html( array(
+				'id'         => $id,
+				'name'       => $name,
+				'checked'    => $checked,
+				'labelledby' => $id . '-label',
+			) )
+			: '<input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1"' . checked( $checked, true, false ) . '>';
+
+		$row_args = array(
+			'title'        => $label,
+			'title_id'     => $id . '-label',
+			'icon_style'   => 'none',
+			'control_html' => $switch,
+			'class'        => 'dm-switch-row',
+		);
+		if ( '' !== $tip ) {
+			$row_args['tip'] = $tip;
+		}
+		if ( ! empty( $row_attrs ) ) {
+			$row_args['attrs'] = $row_attrs;
+		}
+		return Wenpai_Admin_UI::row_html( $row_args );
+	}
+
+	/** Renders a field label span with an optional on-demand `?` tip popover. */
+	protected function label_with_tip_html( string $label, string $tip = '' ): string {
+		$tip_html = ( '' !== $tip && class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'tip_html' ) )
+			? Wenpai_Admin_UI::tip_html( array( 'text' => $tip, 'label' => sprintf( __( '关于「%s」的说明', 'wp-domain-mapping' ), $label ) ) )
+			: '';
+		return '<span class="dm-field__label">' . esc_html( $label ) . $tip_html . '</span>';
 	}
 
 	private function page_head( string $title, string $lede = '' ): void {

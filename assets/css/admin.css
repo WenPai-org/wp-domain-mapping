@@ -13,6 +13,10 @@
   border-bottom: 1px solid var(--wenpai-line-soft);
 }
 
+.wenpai-app .dm-filter-bar .wenpai-row {
+  align-items: flex-end;
+}
+
 .wenpai-app .dm-field {
   display: flex;
   flex-direction: column;
@@ -21,7 +25,11 @@
   font-size: var(--wenpai-text-body);
 }
 
-.wenpai-app .dm-field > span {
+.wenpai-app .dm-field > span,
+.wenpai-app .dm-field__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wenpai-space-1);
   color: var(--wenpai-ink-2);
   font-size: var(--wenpai-text-caption);
 }
@@ -40,11 +48,12 @@
   font-size: var(--wenpai-text-body);
 }
 
-.wenpai-app .dm-field input[type="text"]:focus,
-.wenpai-app .dm-field input[type="number"]:focus,
-.wenpai-app .dm-field input[type="email"]:focus,
-.wenpai-app .dm-field select:focus {
+.wenpai-app .dm-field input[type="text"]:focus-visible,
+.wenpai-app .dm-field input[type="number"]:focus-visible,
+.wenpai-app .dm-field input[type="email"]:focus-visible,
+.wenpai-app .dm-field select:focus-visible {
   border-color: var(--wenpai-accent);
+  box-shadow: 0 0 0 2px var(--wenpai-accent-soft);
   outline: none;
 }
 
@@ -67,6 +76,16 @@
   font-size: var(--wenpai-text-body);
 }
 
+.wenpai-app .dm-switch-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--wenpai-line-soft);
+}
+
+.wenpai-app .dm-switch-row {
+  padding-inline: 0;
+}
+
 .wenpai-app .dm-row-actions {
   display: flex;
   flex-wrap: wrap;
@@ -82,6 +101,38 @@
   display: inline-flex;
   align-items: center;
   gap: var(--wenpai-space-2);
+}
+
+.wenpai-app .dm-domain-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wenpai-space-1-5);
+}
+
+.wenpai-app .dm-site-meta {
+  width: 100%;
+  color: var(--wenpai-ink-3);
+  font-size: var(--wenpai-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.wenpai-app .dm-status-ok {
+  color: var(--wenpai-ok-ink, var(--wenpai-ok));
+}
+
+.wenpai-app .dm-status-bad {
+  color: var(--wenpai-bad-ink, var(--wenpai-bad));
+}
+
+.wenpai-app .dm-status-muted {
+  color: var(--wenpai-ink-3);
+}
+
+.wenpai-app .dm-pagination {
+  margin-top: var(--wenpai-space-3);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .wenpai-app .dm-hint {
@@ -113,6 +164,7 @@
 }
 
 .wenpai-app .dm-progress-fill {
+  width: 0;
   height: 100%;
   background: var(--wenpai-accent);
   transition: width var(--wenpai-motion-base) var(--wenpai-motion-ease);
@@ -121,21 +173,6 @@
 .wenpai-app .dm-import-progress,
 .wenpai-app .dm-import-results {
   margin-top: var(--wenpai-space-3);
-}
-
-.wenpai-app .dm-import-table {
-  width: 100%;
-  margin-top: var(--wenpai-space-2);
-  border-collapse: collapse;
-  font-size: var(--wenpai-text-caption);
-}
-
-.wenpai-app .dm-import-table th,
-.wenpai-app .dm-import-table td {
-  padding: var(--wenpai-space-2);
-  border-bottom: 1px solid var(--wenpai-line-soft);
-  text-align: left;
-  color: var(--wenpai-ink);
 }
 
 .dm-icon-ok {

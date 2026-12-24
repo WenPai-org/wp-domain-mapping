@@ -105,13 +105,7 @@ class WP_Domain_Mapping_Tools {
         add_action( 'admin_init', array( $this, 'handle_health_manual_check' ) );
         add_action( 'admin_init', array( $this, 'handle_health_settings_save' ) );
 
-        // Add debug hooks
-        add_action( 'admin_notices', array( $this, 'show_cron_debug_info' ) );
-
-        // Add manual trigger cron hook (only for debugging)
-        if ( isset( $_GET['dm_test_cron'] ) && current_user_can( 'manage_network' ) ) {
-            add_action( 'admin_init', array( $this, 'test_cron_execution' ) );
-        }
+        // WP-Cron status is surfaced inside Tab 5 Environment Self-Check (no raw English admin_notices).
 
         // Add cleanup hook - check for stuck health checks every hour
         if ( ! wp_next_scheduled( 'dm_cleanup_stuck_health_check' ) ) {
@@ -171,7 +165,7 @@ class WP_Domain_Mapping_Tools {
     public function add_site_id_column( $columns ) {
         // Add site ID column after first column
         $columns = array_slice( $columns, 0, 1, true ) +
-                  array( 'dm_site_id' => __( 'Site ID', 'wp-domain-mapping' ) ) +
+                  array( 'dm_site_id' => __( '站点 ID', 'wp-domain-mapping' ) ) +
                   array_slice( $columns, 1, count( $columns ) - 1, true );
 
         return $columns;
@@ -203,7 +197,7 @@ class WP_Domain_Mapping_Tools {
             // Insert SSL and Reachable columns after the Site ID column
             if ( $key === 'dm_site_id' && ! $ssl_reachable_added ) {
                 $new_columns['ssl_status'] = __( 'SSL', 'wp-domain-mapping' );
-                $new_columns['reachable_status'] = __( 'Reachable', 'wp-domain-mapping' );
+                $new_columns['reachable_status'] = __( '可达性', 'wp-domain-mapping' );
                 $ssl_reachable_added = true;
             }
         }
@@ -216,7 +210,7 @@ class WP_Domain_Mapping_Tools {
                 $final_columns[$key] = $value;
                 if ( $key === 'cb' && ! $ssl_reachable_added ) {
                     $final_columns['ssl_status'] = __( 'SSL', 'wp-domain-mapping' );
-                    $final_columns['reachable_status'] = __( 'Reachable', 'wp-domain-mapping' );
+                    $final_columns['reachable_status'] = __( '可达性', 'wp-domain-mapping' );
                     $ssl_reachable_added = true;
                 }
             }
@@ -312,7 +306,7 @@ class WP_Domain_Mapping_Tools {
     public function site_id_column_style() {
         $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
         if ( is_object( $screen ) && 'sites-network' === $screen->id ) {
-            echo '<style type="text/css">th#dm_site_id{width:3.5em}th#ssl_status{width:3em}th#reachable_status{width:5em}.dm-site-id-badge{display:inline-block;padding:0 5px;border-radius:3px;font-size:12px;border:1px solid currentColor;opacity:.85}</style>';
+            echo '<style type="text/css">th#dm_site_id{width:4.5em}th#ssl_status{width:3.5em}th#reachable_status{width:5em}.dm-site-id-badge{display:inline-block;padding:0 5px;border-radius:3px;font-size:12px;border:1px solid currentColor;opacity:.85}.dm-icon-ok{color:var(--wenpai-ok,#00a32a)}.dm-icon-bad{color:var(--wenpai-bad,#d63638)}.dm-icon-muted{color:var(--wenpai-ico-muted,#8c8f94)}</style>';
         }
     }
 

@@ -126,7 +126,13 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 		}
 
 		if ( '' !== $url ) {
-			echo '<div class="wpmud-box-foot-row"><span class="wpmud-todo-empty">' . esc_html__( '由文派多站点域名绑定提供', 'wp-domain-mapping' ) . '</span>';
+			$display = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+				? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->resolve_display()
+				: array( 'name' => __( '文派多站点域名绑定', 'wp-domain-mapping' ), 'hide_vendor_links' => false );
+			$foot_note = ! empty( $display['hide_vendor_links'] )
+				? ''
+				: sprintf( __( '由%s提供', 'wp-domain-mapping' ), (string) $display['name'] );
+			echo '<div class="wpmud-box-foot-row"><span class="wpmud-todo-empty">' . esc_html( $foot_note ) . '</span>';
 			echo '<a class="wpmud-text-link" href="' . esc_url( $url ) . '">' . esc_html__( '管理独立域名', 'wp-domain-mapping' ) . ' &rsaquo;</a></div>';
 		}
 	}
@@ -166,7 +172,7 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			echo '<p class="wpmud-todo-empty">' . esc_html__( '当前站点使用默认网络地址，尚未绑定独立域名。', 'wp-domain-mapping' ) . ( '' !== $home_host ? ' (' . esc_html( $home_host ) . ')' : '' ) . '</p>';
 		} else {
 			echo '<dl class="wpmud-env-grid">';
-			echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '当前主域名', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( '' !== $primary ? $primary : '-' ) . '</dd></div>';
+			echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '当前主域名', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( '' !== $primary ? $primary : '—' ) . '</dd></div>';
 			echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '附加别名域', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( (string) count( $aliases ) ) . '</dd></div>';
 			echo '</dl>';
 		}

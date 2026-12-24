@@ -1,6 +1,6 @@
 # WP Domain Mapping v3.0
 
-WordPress 多站点子站自定义域名映射与站群 URL 治理组件，隶属 [WPMultisite.com](https://wpmultisite.com/) 产品线。
+WordPress 多站点子站独立域名映射与 URL 治理组件，隶属 [WPMultisite.com](https://wpmultisite.com/) 产品线。
 
 ## v3.0 核心特性
 

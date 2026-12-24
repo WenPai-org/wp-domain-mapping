@@ -304,11 +304,13 @@ $assert( true === $admin->is_plugin_admin_screen( '%e4%b8%bb%e6%8e%a7_page_domai
 $assert( true === $admin->is_plugin_admin_screen( 'wpmultisite_page_domain-mapping' ), 'Matches Hub custom parent domain-mapping hook' );
 $assert( false === $admin->is_plugin_admin_screen( 'options-general.php' ), 'Rejects unrelated admin screen hook' );
 
-$domains_page_src = (string) file_get_contents( dirname( __DIR__ ) . '/admin/domains-page.php' );
-$assert( 2 === substr_count( $domains_page_src, 'max( 1, min( 200, absint(' ), 'admin/domains-page.php clamps both per_page and logs_per_page to [1, 200]' );
+$core_tabs_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/trait-admin-console-tabs-core.php' );
+$assert( 2 === substr_count( $core_tabs_src, 'max( 1, min( 200, absint(' ), 'trait-admin-console-tabs-core.php clamps both per_page and logs_per_page to [1, 200]' );
 
 $dead_files = array(
 	'admin/templates.php',
+	'admin/domains-page.php',
+	'admin/logs-table.php',
 	'includes/class-health.php',
 	'includes/class-importer.php',
 	'admin/settings-page.php',

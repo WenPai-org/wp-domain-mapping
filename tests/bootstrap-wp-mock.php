@@ -531,3 +531,25 @@ function wp_register_ability( $name, array $args ) {
 }
 function wp_has_ability( $name ) { return isset( $GLOBALS['wpdm_test_state']['abilities'][ $name ] ); }
 function wp_get_abilities() { return $GLOBALS['wpdm_test_state']['abilities']; }
+
+if ( ! function_exists( 'wp_parse_args' ) ) {
+	function wp_parse_args( $args, $defaults = array() ) {
+		if ( is_object( $args ) ) {
+			$parsed = get_object_vars( $args );
+		} elseif ( is_array( $args ) ) {
+			$parsed = $args;
+		} else {
+			parse_str( (string) $args, $parsed );
+		}
+		return is_array( $defaults ) ? array_merge( $defaults, $parsed ) : $parsed;
+	}
+}
+if ( ! function_exists( 'disabled' ) ) {
+	function disabled( $disabled, $current = true, $display = true ) {
+		$res = ( (string) $disabled === (string) $current ) ? ' disabled="disabled"' : '';
+		if ( $display ) {
+			echo $res;
+		}
+		return $res;
+	}
+}

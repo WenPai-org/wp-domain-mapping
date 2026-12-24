@@ -129,8 +129,8 @@ class WP_Domain_Mapping_Admin {
 
         if ( get_site_option( 'dm_user_settings' ) && $current_site->blog_id != $wpdb->blogid && ! $this->sunrise_warning( false ) ) {
             $hook = add_management_page(
-                __( 'Domain Mapping', 'wp-domain-mapping' ),
-                __( 'Domain Mapping', 'wp-domain-mapping' ),
+                __( '域名映射', 'wp-domain-mapping' ),
+                __( '域名映射', 'wp-domain-mapping' ),
                 'manage_options',
                 'domainmapping',
                 array( $this, 'render_manage_page' )
@@ -290,7 +290,7 @@ class WP_Domain_Mapping_Admin {
      * @return array Modified columns
      */
     public function add_domain_mapping_columns( $columns ) {
-        $columns['map'] = __( 'Mapping', 'wp-domain-mapping' );
+        $columns['map'] = __( '映射域名', 'wp-domain-mapping' );
         return $columns;
     }
 
@@ -357,16 +357,16 @@ class WP_Domain_Mapping_Admin {
 
         switch ( $_GET['updated'] ) {
             case "add":
-                $msg = __( 'New domain added.', 'wp-domain-mapping' );
+                $msg = __( '域名映射已添加。', 'wp-domain-mapping' );
                 break;
             case "exists":
-                $msg = __( 'New domain already exists.', 'wp-domain-mapping' );
+                $msg = __( '该域名已存在映射记录。', 'wp-domain-mapping' );
                 break;
             case "primary":
-                $msg = __( 'New primary domain.', 'wp-domain-mapping' );
+                $msg = __( '主域名已更新。', 'wp-domain-mapping' );
                 break;
             case "del":
-                $msg = __( 'Domain deleted.', 'wp-domain-mapping' );
+                $msg = __( '已解除域名映射。', 'wp-domain-mapping' );
                 break;
             default:
                 return;

@@ -1,5 +1,5 @@
 /**
- * WP Domain Mapping Admin Scripts (no native alert/confirm dialogs).
+ * WP Domain Mapping Admin Scripts (4.0 kit notices, no native alert/confirm dialogs).
  */
 (function ($) {
   'use strict';
@@ -8,10 +8,25 @@
     if (!$container || !$container.length) {
       return;
     }
-    var cls = level === 'ok' ? 'notice notice-success' : 'notice notice-error';
+    var norm = level === 'ok' ? 'ok' : (level === 'warn' ? 'warn' : 'bad');
     $container.find('.dm-inline-js-notice').remove();
+    if ($container.closest('.wenpai-app').length && window.wenpaiAdmin && typeof window.wenpaiAdmin.notice === 'function') {
+      var el = window.wenpaiAdmin.notice({
+        level: norm,
+        text: message,
+        container: $container[0],
+        fade: norm === 'ok'
+      });
+      if (el && el.parentElement) {
+        el.parentElement.classList.add('dm-inline-js-notice');
+      }
+      return;
+    }
+    var role = norm === 'bad' ? 'alert' : 'status';
     $container.prepend(
-      $('<div class="dm-inline-js-notice ' + cls + '"></div>').append($('<p></p>').text(message))
+      $('<div class="wenpai-notice-wrap dm-inline-js-notice"></div>').append(
+        $('<div class="notice ' + norm + '" role="' + role + '"></div>').append($('<span></span>').text(message))
+      )
     );
   }
 
@@ -25,12 +40,31 @@
     }
   }
 
+  function buildStatusPill(status) {
+    var key = String(status || 'info').toLowerCase();
+    var map = {
+      success: { label: '成功', cls: 'pill ok' },
+      warning: { label: '跳过', cls: 'pill warn' },
+      error: { label: '失败', cls: 'pill bad' }
+    };
+    var meta = map[key] || { label: '提示', cls: 'pill' };
+    return $('<span></span>').addClass(meta.cls).text(meta.label);
+  }
+
   $(function () {
     var cfg = window.wpDomainMapping || {};
     var ajaxUrl = cfg.ajaxUrl || window.ajaxurl || '';
     var nonces = cfg.nonces || {};
     var nonce = nonces.domainMapping || cfg.nonce || '';
     var msgs = cfg.messages || {};
+
+    // Initialize declarative progress bar widths (zero inline style attrs in PHP).
+    $('[data-dm-progress]').each(function () {
+      var pct = parseInt($(this).attr('data-dm-progress'), 10);
+      if (!isNaN(pct)) {
+        $(this).css('width', Math.max(0, Math.min(100, pct)) + '%');
+      }
+    });
 
     // Sync site selector dropdown with manual blog_id input.
     $(document).on('change', '.dm-site-select', function () {
@@ -130,8 +164,18 @@
     var $progressBox = $('[data-dm-health-running="1"]');
     var pollTimer = null;
     var pollRetries = 0;
+    var batchBusy = false;
 
-    function runBatchStep($box) {
+    function runBatchStep($box, $triggerBtn) {
+      if (batchBusy) {
+        return;
+      }
+      batchBusy = true;
+      var origText = $triggerBtn && $triggerBtn.length ? $triggerBtn.text() : '';
+      if ($triggerBtn && $triggerBtn.length) {
+        $triggerBtn.prop('disabled', true).text(msgs.checking || '检测中...');
+      }
+
       $.post(ajaxUrl, {
         action: 'dm_check_domain_health_batch',
         nonce: nonces.healthBatch || nonce
@@ -163,12 +207,17 @@
           pollTimer = null;
           showInlineNotice($box.closest('.card, .wenpai-app'), '批量检测轮询多次失败，请稍后刷新页面重试。', 'bad');
         }
+      }).always(function () {
+        batchBusy = false;
+        if ($triggerBtn && $triggerBtn.length) {
+          $triggerBtn.prop('disabled', false).text(origText);
+        }
       });
     }
 
     if ($progressBox.length) {
       pollTimer = setInterval(function () {
-        runBatchStep($progressBox);
+        runBatchStep($progressBox, null);
       }, 3000);
     }
 
@@ -177,7 +226,7 @@
       e.preventDefault();
       var $btn = $(this);
       var $box = $progressBox.length ? $progressBox : $btn.closest('.card, .wenpai-app');
-      runBatchStep($box);
+      runBatchStep($box, $btn);
     });
 
     $(document).on('click', '.dm-stop-batch-health', function (e) {
@@ -251,16 +300,16 @@
         $details.empty();
 
         if (res && res.success && res.data) {
-          $summary.append($('<div class="notice notice-success"></div>').append($('<p></p>').text(res.data.message || 'CSV 导入已完成。')));
+          showInlineNotice($summary, res.data.message || 'CSV 导入已完成。', 'ok');
           var list = Array.isArray(res.data.details) ? res.data.details : [];
           if (list.length) {
-            var $tbl = $('<table class="dm-import-table"><thead><tr><th>状态</th><th>明细</th></tr></thead><tbody></tbody></table>');
+            var $tbl = $('<table class="tbl"><thead><tr><th>状态</th><th>明细</th></tr></thead><tbody></tbody></table>');
             var $tbody = $tbl.find('tbody');
             $.each(list, function (_, item) {
               var st = String((item && item.status) || 'info');
               var msg = String((item && item.message) || '');
               var $tr = $('<tr></tr>');
-              $tr.append($('<td></td>').text(st));
+              $tr.append($('<td></td>').append(buildStatusPill(st)));
               $tr.append($('<td></td>').text(msg));
               $tbody.append($tr);
             });
@@ -268,12 +317,13 @@
           }
         } else {
           var errMsg = (res && typeof res.data === 'string') ? res.data : (msgs.importError || 'CSV 导入失败。');
-          $summary.append($('<div class="notice notice-error"></div>').append($('<p></p>').text(errMsg)));
+          showInlineNotice($summary, errMsg, 'bad');
         }
       }).fail(function () {
         $prog.prop('hidden', true);
         $resBox.prop('hidden', false);
-        $summary.empty().append($('<div class="notice notice-error"></div>').append($('<p></p>').text(msgs.importError || 'CSV 导入请求失败。')));
+        $summary.empty();
+        showInlineNotice($summary, msgs.importError || 'CSV 导入请求失败。', 'bad');
         $details.empty();
       }).always(function () {
         $btn.prop('disabled', false);
