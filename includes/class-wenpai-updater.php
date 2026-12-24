@@ -1,5 +1,9 @@
 <?php
 /**
+ * @deprecated 3.0.1 ARCH-STD-2026-28: Replaced by WenPai\PluginCore\Updater\UpdaterClient (lib/wenpai-admin-ui/core/Updater/UpdaterClient.php).
+ * Kept only as backward-compat fallback; remove in next major release.
+ */
+/**
  * WenPai Bridge plugin updater for WP Domain Mapping.
  *
  * Handles Update URI: https://updates.wenpai.net update checks and plugin details

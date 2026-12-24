@@ -57,10 +57,11 @@ class WP_Domain_Mapping_V3_Network_Admin {
 	 * @return void
 	 */
 	public function register_menu() {
+		$parent = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpmultisite_hub_parent_slug', 'settings.php' ) : 'settings.php';
 		add_submenu_page(
-			'settings.php',
-			__( 'Dual-Host & URL Batch', 'wp-domain-mapping' ),
-			__( 'Dual-Host & URL Batch', 'wp-domain-mapping' ),
+			'' !== $parent ? $parent : 'settings.php',
+			__( '双域与批量替换', 'wp-domain-mapping' ),
+			__( '双域与批量替换', 'wp-domain-mapping' ),
 			'manage_network_options',
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )
