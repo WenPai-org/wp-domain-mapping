@@ -20,8 +20,23 @@
   gap: var(--wenpai-space-3);
 }
 
-.wenpai-app .dm-filter-inline--logs {
-  grid-template-columns: minmax(0, 240px) auto;
+.wenpai-app .dm-logs-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wenpai-space-2-5);
+}
+
+.wenpai-app .dm-inline-label {
+  color: var(--wenpai-ink-2);
+  font-size: var(--wenpai-text-caption);
+  white-space: nowrap;
+}
+
+.wenpai-app .dm-logs-filter-bar .dm-inline-select {
+  width: 220px;
+  max-width: 100%;
+  min-height: var(--wenpai-space-9);
 }
 
 .wenpai-app .dm-filter-actions {
@@ -32,9 +47,12 @@
 }
 
 @media (max-width: 782px) {
-  .wenpai-app .dm-filter-inline,
-  .wenpai-app .dm-filter-inline--logs {
+  .wenpai-app .dm-filter-inline {
     grid-template-columns: 1fr;
+  }
+
+  .wenpai-app .dm-logs-filter-bar .dm-inline-select {
+    width: 100%;
   }
 }
 
@@ -58,9 +76,11 @@
 .wenpai-app .dm-field input[type="text"],
 .wenpai-app .dm-field input[type="number"],
 .wenpai-app .dm-field input[type="email"],
+.wenpai-app .dm-field input[type="url"],
 .wenpai-app .dm-field select,
 .wenpai-app .dm-row-input {
   width: 100%;
+  max-width: none;
   min-height: var(--wenpai-space-9);
   padding: var(--wenpai-space-1-5) var(--wenpai-space-2-5);
   border: 1px solid var(--wenpai-control-line);
@@ -70,8 +90,44 @@
   font-size: var(--wenpai-text-body);
 }
 
-.wenpai-app .dm-row-input {
-  width: min(320px, 100%);
+.wenpai-app .simple-row .dm-row-input {
+  width: 280px;
+  min-width: 280px;
+  max-width: 100%;
+}
+
+.wenpai-app .dm-file-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wenpai-space-4);
+}
+
+.wenpai-app .dm-file-field .field-ctl {
+  flex: none;
+  width: 280px;
+  max-width: 100%;
+}
+
+.wenpai-app .dm-file-field .dm-file-input {
+  width: 100%;
+  max-width: none;
+}
+
+@media (max-width: 782px) {
+  .wenpai-app .simple-row .dm-row-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .wenpai-app .dm-file-field {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wenpai-app .dm-file-field .field-ctl {
+    width: 100%;
+  }
 }
 
 .wenpai-app .dm-field input[type="text"]:focus-visible,
@@ -82,14 +138,6 @@
   border-color: var(--wenpai-accent);
   box-shadow: 0 0 0 2px var(--wenpai-accent-soft);
   outline: none;
-}
-
-.wenpai-app .dm-file-input {
-  padding: var(--wenpai-space-2);
-  border: 1px dashed var(--wenpai-control-line);
-  border-radius: var(--wenpai-radius-sm);
-  background: var(--wenpai-bg);
-  color: var(--wenpai-ink);
 }
 
 .wenpai-app .dm-switch-list {

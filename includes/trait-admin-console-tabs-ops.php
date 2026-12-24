@@ -52,7 +52,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 		$post_url        = $this->page_url( array( 'tab' => 'settings', 'section' => 'general' ) );
 		$nonce           = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( self::NONCE_ACTION, '_wpnonce', true, false ) : '';
 
-		echo '<div class="wenpai-stack">';
+		echo '<div class="wenpai-stack wenpai-measure-wide">';
 
 		Wenpai_Admin_UI::card_open( array( 'title' => __( '服务器配置与域名映射选项', 'wp-domain-mapping' ), 'tile' => false ) );
 		echo '<form method="post" action="' . esc_url( $post_url ) . '">';
@@ -94,18 +94,64 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 		echo '</form>';
 		Wenpai_Admin_UI::card_close();
 
-		if ( method_exists( 'Wenpai_Admin_UI', 'unlock_gate' ) ) {
-			Wenpai_Admin_UI::card_open( array( 'title' => __( '白标与站点诊断联动', 'wp-domain-mapping' ), 'tile' => false ) );
+		$this->render_wpcy_whitelabel_card( $hide_wl );
+
+		echo '</div>';
+	}
+
+	/** Renders White-Label & Diagnostics linkage card with live wp-china-yes local detection & one-click activate. */
+	private function render_wpcy_whitelabel_card( bool $hide_wl ): void {
+		$catalog        = method_exists( 'Wenpai_Admin_UI', 'affiliated_plugins_catalog' ) ? Wenpai_Admin_UI::affiliated_plugins_catalog() : array();
+		$wpcy           = isset( $catalog['wp-china-yes'] ) && is_array( $catalog['wp-china-yes'] ) ? $catalog['wp-china-yes'] : array();
+		$wpcy_file      = ! empty( $wpcy['installed_file'] ) ? (string) $wpcy['installed_file'] : 'wp-china-yes/wp-china-yes.php';
+		$wpcy_active    = ! empty( $wpcy['active'] ) || defined( 'WPCY_VERSION' ) || defined( 'CHINA_YES_VERSION' ) || function_exists( 'wp_china_yes_init' );
+		$wpcy_installed = $wpcy_active || ! empty( $wpcy['installed'] ) || ( defined( 'WP_PLUGIN_DIR' ) && file_exists( WP_PLUGIN_DIR . '/' . $wpcy_file ) );
+		$wpcy_icon      = ! empty( $wpcy['icon'] ) ? (string) $wpcy['icon'] : 'wpcy';
+
+		if ( $hide_wl && ! $wpcy_active && ! $wpcy_installed ) {
+			return;
+		}
+
+		Wenpai_Admin_UI::card_open( array( 'title' => __( '白标与站点诊断联动', 'wp-domain-mapping' ), 'tile' => false ) );
+		if ( $wpcy_active ) {
+			$right_html = Wenpai_Admin_UI::pill_html( array( 'text' => __( '已启用', 'wp-domain-mapping' ), 'state' => 'ok' ) );
+			$set_url    = ! empty( $wpcy['settings_url'] ) ? (string) $wpcy['settings_url'] : '';
+			if ( '' !== $set_url ) {
+				$right_html .= Wenpai_Admin_UI::button_html( array( 'label' => __( '打开设置', 'wp-domain-mapping' ), 'variant' => 'secondary', 'size' => 'sm', 'href' => $set_url ) );
+			}
+			Wenpai_Admin_UI::row( array(
+				'icon'       => $wpcy_icon,
+				'title'      => __( '文派叶子', 'wp-domain-mapping' ),
+				'desc'       => __( '已接管全网插件白标品牌展示，并同步汇总域名映射诊断条目。', 'wp-domain-mapping' ),
+				'right_html' => $right_html,
+			) );
+		} elseif ( $wpcy_installed ) {
+			$is_net      = function_exists( 'is_network_admin' ) && is_network_admin();
+			$plugins_url = ( $is_net && function_exists( 'network_admin_url' ) )
+				? network_admin_url( 'plugins.php' )
+				: ( function_exists( 'admin_url' ) ? admin_url( 'plugins.php' ) : '' );
+			$act_url     = ( '' !== $plugins_url && function_exists( 'wp_nonce_url' ) && function_exists( 'add_query_arg' ) )
+				? wp_nonce_url( add_query_arg( array( 'action' => 'activate', 'plugin' => $wpcy_file ), $plugins_url ), 'activate-plugin_' . $wpcy_file )
+				: $plugins_url;
+			$right_html  = Wenpai_Admin_UI::pill_html( array( 'text' => __( '已安装', 'wp-domain-mapping' ), 'state' => 'warn' ) );
+			if ( '' !== $act_url ) {
+				$right_html .= Wenpai_Admin_UI::button_html( array( 'label' => __( '立即启用', 'wp-domain-mapping' ), 'variant' => 'secondary', 'size' => 'sm', 'href' => $act_url ) );
+			}
+			Wenpai_Admin_UI::row( array(
+				'icon'       => $wpcy_icon,
+				'title'      => __( '文派叶子', 'wp-domain-mapping' ),
+				'desc'       => __( '启用后自动接管全网插件白标品牌展示与站点健康诊断汇总。', 'wp-domain-mapping' ),
+				'right_html' => $right_html,
+			) );
+		} elseif ( method_exists( 'Wenpai_Admin_UI', 'unlock_gate' ) ) {
 			Wenpai_Admin_UI::unlock_gate( array(
 				'requires_plugin' => 'wp-china-yes',
 				'feature_title'   => __( '全网白标品牌定制与统一站点诊断汇总', 'wp-domain-mapping' ),
 				'feature_desc'    => __( '启用文派叶子后，自动接管全网插件白标品牌展示与站点健康诊断汇总。', 'wp-domain-mapping' ),
 				'whitelabel'      => $hide_wl,
 			) );
-			Wenpai_Admin_UI::card_close();
 		}
-
-		echo '</div>';
+		Wenpai_Admin_UI::card_close();
 	}
 
 	/** Sub-view 5b: Installation environment self-check, table init & ecosystem plugins. */
@@ -126,7 +172,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 
 		$sunrise_dropin_val = ! empty( $sunrise['dropin_exists'] )
 			? __( '已就绪（wp-content/sunrise.php 已存在）', 'wp-domain-mapping' )
-			: sprintf( __( '未找到，请将插件内 sunrise.php 复制到 %s', 'wp-domain-mapping' ), defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR : 'wp-content' );
+			: __( '未找到，请将插件目录中的 sunrise.php 复制到 wp-content/sunrise.php', 'wp-domain-mapping' );
 
 		$sunrise_loaded_val = ! empty( $sunrise['loaded'] )
 			? __( '已成功加载（SUNRISE_LOADED）', 'wp-domain-mapping' )
@@ -134,7 +180,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 				? __( '未加载，请确认 SUNRISE 定义在 require_once wp-settings.php 之前', 'wp-domain-mapping' )
 				: __( '未加载，尚未启用 SUNRISE 常量', 'wp-domain-mapping' ) );
 
-		echo '<div class="wenpai-stack">';
+		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		Wenpai_Admin_UI::card_open( array(
 			'title'             => __( '安装环境自检', 'wp-domain-mapping' ),
 			'tile'              => false,
@@ -169,9 +215,9 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 					'tone'  => ! empty( $cookie_status['is_optimal'] ) ? 'ok' : 'warn',
 				),
 				array(
-					'label' => 'WP-Cron',
-					'value' => $cron_disabled ? __( '已禁用（DISABLE_WP_CRON），请配置系统定时任务触发巡检', 'wp-domain-mapping' ) : __( '正常可用', 'wp-domain-mapping' ),
-					'tone'  => $cron_disabled ? 'warn' : 'ok',
+					'label' => __( '定时巡检机制', 'wp-domain-mapping' ),
+					'value' => $cron_disabled ? __( '由系统外部定时任务接管', 'wp-domain-mapping' ) : __( '使用站点内置定时任务', 'wp-domain-mapping' ),
+					'tone'  => 'ok',
 				),
 				array(
 					'label' => __( '域名映射表（domain_mapping）', 'wp-domain-mapping' ),
@@ -199,7 +245,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 				'only'            => array( 'wpicp', 'wp-china-yes', 'wpbee' ),
 				'synergies'       => array(
 					'wpicp'        => __( '独立域名与双域路由分站备案公示隔离，按子站域名独立展示 ICP 与公安网安备信息。', 'wp-domain-mapping' ),
-					'wp-china-yes' => __( '全网白标品牌接管、统一站点诊断汇总与国内网络加速底座。', 'wp-domain-mapping' ),
+					'wp-china-yes' => __( '全网白标品牌接管、统一站点诊断汇总与国内网络加速服务。', 'wp-domain-mapping' ),
 					'wpbee'        => __( '对接 5 项域名远程运维能力，支持跨站域名绑定、健康巡检与批量改写自动化。', 'wp-domain-mapping' ),
 				),
 				'show_learn_more' => true,
@@ -211,6 +257,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 			$partner_html = Wenpai_Admin_UI::partner_plugins_html( array(
 				'current_slug'    => 'wp-domain-mapping',
 				'title'           => __( '告警发信生态伙伴', 'wp-domain-mapping' ),
+				'sub'             => __( '按需接入事务邮件服务，保障证书临期与域名异常告警稳定送达。', 'wp-domain-mapping' ),
 				'only'            => array( 'feimail-smtp' ),
 				'synergies'       => array(
 					'feimail-smtp' => __( '为 SSL 证书到期预警与域名可达性异常告警提供高送达率 SMTP 发信通道。', 'wp-domain-mapping' ),
@@ -246,6 +293,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 			$copy_lines[] = $di['label'] . ': ' . $di['value'];
 		}
 
+		echo '<div class="wenpai-measure-wide">';
 		Wenpai_Admin_UI::help_page( array(
 			'slug'        => 'wp-domain-mapping',
 			'whitelabel'  => $hide_wl,
@@ -269,5 +317,6 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 				'copy_text' => implode( "\n", $copy_lines ),
 			),
 		) );
+		echo '</div>';
 	}
 }

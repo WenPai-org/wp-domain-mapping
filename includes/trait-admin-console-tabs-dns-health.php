@@ -126,7 +126,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		$post_url     = $this->page_url( array( 'tab' => 'dns-health', 'section' => 'health' ) );
 		$manual_nonce = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( 'dm_manual_health_check', 'dm_manual_health_check_nonce', true, false ) : '';
 
-		echo '<div class="wenpai-stack">';
+		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		Wenpai_Admin_UI::stat_hub( array(
 			'stats' => array(
 				array( 'label' => __( '已检测域名', 'wp-domain-mapping' ), 'value' => (string) ( $healthy + $unhealthy ), 'desc' => sprintf( __( '总计 %d 条映射', 'wp-domain-mapping' ), $total ) ),
@@ -161,7 +161,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 			? '<button type="button" class="btn btn-secondary dm-start-batch-health">' . esc_html__( '继续检测', 'wp-domain-mapping' ) . '</button>'
 			: '<form method="post" action="' . esc_url( $post_url ) . '">' . $manual_nonce
 				. '<input type="hidden" name="dm_manual_health_check" value="1">'
-				. '<button type="submit" class="btn btn-primary">' . esc_html__( '批量检测', 'wp-domain-mapping' ) . '</button></form>';
+				. '<button type="submit" class="btn btn-secondary">' . esc_html__( '批量检测', 'wp-domain-mapping' ) . '</button></form>';
 
 		Wenpai_Admin_UI::card_open( array(
 			'title'             => __( '域名健康检查明细', 'wp-domain-mapping' ),
@@ -214,9 +214,9 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		echo '<form method="post" action="' . esc_url( $post_url ) . '">';
 		echo $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="hidden" name="dm_health_settings" value="1">';
-		echo '<div class="wenpai-stack">';
+		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		echo '<div class="dm-switch-list">';
-		echo $this->switch_row_html( 'dm-hc-enabled', 'health_check_enabled', __( '开启自动定时健康巡检', 'wp-domain-mapping' ), $enabled, __( '通过 WP-Cron 后台分批检测全部映射域名的 DNS、SSL 与 HTTP 可达性。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $this->switch_row_html( 'dm-hc-enabled', 'health_check_enabled', __( '开启自动定时健康巡检', 'wp-domain-mapping' ), $enabled, __( '按计划在后台分批检测全部映射域名的 DNS、SSL 与 HTTP 可达性。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div>';
 		echo '<div class="wenpai-grid-2 dm-form-grid" data-wenpai-depends-on="health_check_enabled" data-wenpai-depends-value="1"' . ( $enabled ? '' : ' hidden' ) . '>';
 		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '自动巡检周期', 'wp-domain-mapping' ) . '</span><select name="health_check_interval">'
@@ -237,7 +237,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		echo '</div>';
 		Wenpai_Admin_UI::card_foot( array(
 			'start'   => true,
-			'meta'    => __( '保存后将自动同步更新 WP-Cron 巡检计划', 'wp-domain-mapping' ),
+			'meta'    => __( '保存后将自动同步更新定时巡检计划', 'wp-domain-mapping' ),
 			'actions' => array(
 				array( 'type' => 'submit', 'variant' => 'primary', 'label' => __( '保存设置', 'wp-domain-mapping' ) ),
 			),
@@ -254,7 +254,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		$active_ips  = '' !== $dm_ip ? array_values( array_filter( array_map( 'trim', explode( ',', $dm_ip ) ) ) ) : ( '' !== $detected_ip ? array( $detected_ip ) : array() );
 		$settings_go = $this->page_url( array( 'tab' => 'settings', 'section' => 'general' ) );
 
-		echo '<div class="wenpai-stack">';
+		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		if ( '' === $dm_cname && '' === $dm_ip ) {
 			Wenpai_Admin_UI::notice( array(
 				'level' => 'info',

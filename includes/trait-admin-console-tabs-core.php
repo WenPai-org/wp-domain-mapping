@@ -86,7 +86,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		$idn_pattern = '^[a-zA-Z0-9\u00A0-\uFFFF]([a-zA-Z0-9\u00A0-\uFFFF-]*[a-zA-Z0-9\u00A0-\uFFFF])?(\.[a-zA-Z0-9\u00A0-\uFFFF]([a-zA-Z0-9\u00A0-\uFFFF-]*[a-zA-Z0-9\u00A0-\uFFFF])?)+$';
 		$no_primary  = 1 === (int) get_site_option( 'dm_no_primary_domain', 0 );
 
-		echo '<div class="wenpai-stack">';
+		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		Wenpai_Admin_UI::card_open( array( 'title' => __( '新增域名映射', 'wp-domain-mapping' ), 'tile' => false ) );
 		echo '<form method="post" action="' . esc_url( $post_url ) . '" class="dm-inline-form">';
 		echo $nonce_add; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -217,7 +217,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 	/** Sub-view 1b: Domain mapping operation audit logs (`wp_domain_mapping_logs`). */
 	private function render_domains_logs_section(): void {
 		global $wpdb;
-		echo '<div class="wenpai-stack">';
+		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		if ( ! dm_table_exists( 'logs' ) ) {
 			Wenpai_Admin_UI::notice( array(
 				'level' => 'warn',
@@ -254,20 +254,20 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		echo '<input type="hidden" name="page" value="' . esc_attr( self::PAGE_SLUG ) . '">';
 		echo '<input type="hidden" name="tab" value="domains">';
 		echo '<input type="hidden" name="section" value="logs">';
-		echo '<div class="dm-filter-inline dm-filter-inline--logs">';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '按动作筛选', 'wp-domain-mapping' ) . '</span><select name="log_action">';
+		echo '<div class="dm-logs-filter-bar">';
+		echo '<label for="dm-log-action-filter" class="dm-inline-label">' . esc_html__( '按动作筛选', 'wp-domain-mapping' ) . '</label>';
+		echo '<select id="dm-log-action-filter" name="log_action" class="dm-inline-select">';
 		echo '<option value="">' . esc_html__( '全部动作', 'wp-domain-mapping' ) . '</option>';
 		foreach ( $actions as $act_item ) {
 			$act_key = (string) $act_item;
 			echo '<option value="' . esc_attr( $act_key ) . '"' . selected( $action_filter, $act_key, false ) . '>' . esc_html( dm_format_action_name( $act_key ) ) . '</option>';
 		}
-		echo '</select></label>';
-		echo '<div class="dm-filter-actions">';
+		echo '</select>';
 		echo '<button type="submit" class="btn btn-secondary">' . esc_html__( '筛选', 'wp-domain-mapping' ) . '</button>';
 		if ( '' !== $action_filter ) {
 			echo '<a class="btn btn-ghost" href="' . esc_url( $logs_url ) . '">' . esc_html__( '清除', 'wp-domain-mapping' ) . '</a>';
 		}
-		echo '</div></div></form>';
+		echo '</div></form>';
 
 		$log_rows = array();
 		foreach ( $logs as $entry ) {
@@ -331,7 +331,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		$post_url   = $this->page_url( array( 'tab' => 'dual-host' ) );
 		$nonce      = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( self::NONCE_ACTION, '_wpnonce', true, false ) : '';
 
-		echo '<div class="wenpai-stack">';
+		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		Wenpai_Admin_UI::card_open( array( 'title' => __( '全网双域路由策略', 'wp-domain-mapping' ), 'tile' => false ) );
 		echo '<form method="post" action="' . esc_url( $post_url ) . '">';
 		echo $nonce; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -412,11 +412,12 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		if ( $hide_wl && ! $wpicp_active ) {
 			return;
 		}
-		$status_text = $wpicp_active ? __( '已激活', 'wp-domain-mapping' ) : ( $wpicp_installed ? __( '未启用', 'wp-domain-mapping' ) : __( '未安装', 'wp-domain-mapping' ) );
+		$status_text  = $wpicp_active ? __( '已激活', 'wp-domain-mapping' ) : ( $wpicp_installed ? __( '已安装', 'wp-domain-mapping' ) : __( '未安装', 'wp-domain-mapping' ) );
+		$status_state = $wpicp_active ? 'ok' : ( $wpicp_installed ? 'warn' : '' );
 		Wenpai_Admin_UI::card_open( array(
 			'title'             => __( '与文派备案分站独立备案隔离协同', 'wp-domain-mapping' ),
 			'tile'              => false,
-			'head_control_html' => Wenpai_Admin_UI::pill_html( array( 'text' => $status_text, 'state' => $wpicp_active ? 'ok' : '' ) ),
+			'head_control_html' => Wenpai_Admin_UI::pill_html( array( 'text' => $status_text, 'state' => $status_state ) ),
 		) );
 		Wenpai_Admin_UI::row( array(
 			'title'      => __( '前台独立备案隔离', 'wp-domain-mapping' ),
@@ -439,7 +440,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			}
 		} elseif ( $wpicp_installed && function_exists( 'wp_nonce_url' ) && function_exists( 'network_admin_url' ) ) {
 			$act_url        = wp_nonce_url( network_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $wpicp_file ) ), 'activate-plugin_' . $wpicp_file );
-			$foot_actions[] = array( 'href' => $act_url, 'variant' => 'primary', 'label' => __( '立即启用', 'wp-domain-mapping' ) );
+			$foot_actions[] = array( 'href' => $act_url, 'variant' => 'secondary', 'label' => __( '立即启用', 'wp-domain-mapping' ) );
 		} elseif ( ! $hide_wl && function_exists( 'network_admin_url' ) ) {
 			$foot_actions[] = array( 'href' => network_admin_url( 'plugin-install.php?tab=wenpai' ), 'variant' => 'secondary', 'label' => __( '前往安装', 'wp-domain-mapping' ) );
 		}

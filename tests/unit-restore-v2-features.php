@@ -264,7 +264,9 @@ ob_start();
 $console->render_page( 'settings' );
 $html_set = (string) ob_get_clean();
 $assert( false !== strpos( $html_set, '安装环境自检' ) && false !== strpos( $html_set, 'value="init_tables"' ), 'Tab 5 env renders installation self-check and init_tables button' );
-$assert( false !== strpos( $html_set, 'COOKIE_DOMAIN' ) && false !== strpos( $html_set, 'SUNRISE' ) && false !== strpos( $html_set, 'WP-Cron' ), 'Tab 5 env checks COOKIE_DOMAIN, SUNRISE, and WP-Cron' );
+$assert( false !== strpos( $html_set, 'COOKIE_DOMAIN' ) && false !== strpos( $html_set, 'SUNRISE' ) && false !== strpos( $html_set, '定时巡检机制' ), 'Tab 5 env checks COOKIE_DOMAIN, SUNRISE, and scheduled inspection mechanism without raw WP-Cron jargon' );
+$assert( false === strpos( $html_set, '底座' ) && false === strpos( $html_set, '社区配套' ) && false !== strpos( $html_set, '按需接入事务邮件服务，保障证书临期与域名异常告警稳定送达。' ), 'Tab 5 env contains zero buzzwords or unrelated community copy and sets explicit partner card subtitle' );
+$assert( false === strpos( $html_set, '/home/' ) && false === strpos( $html_set, '/Users/' ), 'Tab 5 env never leaks host absolute filesystem paths' );
 $assert( false !== strpos( $html_set, '文派备案' ) && false !== strpos( $html_set, '文派叶子' ) && false !== strpos( $html_set, '文派小蜜蜂' ), 'Tab 5 env renders affiliated_plugins() for wpicp, wp-china-yes, wpbee' );
 $assert( false !== strpos( $html_set, '菲邮 SMTP' ), 'Tab 5 env renders partner_plugins_html() for feimail-smtp' );
 
@@ -311,9 +313,11 @@ $parity_views = array(
 	array( 'settings', 'env' ),
 	array( 'help', '' ),
 );
-$parity_html = array();
-$raw_cb_hits = array();
+$parity_html       = array();
+$raw_cb_hits       = array();
 $primary_head_hits = array();
+$multi_primary     = array();
+$narrow_measure    = array();
 foreach ( $parity_views as $view ) {
 	list( $v_tab, $v_sec ) = $view;
 	$_GET = array( 'page' => 'domain-mapping', 'tab' => $v_tab );
@@ -332,15 +336,24 @@ foreach ( $parity_views as $view ) {
 	if ( 'help' !== $v_tab && false !== strpos( $rendered, 'page-head' ) ) {
 		$primary_head_hits[] = $key;
 	}
+	$pri_cnt = substr_count( $rendered, 'btn-primary' );
+	if ( $pri_cnt > 1 ) {
+		$multi_primary[] = $key . '(' . $pri_cnt . ')';
+	}
+	if ( false === strpos( $rendered, 'wenpai-measure-wide' ) ) {
+		$narrow_measure[] = $key;
+	}
 }
 $assert( false !== strpos( $parity_html['domains'], 'wpmud-brand-mark' ) && false !== strpos( $parity_html['domains'], 'viewBox="46 46 244 246"' ), 'Topbar renders unified official WPMultisite circular brand mark SVG' );
 $assert( empty( $primary_head_hits ), 'All 5 primary tabs omit redundant page_head bloat' . ( $primary_head_hits ? ' [' . implode( ', ', $primary_head_hits ) . ']' : '' ) );
 $assert( false !== strpos( $parity_html['help'], 'page-head' ), 'Help tab retains clean page_head header' );
 $assert( empty( $raw_cb_hits ), 'Zero raw native checkboxes across all 10 tab/section views' . ( $raw_cb_hits ? ' [' . implode( ', ', $raw_cb_hits ) . ']' : '' ) );
-$assert( false !== strpos( $parity_html['dns-health'], 'wenpai-stat-hub' ), 'Tab 2 dns-health uses white Wenpai_Admin_UI::stat_hub() card' );
+$assert( empty( $multi_primary ), 'Every screen has at most 1 btn-primary across all 10 views' . ( $multi_primary ? ' [' . implode( ', ', $multi_primary ) . ']' : '' ) );
+$assert( empty( $narrow_measure ), 'Every tab & subnav view applies wenpai-measure-wide' . ( $narrow_measure ? ' [' . implode( ', ', $narrow_measure ) . ']' : '' ) );
+$assert( false !== strpos( $parity_html['dns-health'], 'wenpai-stat-hub' ) && false === strpos( $parity_html['dns-health'], 'WP-Cron' ), 'Tab 2 dns-health uses white stat_hub() and omits raw WP-Cron copy' );
 $assert( false !== strpos( $parity_html['domains'], 'dm-filter-inline' ) && false !== strpos( $parity_html['domains'], 'card-foot start' ), 'Tab 1 domains uses inline 4-col filter row and right-aligned card_foot' );
-$assert( false !== strpos( $parity_html['domains:logs'], 'dm-filter-inline--logs' ), 'Tab 1 logs uses inline horizontal filter row' );
-$assert( false !== strpos( $parity_html['tools:rewriter'], 'card-foot start' ) && false !== strpos( $parity_html['tools:import-export'], 'card-foot start' ), 'Tab 4 tools uses capsule switches and right-aligned card_foot bars' );
+$assert( false !== strpos( $parity_html['domains:logs'], 'dm-logs-filter-bar' ), 'Tab 1 logs uses single-row horizontal filter bar' );
+$assert( false !== strpos( $parity_html['tools:rewriter'], 'card-foot start' ) && false !== strpos( $parity_html['tools:import-export'], 'card-foot start' ) && false !== strpos( $parity_html['tools:import-export'], 'dm-file-field' ), 'Tab 4 tools uses capsule switches, aligned .field file picker, and right-aligned card_foot bars' );
 $assert( false !== strpos( $parity_html['dual-host'], 'card-foot start' ) && false !== strpos( $parity_html['dual-host'], 'plugin-install.php?tab=wenpai' ), 'Tab 3 dual-host uses card_foot for policy and actionable WPICP collaboration button' );
 $assert( false !== strpos( $parity_html['settings:general'], 'dm-row-input' ) && false !== strpos( $parity_html['settings:general'], 'card-foot start' ), 'Tab 5 settings renders IP/CNAME in UI::row() with right-aligned card_foot' );
 $assert( false !== strpos( $parity_html['dns-health'], 'card-foot start' ), 'Tab 2 dns-health renders right-aligned card_foot for schedule settings' );
