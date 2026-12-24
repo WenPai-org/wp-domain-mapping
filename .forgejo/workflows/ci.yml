@@ -1,0 +1,22 @@
+# wp-domain-mapping v3.0.0 — WenPai Plugin Standard CI
+name: WenPai Plugin Standard CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  standard-gate:
+    uses: WenPai-org/ci-workflows/.forgejo/workflows/plugin-standard.yml@main
+    with:
+      plugin_slug: 'wp-domain-mapping'
+      kit_dir: 'lib/wenpai-admin-ui'
+      kit_version: '0.18.3'
+      min_kit_version: '0.18.3'
+      strict_colors: true
+      strict_spacing: true
+      run_phpcs: false
+      run_phpstan: false
+      test_command: 'for f in tests/unit-*.php; do php "$f"; done'
