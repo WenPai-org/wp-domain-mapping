@@ -60,7 +60,7 @@ if ( is_array( $notice ) && class_exists( 'Wenpai_Admin_UI', false ) ) {
 	Wenpai_Admin_UI::notice( array( 'level' => $notice['level'], 'fade' => 'ok' === $notice['level'], 'text' => $notice['text'] ) );
 }
 
-echo '<div class="wenpai-stack">';
+echo '<div class="wenpai-stack wenpai-measure-wide">';
 
 if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 	Wenpai_Admin_UI::card_open( array( 'title' => __( '新增域名映射', 'wp-domain-mapping' ), 'tile' => false ) );
