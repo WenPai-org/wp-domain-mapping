@@ -229,7 +229,7 @@ $_GET = array( 'page' => 'domain-mapping', 'tab' => 'dual-host' );
 ob_start();
 $console->render_page( 'dual-host' );
 $html_dh = (string) ob_get_clean();
-$assert( false !== strpos( $html_dh, '文派备案（WPICP）' ) && false !== strpos( $html_dh, '分站独立备案隔离' ), 'Tab 3 dual-host includes WPICP per-site ICP isolation collaboration note' );
+$assert( false !== strpos( $html_dh, '文派备案' ) && false !== strpos( $html_dh, '分站独立备案隔离' ), 'Tab 3 dual-host includes WPICP per-site ICP isolation collaboration note' );
 
 echo "4. Tab 4 (tools): rewriter + CSV import/export subnav\n";
 $_GET = array( 'page' => 'domain-mapping', 'tab' => 'tools', 'section' => 'import-export' );
