@@ -2,7 +2,7 @@
 /**
  * Plugin Name: 文派多站点域名绑定
  * Plugin URI: https://wpmultisite.com/plugins/wp-domain-mapping/
- * Description: Map any site on a WordPress multisite network to custom domains with Public/Admin dual-host routing, batch URL rewriting, DNS/HTTPS precheck, and WPMultisite AI Abilities.
+ * Description: 文派多站点域名绑定（WP Domain Mapping）：为 WordPress 多站点子站绑定独立域名，支持前后台双域路由、DNS 与 SSL 健康巡检、CSV 批量导入导出及批量 URL 改写。
  * Version: 3.0.0
  * Author: 文派开源
  * Author URI: https://wpcy.com

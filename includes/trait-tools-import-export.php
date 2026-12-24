@@ -25,12 +25,12 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
 
         // Check permissions
         if ( ! current_user_can( 'manage_network' ) ) {
-            wp_die( __( 'You do not have sufficient permissions to export data.', 'wp-domain-mapping' ) );
+            wp_die( __( '您没有导出域名数据的权限。', 'wp-domain-mapping' ) );
         }
 
         // Verify nonce
         if ( ! isset( $_POST['domain_mapping_export_nonce'] ) || ! wp_verify_nonce( $_POST['domain_mapping_export_nonce'], 'domain_mapping_export' ) ) {
-            wp_die( __( 'Invalid security token. Please try again.', 'wp-domain-mapping' ) );
+            wp_die( __( '安全校验未通过，请刷新页面后重试。', 'wp-domain-mapping' ) );
         }
 
         // Get options
@@ -85,22 +85,22 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
     public function ajax_import_csv() {
         // Check permissions
         if ( ! current_user_can( 'manage_network' ) ) {
-            wp_send_json_error( __( 'You do not have sufficient permissions to import data.', 'wp-domain-mapping' ) );
+            wp_send_json_error( __( '您没有导入域名数据的权限。', 'wp-domain-mapping' ) );
         }
 
         // Verify nonce
         if ( ! isset( $_POST['domain_mapping_import_nonce'] ) || ! wp_verify_nonce( $_POST['domain_mapping_import_nonce'], 'domain_mapping_import' ) ) {
-            wp_send_json_error( __( 'Invalid security token. Please try again.', 'wp-domain-mapping' ) );
+            wp_send_json_error( __( '安全校验未通过，请刷新页面后重试。', 'wp-domain-mapping' ) );
         }
 
         // Check if file was uploaded
         if ( ! isset( $_FILES['csv_file'] ) || $_FILES['csv_file']['error'] != UPLOAD_ERR_OK ) {
-            wp_send_json_error( __( 'No file uploaded or upload error.', 'wp-domain-mapping' ) );
+            wp_send_json_error( __( '未选择文件或文件上传失败。', 'wp-domain-mapping' ) );
         }
 
         // Check file size before processing
         if ($_FILES['csv_file']['size'] > 5 * 1024 * 1024) {
-            wp_send_json_error(__('File size exceeds 5MB limit.', 'wp-domain-mapping'));
+            wp_send_json_error(__( '文件大小超过 5MB 上限。', 'wp-domain-mapping' ));
             return;
         }
 
@@ -110,7 +110,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
 
         // Check file extension
         if (!in_array($file_extension, array('csv', 'txt'))) {
-            wp_send_json_error(__('Only CSV files are allowed. File extension detected: ' . $file_extension, 'wp-domain-mapping'));
+            wp_send_json_error(sprintf( __( '仅支持上传 CSV 文件，当前文件扩展名为：%s。', 'wp-domain-mapping' ), $file_extension ));
             return;
         }
 
@@ -167,7 +167,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
                 }
 
                 if (!$looks_like_csv) {
-                    wp_send_json_error(__('File does not appear to be a valid CSV format. MIME type detected: ' . $file_mime_type, 'wp-domain-mapping'));
+                    wp_send_json_error(sprintf( __( '文件内容不是有效的 CSV 格式（类型：%s）。', 'wp-domain-mapping' ), $file_mime_type ));
                     return;
                 }
             }
@@ -181,7 +181,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
         // Open file
         $file = fopen( $_FILES['csv_file']['tmp_name'], 'r' );
         if ( ! $file ) {
-            wp_send_json_error( __( 'Could not open the uploaded file.', 'wp-domain-mapping' ) );
+            wp_send_json_error( __( '无法读取上传的 CSV 文件。', 'wp-domain-mapping' ) );
         }
 
         // Check for UTF-8 BOM and remove it
@@ -206,7 +206,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
             $header_row = fgetcsv( $file );
             if ($header_row === false) {
                 fclose($file);
-                wp_send_json_error(__('Could not read CSV file or file is empty.', 'wp-domain-mapping'));
+                wp_send_json_error(__( 'CSV 文件为空或无法解析表头。', 'wp-domain-mapping' ));
                 return;
             }
         }
@@ -228,7 +228,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
             if ( count( $data ) < 3 ) {
                 $log[] = array(
                     'status' => 'error',
-                    'message' => sprintf( __( 'Row %d: Invalid format. Expected at least 3 columns, got %d.', 'wp-domain-mapping' ), $row_num, count($data) )
+                    'message' => sprintf( __( '第 %1$d 行：列数不足，至少需要 3 列，当前仅 %2$d 列。', 'wp-domain-mapping' ), $row_num, count( $data ) )
                 );
                 $errors++;
                 $row_num++;
@@ -244,7 +244,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
             if ( isset( $processed_domains[$domain] ) ) {
                 $log[] = array(
                     'status' => 'warning',
-                    'message' => sprintf( __( 'Row %d: Domain %s already processed in this import. Skipped duplicate.', 'wp-domain-mapping' ), $row_num, $domain )
+                    'message' => sprintf( __( '第 %1$d 行：域名 %2$s 在本次导入中重复，已跳过。', 'wp-domain-mapping' ), $row_num, $domain )
                 );
                 $skipped++;
                 $row_num++;
@@ -258,7 +258,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
             if ( $blog_id <= 0 ) {
                 $log[] = array(
                     'status' => 'error',
-                    'message' => sprintf( __( 'Row %d: Invalid blog ID: %d', 'wp-domain-mapping' ), $row_num, $blog_id )
+                    'message' => sprintf( __( '第 %1$d 行：站点 ID（%2$d）无效。', 'wp-domain-mapping' ), $row_num, $blog_id )
                 );
                 $errors++;
                 $row_num++;
@@ -269,7 +269,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
             if ( $validate_sites && ! get_blog_details( $blog_id ) ) {
                 $log[] = array(
                     'status' => 'error',
-                    'message' => sprintf( __( 'Row %d: Site ID %d does not exist.', 'wp-domain-mapping' ), $row_num, $blog_id )
+                    'message' => sprintf( __( '第 %1$d 行：站点 #%2$d 不存在。', 'wp-domain-mapping' ), $row_num, $blog_id )
                 );
                 $errors++;
                 $row_num++;
@@ -280,7 +280,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
             if ( ! dm_validate_domain( $domain ) ) {
                 $log[] = array(
                     'status' => 'error',
-                    'message' => sprintf( __( 'Row %d: Invalid domain format: %s', 'wp-domain-mapping' ), $row_num, $domain )
+                    'message' => sprintf( __( '第 %1$d 行：域名格式无效（%2$s）。', 'wp-domain-mapping' ), $row_num, $domain )
                 );
                 $errors++;
                 $row_num++;
@@ -294,15 +294,13 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
                 if ( $existing->blog_id != $blog_id ) {
                     $log[] = array(
                         'status' => 'error',
-                        'message' => sprintf( __( 'Row %d: Domain %s is already mapped to blog ID %d.', 'wp-domain-mapping' ),
-                            $row_num, $domain, $existing->blog_id )
+                        'message' => sprintf( __( '第 %1$d 行：域名 %2$s 已绑定至站点 #%3$d。', 'wp-domain-mapping' ), $row_num, $domain, $existing->blog_id )
                     );
                     $errors++;
                 } elseif ( ! $update_existing ) {
                     $log[] = array(
                         'status' => 'warning',
-                        'message' => sprintf( __( 'Row %d: Domain %s already exists for blog ID %d. Skipped.', 'wp-domain-mapping' ),
-                            $row_num, $domain, $blog_id )
+                        'message' => sprintf( __( '第 %1$d 行：站点 #%3$d 已存在域名 %2$s，已跳过。', 'wp-domain-mapping' ), $row_num, $domain, $blog_id )
                     );
                     $skipped++;
                 } else {
@@ -312,15 +310,13 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
                     if ( $success ) {
                         $log[] = array(
                             'status' => 'success',
-                            'message' => sprintf( __( 'Row %d: Updated domain %s for blog ID %d.', 'wp-domain-mapping' ),
-                                $row_num, $domain, $blog_id )
+                            'message' => sprintf( __( '第 %1$d 行：已更新站点 #%3$d 的域名 %2$s。', 'wp-domain-mapping' ), $row_num, $domain, $blog_id )
                         );
                         $imported++;
                     } else {
                         $log[] = array(
                             'status' => 'error',
-                            'message' => sprintf( __( 'Row %d: Failed to update domain %s for blog ID %d.', 'wp-domain-mapping' ),
-                                $row_num, $domain, $blog_id )
+                            'message' => sprintf( __( '第 %1$d 行：更新站点 #%3$d 的域名 %2$s 失败。', 'wp-domain-mapping' ), $row_num, $domain, $blog_id )
                         );
                         $errors++;
                     }
@@ -332,15 +328,13 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
                 if ( $success ) {
                     $log[] = array(
                         'status' => 'success',
-                        'message' => sprintf( __( 'Row %d: Added domain %s for blog ID %d.', 'wp-domain-mapping' ),
-                            $row_num, $domain, $blog_id )
+                        'message' => sprintf( __( '第 %1$d 行：已为站点 #%3$d 新增域名 %2$s。', 'wp-domain-mapping' ), $row_num, $domain, $blog_id )
                     );
                     $imported++;
                 } else {
                     $log[] = array(
                         'status' => 'error',
-                        'message' => sprintf( __( 'Row %d: Failed to add domain %s for blog ID %d.', 'wp-domain-mapping' ),
-                            $row_num, $domain, $blog_id )
+                        'message' => sprintf( __( '第 %1$d 行：为站点 #%3$d 新增域名 %2$s 失败。', 'wp-domain-mapping' ), $row_num, $domain, $blog_id )
                     );
                     $errors++;
                 }
@@ -361,7 +355,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
 
         // Build response
         $message = sprintf(
-            __( 'Import completed: %d imported, %d skipped, %d errors.', 'wp-domain-mapping' ),
+            __( '导入完成：成功 %1$d 条，跳过 %2$d 条，失败 %3$d 条。', 'wp-domain-mapping' ),
             $imported, $skipped, $errors
         );
 

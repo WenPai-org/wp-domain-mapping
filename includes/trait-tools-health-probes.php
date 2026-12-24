@@ -277,33 +277,7 @@ trait WP_Domain_Mapping_Tools_Health_Probes_Trait {
      * Show cron debug info (only show on network admin pages)
      */
     public function show_cron_debug_info() {
-        if ( ! is_network_admin() || ! current_user_can( 'manage_network' ) ) {
-            return;
-        }
-
-        $current_screen = get_current_screen();
-        if ( ! $current_screen || $current_screen->id !== 'settings_page_domain-mapping-network' ) {
-            return;
-        }
-
-        $status = $this->get_cron_status();
-
-        if ( $status['wp_cron_disabled'] ) {
-            echo '<div class="notice notice-warning"><p>';
-            echo '<strong>WP Domain Mapping:</strong> WordPress Cron is disabled (DISABLE_WP_CRON = true). ';
-            echo 'Automatic health checks will not work. Please set up a system cron job.';
-            echo '</p></div>';
-        }
-
-        // Show next execution time (only in debug mode)
-        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-            echo '<div class="notice notice-info"><p>';
-            echo '<strong>Health Check Status:</strong><br>';
-            echo 'Next scheduled: ' . esc_html( $status['next_scheduled_formatted'] ) . '<br>';
-            echo 'Last check: ' . esc_html( $status['last_check_formatted'] ) . '<br>';
-            echo '<a href="' . add_query_arg( 'dm_test_cron', '1' ) . '">Test Cron Execution</a>';
-            echo '</p></div>';
-        }
+        // Deprecated: WP-Cron diagnostics are displayed cleanly inside Tab 5 Environment Self-Check.
     }
 
     /**

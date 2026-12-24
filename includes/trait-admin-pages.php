@@ -61,7 +61,7 @@ trait WP_Domain_Mapping_Admin_Pages_Trait {
 		}
 
 		if ( ! get_site_option( 'dm_ipaddress' ) && ! get_site_option( 'dm_cname' ) ) {
-			echo '<div class="notice notice-info"><p>' . esc_html__( '网络管理员尚未设置服务器 IP 或 CNAME 指向，请先在网络「域名映射 → 设置与诊断」完成配置。', 'wp-domain-mapping' ) . '</p></div>';
+			echo '<div class="notice notice-info"><p>' . esc_html__( '网络管理员尚未设置服务器 IP 或 CNAME 指向，请先在网络「域名映射 → 设置与自检」完成配置。', 'wp-domain-mapping' ) . '</p></div>';
 			return false;
 		}
 

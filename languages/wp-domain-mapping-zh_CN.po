@@ -585,8 +585,8 @@ msgid "Enabled"
 msgstr "已启用"
 
 #: admin/domains-page.php:62 admin/user-page.php:55
-msgid "Enter the domain without http:// or https:// (e.g., example.com)"
-msgstr "输入不带 http:// 或 https:// 的域名（例如 example.com）"
+msgid "Enter the domain without http:// or https:// (e.g., wenpai.org)"
+msgstr "输入不带 http:// 或 https:// 的域名（例如 wenpai.org）"
 
 #: admin/pages.php:186 admin/settings-page.php:63
 msgid ""
@@ -600,8 +600,8 @@ msgid "Example DNS Record"
 msgstr "DNS 记录示例"
 
 #: admin/pages.php:1088
-msgid "Example: 1,example.com,1"
-msgstr "示例：1,example.com,1"
+msgid "Example: 1,shop.wenpai.org,1"
+msgstr "示例：1,shop.wenpai.org,1"
 
 #: admin/pages.php:850
 #, php-format
@@ -762,8 +762,8 @@ msgstr "安装检查"
 #, php-format
 msgid ""
 "International Domain Names should be in <a href=\"%s\" "
-"target=\"_blank\">punycode</a> format."
-msgstr "国际域名应采用<a href=\"%s\" target=\"_blank\">punycode</a>格式。"
+"target=\"_blank\" rel=\"noopener noreferrer\">Punycode ↗</a> format."
+msgstr "国际化域名（IDN）请使用 <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Punycode ↗</a> 格式。"
 
 #: includes/class-admin.php:851 includes/class-admin.php:1051
 msgid "Invalid action."
@@ -967,10 +967,10 @@ msgstr "未加载 - SUNRISE 常量未定义"
 #: admin/domains-page.php:46
 #, php-format
 msgid ""
-"Not sure about Site ID? <a href=\"%s\" target=\"_blank\">View all sites</a> "
+"Not sure about Site ID? <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">View all sites ↗</a> "
 "to find the ID."
 msgstr ""
-"不确定站点 ID？<a href=\"%s\" target=\"_blank\">查看所有站点</a>以找到 ID。"
+"不确定站点 ID？<a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">查看所有站点 ↗</a>以找到 ID。"
 
 #: admin/pages.php:926
 msgid "Notification Email"
@@ -1547,7 +1547,7 @@ msgstr "警告！主域名功能当前在网络设置中被禁用。"
 
 #. Name of the plugin
 msgid "WP Domain Mapping"
-msgstr "文派域名映射"
+msgstr "文派多站点域名绑定"
 
 #. Author of the plugin
 msgid "WPDomain.com"
@@ -1586,5 +1586,5 @@ msgid "Your Mapped Domains"
 msgstr "您的映射域名"
 
 #: admin/pages.php:1040
-msgid "文派叶子 🍃（WPCY.COM）"
-msgstr "文派叶子 🍃（WPCY.COM）"
+msgid "文派叶子"
+msgstr "文派叶子"

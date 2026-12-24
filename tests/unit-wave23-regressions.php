@@ -65,7 +65,7 @@ echo "1. SQLite DDL compatibility, index hygiene & dm_table_exists() enforcement
 $core_src    = (string) file_get_contents( dirname( __DIR__ ) . '/includes/class-core.php' );
 $actions_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/trait-admin-actions.php' );
 $pages_src   = (string) file_get_contents( dirname( __DIR__ ) . '/admin/pages.php' );
-$dompage_src = (string) file_get_contents( dirname( __DIR__ ) . '/admin/domains-page.php' );
+$dompage_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/trait-admin-console-tabs-core.php' );
 
 $assert( false === stripos( $core_src, 'on update CURRENT_TIMESTAMP' ), 'DDL removes SQLite-incompatible on update CURRENT_TIMESTAMP' );
 $assert( false === stripos( $actions_src, 'START TRANSACTION' ), 'trait-admin-actions.php removes bare START TRANSACTION' );

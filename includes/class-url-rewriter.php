@@ -95,13 +95,13 @@ class WP_Domain_Mapping_URL_Rewriter {
 		$filter_blog_ids        = self::sanitize_blog_ids( $args['blog_ids'] ?? array() );
 
 		if ( ! in_array( $target_scheme, self::ALLOWED_SCHEMES, true ) ) {
-			return new WP_Error( 'dm_invalid_target_scheme', __( 'target_scheme 仅支持 preserve、https 或 http。', 'wp-domain-mapping' ), array( 'status' => 400 ) );
+			return new WP_Error( 'dm_invalid_target_scheme', __( '目标协议仅支持保持原协议、HTTPS 或 HTTP。', 'wp-domain-mapping' ), array( 'status' => 400 ) );
 		}
 
 		$has_suffix_change = ( '' !== $old_suffix || '' !== $new_suffix );
 		if ( $has_suffix_change ) {
 			if ( '' === $old_suffix || '' === $new_suffix ) {
-				return new WP_Error( 'dm_incomplete_suffix', __( '替换域名后缀时必须同时提供 old_suffix 与 new_suffix。', 'wp-domain-mapping' ), array( 'status' => 400 ) );
+				return new WP_Error( 'dm_incomplete_suffix', __( '替换域名后缀时请同时填写原域名后缀和目标域名后缀。', 'wp-domain-mapping' ), array( 'status' => 400 ) );
 			}
 			$old_check = WP_Domain_Mapping_Checker::validate_bindable_host( $old_suffix );
 			$new_check = WP_Domain_Mapping_Checker::validate_bindable_host( $new_suffix );
@@ -380,7 +380,7 @@ class WP_Domain_Mapping_URL_Rewriter {
 				array( '%d' )
 			);
 			if ( false === $ok ) {
-				return new WP_Error( 'dm_blog_update_failed', sprintf( 'Failed updating wp_blogs for site #%d', $blog_id ) );
+				return new WP_Error( 'dm_blog_update_failed', sprintf( __( '更新站点 #%d 的数据库记录失败。', 'wp-domain-mapping' ), $blog_id ) );
 			}
 		}
 

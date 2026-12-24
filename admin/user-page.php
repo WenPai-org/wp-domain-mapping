@@ -1,174 +1,165 @@
 <?php
 /**
- * User domain mapping management page
+ * Subsite self-service domain mapping page (4.0 Wenpai Admin UI).
  *
- * @package WP Domain Mapping
+ * @package WP_Domain_Mapping
  */
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
-$protocol = isset($protocol) ? $protocol : (is_ssl() ? 'https://' : 'http://');
-$domains = isset($domains) ? $domains : array();
-?>
+$protocol    = isset( $protocol ) ? (string) $protocol : ( is_ssl() ? 'https://' : 'http://' );
+$domains     = isset( $domains ) && is_array( $domains ) ? $domains : array();
+$idn_pattern = '^[a-zA-Z0-9\u00A0-\uFFFF]([a-zA-Z0-9\u00A0-\uFFFF-]*[a-zA-Z0-9\u00A0-\uFFFF])?(\.[a-zA-Z0-9\u00A0-\uFFFF]([a-zA-Z0-9\u00A0-\uFFFF-]*[a-zA-Z0-9\u00A0-\uFFFF])?)+$';
+$page_url    = admin_url( 'tools.php?page=domainmapping' );
+$nonce_field = wp_nonce_field( 'domain_mapping', '_wpnonce', true, false );
 
-<div class="wrap">
-    <h1><?php _e('Domain Mapping', 'wp-domain-mapping'); ?></h1>
+$notice = null;
+if ( isset( $_GET['updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	switch ( sanitize_key( (string) wp_unslash( $_GET['updated'] ) ) ) {
+		case 'add':
+			$notice = array( 'level' => 'ok', 'text' => __( '域名映射已添加。', 'wp-domain-mapping' ) );
+			break;
+		case 'exists':
+			$notice = array( 'level' => 'warn', 'text' => __( '该域名已绑定至站点。', 'wp-domain-mapping' ) );
+			break;
+		case 'primary':
+			$notice = array( 'level' => 'ok', 'text' => __( '主域名已更新。', 'wp-domain-mapping' ) );
+			break;
+		case 'del':
+			$notice = array( 'level' => 'ok', 'text' => __( '已解除域名映射。', 'wp-domain-mapping' ) );
+			break;
+	}
+}
 
-    <?php if (isset($_GET['updated'])): ?>
-        <div class="notice notice-success">
-            <p>
-                <?php
-                switch ($_GET['updated']) {
-                    case 'add':
-                        _e('Domain added successfully.', 'wp-domain-mapping');
-                        break;
-                    case 'exists':
-                        _e('This domain is already mapped to a site.', 'wp-domain-mapping');
-                        break;
-                    case 'primary':
-                        _e('Primary domain updated.', 'wp-domain-mapping');
-                        break;
-                    case 'del':
-                        _e('Domain deleted successfully.', 'wp-domain-mapping');
-                        break;
-                    default:
-                        break;
-                }
-                ?>
-            </p>
-        </div>
-    <?php endif; ?>
+$display = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+	? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->resolve_display()
+	: array( 'name' => __( '文派多站点域名绑定', 'wp-domain-mapping' ), 'hide_vendor_links' => false );
+$hide_wl = ! empty( $display['hide_vendor_links'] );
+$ver     = defined( 'WP_DOMAIN_MAPPING_VERSION' ) ? (string) WP_DOMAIN_MAPPING_VERSION : '3.0.0';
 
-    <div class="card domain-mapping-card">
-        <h2><?php _e('Add New Domain', 'wp-domain-mapping'); ?></h2>
-        <form method="post" action="<?php echo esc_url(admin_url('tools.php?page=domainmapping')); ?>">
-            <?php wp_nonce_field('domain_mapping'); ?>
-            <input type="hidden" name="action" value="add" />
+$shell_args = array(
+	'slug'       => 'wp-domain-mapping',
+	'name'       => $display['name'],
+	'home_url'   => $page_url,
+	'whitelabel' => $hide_wl,
+	'version'    => $hide_wl ? $ver : 'WP Domain Mapping ' . $ver,
+);
+if ( ! $hide_wl ) {
+	$shell_args['doc_url']   = 'https://wpcy.com/document';
+	$shell_args['doc_label'] = __( '使用文档', 'wp-domain-mapping' );
+}
 
-            <table class="form-table">
-                <tr>
-                    <th scope="row"><label for="domain"><?php _e('Domain', 'wp-domain-mapping'); ?></label></th>
-                    <td>
-                        <input name="domain" id="domain" type="text" value="" class="regular-text"
-                               placeholder="example.com" pattern="^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.[a-zA-Z]{2,}$" required />
-                        <p class="description">
-                            <?php _e('Enter the domain without http:// or https:// (e.g., example.com)', 'wp-domain-mapping'); ?>
-                        </p>
-                    </td>
-                </tr>
-                <tr>
-                    <th scope="row"><?php _e('Primary Domain', 'wp-domain-mapping'); ?></th>
-                    <td>
-                        <fieldset>
-                            <legend class="screen-reader-text"><?php _e('Primary Domain', 'wp-domain-mapping'); ?></legend>
-                            <label for="primary">
-                                <input name="primary" type="checkbox" id="primary" value="1" />
-                                <?php _e('Set this domain as the primary domain for this site', 'wp-domain-mapping'); ?>
-                            </label>
-                        </fieldset>
-                    </td>
-                </tr>
-            </table>
+if ( class_exists( 'Wenpai_Admin_Shell', false ) ) {
+	Wenpai_Admin_Shell::open( $shell_args );
+	Wenpai_Admin_Shell::page_head( __( '域名映射', 'wp-domain-mapping' ), __( '为当前站点绑定独立域名并设置主域名。', 'wp-domain-mapping' ) );
+} else {
+	echo '<div class="wenpai-app"><main class="wenpai-main wenpai-wrap">';
+}
 
-            <p class="submit">
-                <input type="submit" name="submit" id="submit" class="button button-primary" value="<?php _e('Add Domain', 'wp-domain-mapping'); ?>" />
-            </p>
-        </form>
-    </div>
+if ( is_array( $notice ) && class_exists( 'Wenpai_Admin_UI', false ) ) {
+	Wenpai_Admin_UI::notice( array( 'level' => $notice['level'], 'fade' => 'ok' === $notice['level'], 'text' => $notice['text'] ) );
+}
 
-    <?php if (!empty($domains)): ?>
-    <div class="card domain-mapping-card">
-        <h2><?php _e('Your Mapped Domains', 'wp-domain-mapping'); ?></h2>
+echo '<div class="wenpai-stack">';
 
-        <table class="wp-list-table widefat fixed striped domains-table">
-            <thead>
-                <tr>
-                    <th><?php _e('Domain', 'wp-domain-mapping'); ?></th>
-                    <th><?php _e('Primary', 'wp-domain-mapping'); ?></th>
-                    <th><?php _e('Actions', 'wp-domain-mapping'); ?></th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($domains as $domain): ?>
-                <tr>
-                    <td>
-                        <a href="<?php echo esc_url($protocol . $domain->domain); ?>" target="_blank">
-                            <?php echo esc_html($domain->domain); ?>
-                            <span class="dashicons dashicons-external" style="font-size: 14px; line-height: 1.3; opacity: 0.7;"></span>
-                        </a>
-                    </td>
-                    <td>
-                        <?php if ($domain->active == 1): ?>
-                            <span class="dashicons dashicons-yes-alt" style="color: #46b450;"></span>
-                            <span class="screen-reader-text"><?php _e('Yes', 'wp-domain-mapping'); ?></span>
-                        <?php else: ?>
-                            <a href="<?php echo wp_nonce_url(add_query_arg(
-                                array('page' => 'domainmapping', 'action' => 'primary', 'domain' => $domain->domain),
-                                admin_url('tools.php')
-                            ), 'domain_mapping'); ?>" class="button button-small">
-                                <?php _e('Make Primary', 'wp-domain-mapping'); ?>
-                            </a>
-                        <?php endif; ?>
-                    </td>
-                    <td>
-                        <?php if ($domain->active != 1): ?>
-                            <a href="<?php echo wp_nonce_url(add_query_arg(
-                                array('page' => 'domainmapping', 'action' => 'delete', 'domain' => $domain->domain),
-                                admin_url('tools.php')
-                            ), 'delete' . $domain->domain); ?>" class="button button-small button-link-delete" data-wenpai-confirm="<?php echo esc_attr__( '确认删除此域名映射？', 'wp-domain-mapping' ); ?>">
-                                <?php _e('Delete', 'wp-domain-mapping'); ?>
-                            </a>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
-    <?php endif; ?>
+if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+	Wenpai_Admin_UI::card_open( array( 'title' => __( '新增域名映射', 'wp-domain-mapping' ), 'tile' => false ) );
+	echo '<form method="post" action="' . esc_url( $page_url ) . '">';
+	echo $nonce_field; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo '<input type="hidden" name="action" value="add">';
+	echo '<div class="wenpai-stack">';
+	$tip_html = method_exists( 'Wenpai_Admin_UI', 'tip_html' )
+		? Wenpai_Admin_UI::tip_html( array( 'text' => __( '不含 http:// 或 https:// 的纯域名，支持多级子域与中文/国际化域名（IDN）。', 'wp-domain-mapping' ), 'label' => __( '关于独立域名的说明', 'wp-domain-mapping' ) ) )
+		: '';
+	echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '独立域名', 'wp-domain-mapping' ) . $tip_html . '</span>';
+	echo '<input name="domain" id="domain" type="text" value="" placeholder="shop.wenpai.org" pattern="' . esc_attr( $idn_pattern ) . '" required></label>';
+	echo '<div class="wenpai-row">';
+	echo '<label class="dm-field dm-field--check"><input name="primary" type="checkbox" id="primary" value="1"><span>' . esc_html__( '设为当前站点主域名', 'wp-domain-mapping' ) . '</span></label>';
+	echo '<button type="submit" class="btn btn-primary">' . esc_html__( '添加映射', 'wp-domain-mapping' ) . '</button>';
+	echo '</div></div></form>';
+	Wenpai_Admin_UI::card_close();
 
-    <div class="card domain-mapping-card">
-        <h2><?php _e('DNS Configuration Instructions', 'wp-domain-mapping'); ?></h2>
+	$rows = array();
+	foreach ( $domains as $domain ) {
+		$host       = (string) ( $domain->domain ?? '' );
+		$is_primary = ! empty( $domain->active );
+		$dom_link   = method_exists( 'Wenpai_Admin_UI', 'external_link_html' )
+			? Wenpai_Admin_UI::external_link_html( $protocol . $host, $host )
+			: '<a href="' . esc_url( $protocol . $host ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $host ) . ' ↗</a>';
 
-        <?php
-        $ipaddress = get_site_option('dm_ipaddress');
-        $cname = get_site_option('dm_cname');
+		$acts = '<div class="dm-row-actions">';
+		if ( ! $is_primary ) {
+			$pri_url = wp_nonce_url(
+				add_query_arg( array( 'page' => 'domainmapping', 'action' => 'primary', 'domain' => $host ), admin_url( 'tools.php' ) ),
+				'domain_mapping'
+			);
+			$del_url = wp_nonce_url(
+				add_query_arg( array( 'page' => 'domainmapping', 'action' => 'delete', 'domain' => $host ), admin_url( 'tools.php' ) ),
+				'delete' . $host
+			);
+			$del_cf = Wenpai_Admin_UI::confirm_attrs(
+				sprintf( __( '确认解除域名映射 %s？', 'wp-domain-mapping' ), $host ),
+				array( 'title' => __( '确认解除映射', 'wp-domain-mapping' ), 'danger' => true, 'ok_label' => __( '确认解除', 'wp-domain-mapping' ) )
+			);
+			$acts .= '<a href="' . esc_url( $pri_url ) . '" class="btn btn-ghost">' . esc_html__( '设为主域', 'wp-domain-mapping' ) . '</a>';
+			$acts .= '<a href="' . esc_url( $del_url ) . '" class="btn btn-ghost"' . $del_cf . '>' . esc_html__( '解除映射', 'wp-domain-mapping' ) . '</a>';
+		} else {
+			$acts .= '<span class="dm-status-muted">' . esc_html__( '当前主域', 'wp-domain-mapping' ) . '</span>';
+		}
+		$acts .= '</div>';
 
-        if (!$ipaddress && !$cname): ?>
-            <div class="notice notice-error">
-                <p><?php _e('The site administrator has not configured the DNS settings. Please contact them for assistance.', 'wp-domain-mapping'); ?></p>
-            </div>
-        <?php else: ?>
-            <p><?php _e('To map your domain to this site, you need to update your DNS records with your domain registrar.', 'wp-domain-mapping'); ?></p>
+		$rows[] = array(
+			'domain'  => array( 'html' => $dom_link ),
+			'primary' => array( 'html' => Wenpai_Admin_UI::pill_html( array( 'text' => $is_primary ? __( '主域', 'wp-domain-mapping' ) : __( '别名', 'wp-domain-mapping' ), 'state' => $is_primary ? 'ok' : '' ) ) ),
+			'actions' => array( 'html' => $acts ),
+		);
+	}
 
-            <?php if ($cname): ?>
-                <h3><?php _e('CNAME Method (Recommended)', 'wp-domain-mapping'); ?></h3>
-                <p><?php printf(__('Create a CNAME record for your domain pointing to: <code>%s</code>', 'wp-domain-mapping'), esc_html($cname)); ?></p>
-            <?php endif; ?>
+	Wenpai_Admin_UI::card_open( array( 'title' => __( '已绑定域名', 'wp-domain-mapping' ), 'tile' => false ) );
+	Wenpai_Admin_UI::table( array(
+		'columns' => array(
+			'domain'  => __( '绑定域名', 'wp-domain-mapping' ),
+			'primary' => __( '角色', 'wp-domain-mapping' ),
+			'actions' => __( '操作', 'wp-domain-mapping' ),
+		),
+		'rows'    => $rows,
+		'empty'   => array( 'title' => __( '尚未绑定独立域名', 'wp-domain-mapping' ), 'text' => __( '在上方填写域名并提交，再按下方解析指南配置 DNS 记录。', 'wp-domain-mapping' ) ),
+	) );
+	Wenpai_Admin_UI::card_close();
 
-            <?php if ($ipaddress): ?>
-                <h3><?php _e('A Record Method', 'wp-domain-mapping'); ?></h3>
-                <p><?php printf(__('Create an A record for your domain pointing to: <code>%s</code>', 'wp-domain-mapping'), esc_html($ipaddress)); ?></p>
-            <?php endif; ?>
+	$ipaddress = trim( (string) get_site_option( 'dm_ipaddress', '' ) );
+	$cname     = trim( (string) get_site_option( 'dm_cname', '' ) );
 
-            <p class="description"><?php _e('DNS changes may take 24-48 hours to fully propagate across the internet.', 'wp-domain-mapping'); ?></p>
-        <?php endif; ?>
-    </div>
-</div>
-<script type="text/javascript">
-jQuery(document).ready(function($) {
-    // Make Primary 按钮 AJAX 处理
-    $('.button[href*="action=primary"]').on('click', function(e) {
-        e.preventDefault();
+	Wenpai_Admin_UI::card_open( array( 'title' => __( 'DNS 解析指南', 'wp-domain-mapping' ), 'tile' => false ) );
+	if ( '' === $ipaddress && '' === $cname ) {
+		Wenpai_Admin_UI::notice( array(
+			'level' => 'warn',
+			'wrap'  => false,
+			'text'  => __( '网络管理员尚未配置服务器解析指向，请联系管理员获取记录值。', 'wp-domain-mapping' ),
+		) );
+	} else {
+		$dns_rows = array();
+		if ( '' !== $cname ) {
+			$cname_copy = '<div class="dm-copy-cell"><code>' . esc_html( $cname ) . '</code><button type="button" class="btn btn-ghost dm-copy-btn" data-copy="' . esc_attr( $cname ) . '">' . esc_html__( '复制', 'wp-domain-mapping' ) . '</button></div>';
+			$dns_rows[] = array( 'type' => 'CNAME（推荐）', 'value' => array( 'html' => $cname_copy ) );
+		}
+		if ( '' !== $ipaddress ) {
+			$ip_copy    = '<div class="dm-copy-cell"><code>' . esc_html( $ipaddress ) . '</code><button type="button" class="btn btn-ghost dm-copy-btn" data-copy="' . esc_attr( $ipaddress ) . '">' . esc_html__( '复制', 'wp-domain-mapping' ) . '</button></div>';
+			$dns_rows[] = array( 'type' => 'A 记录', 'value' => array( 'html' => $ip_copy ) );
+		}
+		Wenpai_Admin_UI::table( array(
+			'columns' => array( 'type' => __( '记录类型', 'wp-domain-mapping' ), 'value' => __( '指向目标', 'wp-domain-mapping' ) ),
+			'rows'    => $dns_rows,
+		) );
+		echo '<p class="dm-hint">' . esc_html__( '请前往域名解析商添加上述记录，通常 10 分钟至 48 小时内生效。', 'wp-domain-mapping' ) . '</p>';
+	}
+	Wenpai_Admin_UI::card_close();
+}
 
-        var $button = $(this);
-        var href = $button.attr('href');
-        var domain = new URLSearchParams(href.split('?')[1]).get('domain');
+echo '</div>';
 
-        $button.prop('disabled', true).text('<?php _e('Processing...', 'wp-domain-mapping'); ?>');
-
-        // 直接访问链接
-        window.location.href = href;
-    });
-});
-</script>
+if ( class_exists( 'Wenpai_Admin_Shell', false ) ) {
+	Wenpai_Admin_Shell::close( $shell_args );
+} else {
+	echo '</main></div>';
+}
