@@ -1,10 +1,10 @@
 <?php
 /**
- * Plugin Name: WP Domain Mapping
+ * Plugin Name: 文派多站点域名绑定
  * Plugin URI: https://wpmultisite.com/plugins/wp-domain-mapping/
  * Description: Map any site on a WordPress multisite network to custom domains with Public/Admin dual-host routing, batch URL rewriting, DNS/HTTPS precheck, and WPMultisite AI Abilities.
  * Version: 3.0.0
- * Author: WPMultisite.com
+ * Author: 文派开源
  * Author URI: https://wpmultisite.com/
  * Update URI: https://updates.wenpai.net
  * Network: true
@@ -48,6 +48,15 @@ require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-dual-host.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-url-rewriter.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-v3-network-admin.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-abilities.php';
+// Dual-kernel WenPai Admin UI & Plugin Core.
+if ( file_exists( WP_DOMAIN_MAPPING_DIR_PATH . 'lib/wenpai-admin-ui/php/load.php' ) ) {
+	require_once WP_DOMAIN_MAPPING_DIR_PATH . 'lib/wenpai-admin-ui/php/load.php';
+}
+if ( file_exists( WP_DOMAIN_MAPPING_DIR_PATH . 'lib/wenpai-admin-ui/core/load.php' ) ) {
+	require_once WP_DOMAIN_MAPPING_DIR_PATH . 'lib/wenpai-admin-ui/core/load.php';
+}
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-dashboard-widgets.php';
+
 
 /**
  * Main Domain Mapping Class.
@@ -152,8 +161,13 @@ class WP_Domain_Mapping {
 	 * @return void
 	 */
 	private function setup_updater() {
-		if ( class_exists( 'WP_Domain_Mapping_Updater' ) ) {
+		if ( class_exists( '\\WenPai\\PluginCore\\Updater\\UpdaterClient' ) ) {
+			( new \WenPai\PluginCore\Updater\UpdaterClient( WP_DOMAIN_MAPPING_BASENAME, WP_DOMAIN_MAPPING_VERSION, array( 'slug' => 'wp-domain-mapping' ) ) )->register();
+		} elseif ( class_exists( 'WP_Domain_Mapping_Updater' ) ) {
 			new WP_Domain_Mapping_Updater( WP_DOMAIN_MAPPING_BASENAME, WP_DOMAIN_MAPPING_VERSION );
+		}
+		if ( class_exists( 'WP_Domain_Mapping_Dashboard_Widgets' ) ) {
+			WP_Domain_Mapping_Dashboard_Widgets::register_hooks();
 		}
 	}
 

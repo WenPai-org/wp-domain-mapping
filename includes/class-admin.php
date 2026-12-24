@@ -125,19 +125,22 @@ class WP_Domain_Mapping_Admin {
      * Add network admin menu pages
      */
     public function add_network_admin_pages() {
+        $hub_parent      = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpmultisite_hub_parent_slug', '' ) : '';
+        $settings_parent = '' !== $hub_parent ? $hub_parent : 'settings.php';
+        $sites_parent    = '' !== $hub_parent ? $hub_parent : 'sites.php';
         add_submenu_page(
-            'settings.php',
-            __( 'Domain Mapping', 'wp-domain-mapping' ),
-            __( 'Domain Mapping', 'wp-domain-mapping' ),
+            $settings_parent,
+            __( '域名映射设置', 'wp-domain-mapping' ),
+            __( '域名映射', 'wp-domain-mapping' ),
             'manage_network',
             'domain-mapping',
             array( $this, 'render_admin_page' )
         );
 
         add_submenu_page(
-            'sites.php',
-            __( 'Domains', 'wp-domain-mapping' ),
-            __( 'Domains', 'wp-domain-mapping' ),
+            $sites_parent,
+            __( '独立域名管理', 'wp-domain-mapping' ),
+            __( '独立域名', 'wp-domain-mapping' ),
             'manage_network',
             'domains',
             array( $this, 'render_domains_admin' )
@@ -148,6 +151,9 @@ class WP_Domain_Mapping_Admin {
      * 添加仪表盘小工具
      */
     public function add_dashboard_widget() {
+        if ( class_exists( '\\WPMU_Dashboard\\Widgets\\WidgetRegistry' ) ) {
+            return;
+        }
         // 只在子站显示，不在主站显示
         if ( is_main_site() ) {
             return;
