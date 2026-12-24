@@ -149,8 +149,8 @@ class WP_Domain_Mapping_Admin {
         $settings_parent = '' !== $hub_parent ? $hub_parent : 'settings.php';
         $settings_hook   = add_submenu_page(
             $settings_parent,
-            __( '域名映射', 'wp-domain-mapping' ),
-            __( '域名映射', 'wp-domain-mapping' ),
+            __( '文派多站点域名绑定', 'wp-domain-mapping' ),
+            __( '域名', 'wp-domain-mapping' ),
             'manage_network',
             'domain-mapping',
             array( $this, 'render_admin_page' )

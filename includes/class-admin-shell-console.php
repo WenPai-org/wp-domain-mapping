@@ -417,14 +417,13 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		return Wenpai_Admin_UI::row_html( $row_args );
 	}
 
-	/** Renders a 4.0 horizontal text-input row aligned cleanly with switch rows. */
-	protected function input_row_html( string $id, string $name, string $label, string $value, string $placeholder = '', string $tip = '', string $desc = '' ): string {
-		$control  = '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="dm-row-input" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $placeholder ) . '">';
+	/** Renders a 4.0 horizontal control row (select, file, number, email, text) aligned cleanly with switch rows. */
+	protected function control_row_html( string $id, string $label, string $control_html, string $tip = '', string $desc = '', array $row_attrs = array() ): string {
 		$row_args = array(
 			'title'        => $label,
 			'title_id'     => $id . '-label',
 			'icon_style'   => 'none',
-			'control_html' => $control,
+			'control_html' => $control_html,
 			'class'        => 'dm-switch-row',
 		);
 		if ( '' !== $tip ) {
@@ -433,7 +432,16 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		if ( '' !== $desc ) {
 			$row_args['desc'] = $desc;
 		}
+		if ( ! empty( $row_attrs ) ) {
+			$row_args['attrs'] = $row_attrs;
+		}
 		return Wenpai_Admin_UI::row_html( $row_args );
+	}
+
+	/** Renders a 4.0 horizontal text-input row aligned cleanly with switch rows. */
+	protected function input_row_html( string $id, string $name, string $label, string $value, string $placeholder = '', string $tip = '', string $desc = '' ): string {
+		$control = '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="dm-row-input" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $placeholder ) . '">';
+		return $this->control_row_html( $id, $label, $control, $tip, $desc );
 	}
 
 	/** Renders a field label span with an optional on-demand `?` tip popover. */

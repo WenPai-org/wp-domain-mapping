@@ -47,14 +47,19 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 		echo '<form method="post" action="' . esc_url( $post_url ) . '">';
 		echo $nonce; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="hidden" name="wpdm_console_action" value="batch_rewrite">';
-		echo '<div class="wenpai-grid-3 dm-form-grid">';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '原域名后缀', 'wp-domain-mapping' ) . '</span><input type="text" name="old_suffix" required placeholder="oldbrand.net"></label>';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '目标域名后缀', 'wp-domain-mapping' ) . '</span><input type="text" name="new_suffix" required placeholder="wenpai.org"></label>';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '目标协议', 'wp-domain-mapping' ) . '</span><select name="target_scheme"><option value="preserve">' . esc_html__( '保持原协议', 'wp-domain-mapping' ) . '</option><option value="https">HTTPS</option><option value="http">HTTP</option></select></label>';
-		echo '</div>';
 		echo '<div class="dm-switch-list">';
+		$old_in = '<input type="text" id="dm-rw-old" name="old_suffix" class="dm-row-input" required placeholder="old.wenpai.org">';
+		echo $this->control_row_html( 'dm-rw-old', __( '原域名后缀', 'wp-domain-mapping' ), $old_in ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$new_in = '<input type="text" id="dm-rw-new" name="new_suffix" class="dm-row-input" required placeholder="new.wenpai.org">';
+		echo $this->control_row_html( 'dm-rw-new', __( '目标域名后缀', 'wp-domain-mapping' ), $new_in ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$scheme_sel = '<select id="dm-rw-scheme" name="target_scheme" class="dm-row-input">'
+			. '<option value="preserve">' . esc_html__( '保持原协议', 'wp-domain-mapping' ) . '</option>'
+			. '<option value="https">HTTPS</option>'
+			. '<option value="http">HTTP</option>'
+			. '</select>';
+		echo $this->control_row_html( 'dm-rw-scheme', __( '目标协议', 'wp-domain-mapping' ), $scheme_sel ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $this->switch_row_html( 'dm-rw-subdomains', 'include_subdomains', __( '包含子域名', 'wp-domain-mapping' ), true, __( '同时匹配以原域名后缀结尾的全部子站子域名。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo $this->switch_row_html( 'dm-rw-mapped', 'rewrite_mapped_domains', __( '同步改写已映射域名', 'wp-domain-mapping' ), true, __( '同步替换 domain_mapping 表中匹配后缀的独立绑定域名。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $this->switch_row_html( 'dm-rw-mapped', 'rewrite_mapped_domains', __( '同步改写已映射域名', 'wp-domain-mapping' ), true, __( '同步替换已绑定域名表中匹配后缀的独立域名。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div>';
 		Wenpai_Admin_UI::card_foot( array(
 			'start'   => true,
@@ -122,16 +127,23 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 			);
 		}
 		Wenpai_Admin_UI::card_open( array( 'title' => __( '改写快照历史', 'wp-domain-mapping' ), 'tile' => false ) );
-		Wenpai_Admin_UI::table( array(
-			'columns' => array(
-				'id'      => __( '快照编号', 'wp-domain-mapping' ),
-				'count'   => array( 'label' => __( '涉及站点数', 'wp-domain-mapping' ), 'num' => true ),
-				'created' => array( 'label' => __( '创建时间', 'wp-domain-mapping' ), 'num' => true ),
-				'action'  => __( '操作', 'wp-domain-mapping' ),
-			),
-			'rows'    => $snap_rows,
-			'empty'   => array( 'title' => __( '暂无改写快照', 'wp-domain-mapping' ), 'text' => __( '执行批量域名改写后，系统会自动保留快照供一键回滚。', 'wp-domain-mapping' ) ),
-		) );
+		if ( empty( $snap_rows ) ) {
+			Wenpai_Admin_UI::empty_state( array(
+				'icon' => 'refresh',
+				'text' => __( '暂无改写快照', 'wp-domain-mapping' ),
+				'meta' => __( '执行批量域名改写后，系统会自动保留快照，可随时恢复快照。', 'wp-domain-mapping' ),
+			) );
+		} else {
+			Wenpai_Admin_UI::table( array(
+				'columns' => array(
+					'id'      => __( '快照编号', 'wp-domain-mapping' ),
+					'count'   => array( 'label' => __( '涉及站点数', 'wp-domain-mapping' ), 'num' => true ),
+					'created' => array( 'label' => __( '创建时间', 'wp-domain-mapping' ), 'num' => true ),
+					'action'  => __( '操作', 'wp-domain-mapping' ),
+				),
+				'rows'    => $snap_rows,
+			) );
+		}
 		Wenpai_Admin_UI::card_close();
 		echo '</div>';
 	}
@@ -150,7 +162,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 		echo '<input type="hidden" name="domain_mapping_export" value="1">';
 		echo '<div class="dm-switch-list">';
 		echo $this->input_row_html( 'dm-exp-blog-id', 'blog_id_filter', __( '按站点 ID 筛选', 'wp-domain-mapping' ), '', __( '留空导出全网映射', 'wp-domain-mapping' ), __( '留空导出全网所有映射记录，填具体站点 ID 仅导出该子站映射。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo $this->switch_row_html( 'dm-exp-header', 'include_header', __( '包含表头列（blog_id, domain, active）', 'wp-domain-mapping' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $this->switch_row_html( 'dm-exp-header', 'include_header', __( '包含表头列', 'wp-domain-mapping' ), true, __( '首行输出标准三列字段名：blog_id、domain、active。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div>';
 		Wenpai_Admin_UI::card_foot( array(
 			'start'   => true,
@@ -166,11 +178,9 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 		echo '<form method="post" action="' . esc_url( $post_url ) . '" enctype="multipart/form-data" class="dm-import-csv-form">';
 		echo $import_nonce; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="hidden" name="domain_mapping_import" value="1">';
-		echo '<div class="field dm-file-field">';
-		echo '<div class="field-v"><label class="field-label" for="dm-imp-csv-file">' . esc_html__( '选择 CSV 文件', 'wp-domain-mapping' ) . '</label><p class="field-help">' . esc_html__( '最大 5MB，支持 UTF-8 与 UTF-8 BOM 编码。', 'wp-domain-mapping' ) . '</p></div>';
-		echo '<div class="field-ctl"><input type="file" id="dm-imp-csv-file" name="csv_file" class="dm-file-input" accept=".csv,.txt" required></div>';
-		echo '</div>';
 		echo '<div class="dm-switch-list">';
+		$csv_file_in = '<input type="file" id="dm-imp-csv-file" name="csv_file" class="dm-file-input" accept=".csv,.txt" required>';
+		echo $this->control_row_html( 'dm-imp-csv-file', __( '选择 CSV 文件', 'wp-domain-mapping' ), $csv_file_in, __( '最大 5MB，支持 UTF-8 与 UTF-8 BOM 编码。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $this->switch_row_html( 'dm-imp-header', 'has_header', __( '首行为列标题', 'wp-domain-mapping' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $this->switch_row_html( 'dm-imp-update', 'update_existing', __( '更新已存在的域名映射', 'wp-domain-mapping' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $this->switch_row_html( 'dm-imp-validate', 'validate_sites', __( '校验站点 ID 是否存在', 'wp-domain-mapping' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

@@ -105,9 +105,9 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			: ( function_exists( 'network_admin_url' ) ? add_query_arg( array( 'page' => 'domain-mapping', 'tab' => 'domains' ), network_admin_url( 'settings.php' ) ) : '' );
 
 		echo '<dl class="wpmud-env-grid is-three">';
-		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '已映射域名', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( (string) $total ) . '</dd></div>';
-		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '主域名数', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( (string) $primaries ) . '</dd></div>';
-		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '覆盖站点数', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( (string) $sites ) . '</dd></div>';
+		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '已映射域名', 'wp-domain-mapping' ) . '</dt><dd' . ( 0 === $total ? ' class="is-zero"' : '' ) . '>' . esc_html( (string) $total ) . '</dd></div>';
+		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '主域名数', 'wp-domain-mapping' ) . '</dt><dd' . ( 0 === $primaries ? ' class="is-zero"' : '' ) . '>' . esc_html( (string) $primaries ) . '</dd></div>';
+		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '覆盖站点数', 'wp-domain-mapping' ) . '</dt><dd' . ( 0 === $sites ? ' class="is-zero"' : '' ) . '>' . esc_html( (string) $sites ) . '</dd></div>';
 		echo '</dl>';
 
 		if ( empty( $recent ) ) {
@@ -168,12 +168,12 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			: '';
 
 		if ( '' === $primary && empty( $aliases ) ) {
-			$home_host = function_exists( 'home_url' ) ? (string) wp_parse_url( home_url(), PHP_URL_HOST ) : '';
-			echo '<p class="wpmud-todo-empty">' . esc_html__( '当前站点使用默认网络地址，尚未绑定独立域名。', 'wp-domain-mapping' ) . ( '' !== $home_host ? ' (' . esc_html( $home_host ) . ')' : '' ) . '</p>';
+			echo '<p class="wpmud-todo-empty">' . esc_html__( '当前站点使用默认网络地址，尚未绑定独立域名。', 'wp-domain-mapping' ) . '</p>';
 		} else {
+			$alias_count = count( $aliases );
 			echo '<dl class="wpmud-env-grid">';
 			echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '当前主域名', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( '' !== $primary ? $primary : '—' ) . '</dd></div>';
-			echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '附加别名域', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( (string) count( $aliases ) ) . '</dd></div>';
+			echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '附加别名域', 'wp-domain-mapping' ) . '</dt><dd' . ( 0 === $alias_count ? ' class="is-zero"' : '' ) . '>' . esc_html( (string) $alias_count ) . '</dd></div>';
 			echo '</dl>';
 		}
 

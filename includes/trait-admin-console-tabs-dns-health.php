@@ -168,18 +168,25 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 			'tile'              => false,
 			'head_control_html' => $head_ctl,
 		) );
-		Wenpai_Admin_UI::table( array(
-			'columns' => array(
-				'domain'  => __( '域名与站点', 'wp-domain-mapping' ),
-				'dns'     => __( 'DNS', 'wp-domain-mapping' ),
-				'ssl'     => __( 'SSL 证书', 'wp-domain-mapping' ),
-				'http'    => __( 'HTTP 状态', 'wp-domain-mapping' ),
-				'checked' => array( 'label' => __( '最近检测', 'wp-domain-mapping' ), 'num' => true ),
-				'actions' => __( '操作', 'wp-domain-mapping' ),
-			),
-			'rows'    => $rows,
-			'empty'   => array( 'title' => __( '暂无待检测域名', 'wp-domain-mapping' ), 'text' => __( '在「域名与日志」绑定独立域名后，即可在此执行 DNS、SSL 与 HTTP 健康检查。', 'wp-domain-mapping' ) ),
-		) );
+		if ( empty( $rows ) ) {
+			Wenpai_Admin_UI::empty_state( array(
+				'icon' => 'shield-check',
+				'text' => __( '暂无待检测域名', 'wp-domain-mapping' ),
+				'meta' => __( '在「域名与日志」绑定独立域名后，即可在此执行 DNS、SSL 与 HTTP 健康检查。', 'wp-domain-mapping' ),
+			) );
+		} else {
+			Wenpai_Admin_UI::table( array(
+				'columns' => array(
+					'domain'  => __( '域名与站点', 'wp-domain-mapping' ),
+					'dns'     => __( 'DNS', 'wp-domain-mapping' ),
+					'ssl'     => __( 'SSL 证书', 'wp-domain-mapping' ),
+					'http'    => __( 'HTTP 状态', 'wp-domain-mapping' ),
+					'checked' => array( 'label' => __( '最近检测', 'wp-domain-mapping' ), 'num' => true ),
+					'actions' => __( '操作', 'wp-domain-mapping' ),
+				),
+				'rows'    => $rows,
+			) );
+		}
 
 		$total_pages = $total > 0 ? (int) ceil( $total / $per_page ) : 1;
 		if ( $total_pages > 1 ) {
@@ -214,27 +221,26 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		echo '<form method="post" action="' . esc_url( $post_url ) . '">';
 		echo $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="hidden" name="dm_health_settings" value="1">';
-		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		echo '<div class="dm-switch-list">';
 		echo $this->switch_row_html( 'dm-hc-enabled', 'health_check_enabled', __( '开启自动定时健康巡检', 'wp-domain-mapping' ), $enabled, __( '按计划在后台分批检测全部映射域名的 DNS、SSL 与 HTTP 可达性。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</div>';
-		echo '<div class="wenpai-grid-2 dm-form-grid" data-wenpai-depends-on="health_check_enabled" data-wenpai-depends-value="1"' . ( $enabled ? '' : ' hidden' ) . '>';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '自动巡检周期', 'wp-domain-mapping' ) . '</span><select name="health_check_interval">'
+		echo '<div class="dm-when-group" data-wenpai-when="#dm-hc-enabled"' . ( $enabled ? '' : ' hidden inert' ) . '>';
+		$interval_sel = '<select id="dm-hc-interval" name="health_check_interval" class="dm-row-input">'
 			. '<option value="daily"' . selected( $interval, 'daily', false ) . '>' . esc_html__( '每天一次（推荐）', 'wp-domain-mapping' ) . '</option>'
 			. '<option value="twicedaily"' . selected( $interval, 'twicedaily', false ) . '>' . esc_html__( '每 12 小时一次', 'wp-domain-mapping' ) . '</option>'
 			. '<option value="hourly"' . selected( $interval, 'hourly', false ) . '>' . esc_html__( '每小时一次', 'wp-domain-mapping' ) . '</option>'
-			. '</select></label>';
-		echo '<label class="dm-field">' . $this->label_with_tip_html( __( '每批检测数', 'wp-domain-mapping' ), __( '范围 3–20，适当控制单批域名数量可避免检测请求超时。', 'wp-domain-mapping' ) ) . '<input type="number" name="health_check_batch_size" min="3" max="20" value="' . esc_attr( (string) $batch_size ) . '"></label>';
+			. '</select>';
+		echo $this->control_row_html( 'dm-hc-interval', __( '自动巡检周期', 'wp-domain-mapping' ), $interval_sel ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$batch_in = '<input type="number" id="dm-hc-batch" name="health_check_batch_size" class="dm-row-input" min="3" max="20" value="' . esc_attr( (string) $batch_size ) . '">';
+		echo $this->control_row_html( 'dm-hc-batch', __( '每批检测数', 'wp-domain-mapping' ), $batch_in, __( '范围 3 至 20，适当控制单批域名数量可避免检测请求超时。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div>';
 
-		echo '<div class="dm-switch-list">';
 		echo $this->switch_row_html( 'dm-hc-notify', 'health_notifications_enabled', __( '异常时发送邮件告警', 'wp-domain-mapping' ), $notify_on, __( '检测到解析失败、站点不可达或 SSL 证书临期时自动发送告警邮件。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</div>';
-		echo '<div class="wenpai-grid-2 dm-form-grid" data-wenpai-depends-on="health_notifications_enabled" data-wenpai-depends-value="1"' . ( $notify_on ? '' : ' hidden' ) . '>';
-		echo '<label class="dm-field"><span class="dm-field__label">' . esc_html__( '告警通知邮箱', 'wp-domain-mapping' ) . '</span><input type="email" name="notification_email" value="' . esc_attr( $email ) . '" placeholder="ops@wenpai.org"></label>';
-		echo '<label class="dm-field">' . $this->label_with_tip_html( __( 'SSL 临期提醒天数', 'wp-domain-mapping' ), __( '范围 1–90 天，证书剩余有效期低于此天数即触发告警。', 'wp-domain-mapping' ) ) . '<input type="number" name="ssl_expiry_threshold" min="1" max="90" value="' . esc_attr( (string) $ssl_days ) . '"></label>';
-		echo '</div>';
-		echo '</div>';
+		echo '<div class="dm-when-group" data-wenpai-when="#dm-hc-notify"' . ( $notify_on ? '' : ' hidden inert' ) . '>';
+		$email_in = '<input type="email" id="dm-hc-email" name="notification_email" class="dm-row-input" value="' . esc_attr( $email ) . '" placeholder="ops@wenpai.org">';
+		echo $this->control_row_html( 'dm-hc-email', __( '告警通知邮箱', 'wp-domain-mapping' ), $email_in ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$ssl_in = '<input type="number" id="dm-hc-ssl-days" name="ssl_expiry_threshold" class="dm-row-input" min="1" max="90" value="' . esc_attr( (string) $ssl_days ) . '">';
+		echo $this->control_row_html( 'dm-hc-ssl-days', __( 'SSL 临期提醒天数', 'wp-domain-mapping' ), $ssl_in, __( '范围 1 至 90 天，证书剩余有效期低于此天数即触发告警。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '</div></div>';
 		Wenpai_Admin_UI::card_foot( array(
 			'start'   => true,
 			'meta'    => __( '保存后将自动同步更新定时巡检计划', 'wp-domain-mapping' ),
