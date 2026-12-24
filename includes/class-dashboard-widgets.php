@@ -83,7 +83,7 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 
 		if ( isset( $wpdb ) && is_object( $wpdb ) && defined( 'WP_DOMAIN_MAPPING_TABLE_DOMAINS' ) ) {
 			$table = $wpdb->base_prefix . WP_DOMAIN_MAPPING_TABLE_DOMAINS;
-			$has   = function_exists( 'dm_table_exists' ) ? dm_table_exists( $table ) : true;
+			$has   = function_exists( 'dm_table_exists' ) ? dm_table_exists( 'domains' ) : true;
 			if ( $has ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$stats = $wpdb->get_row( "SELECT COUNT(*) AS total, SUM(CASE WHEN active = 1 THEN 1 ELSE 0 END) AS primaries, COUNT(DISTINCT blog_id) AS sites FROM `{$table}`" );
