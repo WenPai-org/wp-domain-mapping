@@ -417,6 +417,25 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		return Wenpai_Admin_UI::row_html( $row_args );
 	}
 
+	/** Renders a 4.0 horizontal text-input row aligned cleanly with switch rows. */
+	protected function input_row_html( string $id, string $name, string $label, string $value, string $placeholder = '', string $tip = '', string $desc = '' ): string {
+		$control  = '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="dm-row-input" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $placeholder ) . '">';
+		$row_args = array(
+			'title'        => $label,
+			'title_id'     => $id . '-label',
+			'icon_style'   => 'none',
+			'control_html' => $control,
+			'class'        => 'dm-switch-row',
+		);
+		if ( '' !== $tip ) {
+			$row_args['tip'] = $tip;
+		}
+		if ( '' !== $desc ) {
+			$row_args['desc'] = $desc;
+		}
+		return Wenpai_Admin_UI::row_html( $row_args );
+	}
+
 	/** Renders a field label span with an optional on-demand `?` tip popover. */
 	protected function label_with_tip_html( string $label, string $tip = '' ): string {
 		$tip_html = ( '' !== $tip && class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'tip_html' ) )
@@ -431,9 +450,12 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		}
 	}
 
-	/** Minimal 18x18 stroke-only globe/link SVG mark (no raw hex, inherits currentColor). */
-	private static function brand_mark_svg(): string {
-		return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-			. '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg>';
+	/** Unified official WPMultisite circular brand mark (shared across Network & Subsite screens). */
+	public static function brand_mark_svg(): string {
+		$icons_class = '\\WPMU_Dashboard\\Icons\\GutenbergIcons';
+		if ( class_exists( $icons_class ) && is_callable( array( $icons_class, 'brand_mark_svg' ) ) ) {
+			return (string) call_user_func( array( $icons_class, 'brand_mark_svg' ), 18 );
+		}
+		return '<svg class="wpmud-brand-mark" width="18" height="18" viewBox="46 46 244 246" fill="currentColor" aria-hidden="true" focusable="false"><path d="M55.5 163c4.5-1.3 29.5 0.9 30.9-0.6c1.3-1.3 0.5-3 0.8-4.6c1.4-7.1 4.1-16.8 7.8-23.1c15.5-26.3 40-44 71.5-44c4.7 0 12.9-0.1 17.3 1.5c6.6 2.6 22.9 5.6 27.9 10.8c2.9 2.9 7.5 5.4 10.5 8.5c6.9 7.1 12.4 14.3 17.5 22.5c5 7.9 6.9 20.2 7.6 29.6c0 1.1 0.7 1.9 0.8 2.9c0.3 4.5-0.4 8.5-0.9 12.8c-2.7 27.4-14.7 46.9-37.6 62.3c-8.2 5.6-21.8 9.6-31.6 10.5c-4.3 0.3-23.3-1.2-25.5-0.1c-2.1 1-13 26.1-15.3 30c-0.3 0.6-0.1 1.4 0 2c20.1 0.2 40.7 1.5 60.3-3c9.6-2.2 18.8-6.3 27.3-11.1c22.2-12.7 38-32.9 47.3-56.5c2.5-6.4 4.9-13.1 6.2-19.9l1-12.5c1.3-13.1-0.3-26.2-3.3-39.1l-2.8-11.3l-3-6.5l-4.5-9.5l-9.8-14c-4.9-6.6-11-12.4-17.5-17.5c-5.5-4.4-11.5-8.8-17.8-12.2c-3.8-2.1-7.7-3.2-11.8-4.6c-5.9-2-11.4-3.6-17.6-4.8c-6.3-1.3-12.6-2.6-19.1-2.9c-27-1.4-56 8-76.8 25.5c-12.8 10.8-24.1 24.3-30.9 39.8c-0.9 2-1.4 4-2.1 6.1c-0.6 1.6-1.6 3.1-2.1 4.7l-1.6 6.7c-1.3 4.9-3 9.9-3.5 15.1c-0.2 2.2-0.7 4.5 0.4 6.5Z"/><path d="M123.5 282.8c9.1-17.5 16.7-35.9 26.2-53.1c3.7-6.5 6.4-14 10.1-20.6c0.6-0.9 0.4-1.2 0-2.1c-6.2 0-13.3 0.7-19.3-0.3c0-2.3 1.8-5.3 2.5-7.6c1.8-5.7 11.5-33.2 10.8-36.6c-4 0-29.8-0.9-31.4 0.3c-1.2 0.9-14.3 52.6-16.6 58.9c-0.9 2.3-2.7 6.4-1.5 8.5c3.1 0 20.7-0.8 22.3 0.2c0.5 0.3 0.7 0.5 0.6 1c-0.6 2.8-0.1 5.4-0.4 8.1c-0.1 0.9-0.8 1.3-0.9 2.2c-0.2 5.2-3.9 40-2.4 41Z"/></svg>';
 	}
 }

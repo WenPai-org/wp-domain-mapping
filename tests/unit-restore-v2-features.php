@@ -298,6 +298,53 @@ $assert(
 	'class-admin.php localizes dedicated per-action nonces matching backend handlers'
 );
 
+echo "7. Flagship 4.0 visual parity across all tabs & subnav views\n";
+$parity_views = array(
+	array( 'domains', '' ),
+	array( 'domains', 'logs' ),
+	array( 'dns-health', '' ),
+	array( 'dns-health', 'dns-guide' ),
+	array( 'dual-host', '' ),
+	array( 'tools', 'rewriter' ),
+	array( 'tools', 'import-export' ),
+	array( 'settings', 'general' ),
+	array( 'settings', 'env' ),
+	array( 'help', '' ),
+);
+$parity_html = array();
+$raw_cb_hits = array();
+$primary_head_hits = array();
+foreach ( $parity_views as $view ) {
+	list( $v_tab, $v_sec ) = $view;
+	$_GET = array( 'page' => 'domain-mapping', 'tab' => $v_tab );
+	if ( '' !== $v_sec ) {
+		$_GET['section'] = $v_sec;
+	}
+	ob_start();
+	$console->render_page( $v_tab );
+	$rendered = (string) ob_get_clean();
+	$key = $v_tab . ( '' !== $v_sec ? ':' . $v_sec : '' );
+	$parity_html[ $key ] = $rendered;
+
+	if ( preg_match( '/<input[^>]*type=["\']checkbox["\'](?![^>]*role=["\']switch["\'])/i', $rendered ) ) {
+		$raw_cb_hits[] = $key;
+	}
+	if ( 'help' !== $v_tab && false !== strpos( $rendered, 'page-head' ) ) {
+		$primary_head_hits[] = $key;
+	}
+}
+$assert( false !== strpos( $parity_html['domains'], 'wpmud-brand-mark' ) && false !== strpos( $parity_html['domains'], 'viewBox="46 46 244 246"' ), 'Topbar renders unified official WPMultisite circular brand mark SVG' );
+$assert( empty( $primary_head_hits ), 'All 5 primary tabs omit redundant page_head bloat' . ( $primary_head_hits ? ' [' . implode( ', ', $primary_head_hits ) . ']' : '' ) );
+$assert( false !== strpos( $parity_html['help'], 'page-head' ), 'Help tab retains clean page_head header' );
+$assert( empty( $raw_cb_hits ), 'Zero raw native checkboxes across all 10 tab/section views' . ( $raw_cb_hits ? ' [' . implode( ', ', $raw_cb_hits ) . ']' : '' ) );
+$assert( false !== strpos( $parity_html['dns-health'], 'wenpai-stat-hub' ), 'Tab 2 dns-health uses white Wenpai_Admin_UI::stat_hub() card' );
+$assert( false !== strpos( $parity_html['domains'], 'dm-filter-inline' ) && false !== strpos( $parity_html['domains'], 'card-foot start' ), 'Tab 1 domains uses inline 4-col filter row and right-aligned card_foot' );
+$assert( false !== strpos( $parity_html['domains:logs'], 'dm-filter-inline--logs' ), 'Tab 1 logs uses inline horizontal filter row' );
+$assert( false !== strpos( $parity_html['tools:rewriter'], 'card-foot start' ) && false !== strpos( $parity_html['tools:import-export'], 'card-foot start' ), 'Tab 4 tools uses capsule switches and right-aligned card_foot bars' );
+$assert( false !== strpos( $parity_html['dual-host'], 'card-foot start' ) && false !== strpos( $parity_html['dual-host'], 'plugin-install.php?tab=wenpai' ), 'Tab 3 dual-host uses card_foot for policy and actionable WPICP collaboration button' );
+$assert( false !== strpos( $parity_html['settings:general'], 'dm-row-input' ) && false !== strpos( $parity_html['settings:general'], 'card-foot start' ), 'Tab 5 settings renders IP/CNAME in UI::row() with right-aligned card_foot' );
+$assert( false !== strpos( $parity_html['dns-health'], 'card-foot start' ), 'Tab 2 dns-health renders right-aligned card_foot for schedule settings' );
+
 echo "\n";
 if ( $failed > 0 ) {
 	echo "FAIL unit-restore-v2-features ({$passed} passed, {$failed} failed)\n";
