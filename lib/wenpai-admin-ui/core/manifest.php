@@ -37,6 +37,7 @@ return array(
 	'Updater/UpdaterIntegrityGuard.php',
 	'Updater/UpdaterInfoFormatter.php',
 	'Updater/UpdaterClient.php',
+	'Updater/CommercialUpdaterClient.php',
 	'ControlPlane/AgentControlState.php',
 	'Telemetry/UsageBeacon.php',
 	'Ecosystem/SuiteRegistrar.php',
