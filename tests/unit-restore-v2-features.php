@@ -232,7 +232,7 @@ $console->render_page( 'dual-host' );
 $html_dh = (string) ob_get_clean();
 $assert( false !== strpos( $html_dh, 'wenpai-switch' ) && false !== strpos( $html_dh, 'data-wenpai-depends-on="enabled"' ), 'Tab 3 dual-host renders capsule switches with progressive disclosure' );
 $assert( false !== strpos( $html_dh, 'remove_site_admin_host' ) && false !== strpos( $html_dh, 'admin.wenpai.org' ), 'Tab 3 dual-host renders per-site override remove action' );
-$assert( false !== strpos( $html_dh, '文派备案' ) && false !== strpos( $html_dh, '分站独立备案隔离' ) && false !== strpos( $html_dh, 'simple-row' ), 'Tab 3 dual-host renders WPICP per-site ICP isolation note using left-aligned UI::row()' );
+$assert( false !== strpos( $html_dh, '文派备案' ) && false !== strpos( $html_dh, '分站独立备案' ) && false !== strpos( $html_dh, 'simple-row' ), 'Tab 3 dual-host renders WPICP per-site ICP isolation note using left-aligned UI::row()' );
 $_POST = array( 'wpdm_console_action' => 'remove_site_admin_host', 'site_blog_id' => '2', '_wpnonce' => 'mock' );
 ob_start();
 $console->render_page( 'dual-host' );

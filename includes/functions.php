@@ -144,7 +144,7 @@ function dm_idn_warning() {
 	return sprintf(
 		/* translators: %s: URL to punycode converter */
 		wp_kses(
-			__( '国际化域名（IDN）请使用 <a href="%s" target="_blank" rel="noopener noreferrer">Punycode ↗</a> 格式。', 'wp-domain-mapping' ),
+			__( '中文域名请先转换为 <a href="%s" target="_blank" rel="noopener noreferrer">Punycode ↗</a> 格式。', 'wp-domain-mapping' ),
 			array(
 				'a' => array(
 					'href'   => array(),

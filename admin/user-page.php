@@ -72,7 +72,7 @@ if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 	Wenpai_Admin_UI::row( array(
 		'title'        => __( '独立域名', 'wp-domain-mapping' ),
 		'title_id'     => 'dm-user-domain-label',
-		'tip'          => __( '不含 http:// 或 https:// 的纯域名，支持多级子域与中文/国际化域名（IDN）。', 'wp-domain-mapping' ),
+		'tip'          => __( '填写不含协议头的纯域名，支持多级子域与中文域名。', 'wp-domain-mapping' ),
 		'icon_style'   => 'none',
 		'control_html' => $dom_input,
 		'class'        => 'dm-switch-row',
@@ -170,7 +170,7 @@ if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 			'columns' => array( 'type' => __( '记录类型', 'wp-domain-mapping' ), 'value' => __( '指向目标', 'wp-domain-mapping' ) ),
 			'rows'    => $dns_rows,
 		) );
-		echo '<p class="dm-hint">' . esc_html__( '请前往域名解析商添加上述记录，通常 10 分钟至 48 小时内生效。', 'wp-domain-mapping' ) . '</p>';
+		echo '<p class="dm-hint">' . esc_html__( '请在域名解析商处添加上述记录，通常 10 分钟至 48 小时内生效。', 'wp-domain-mapping' ) . '</p>';
 	}
 	Wenpai_Admin_UI::card_close();
 }
