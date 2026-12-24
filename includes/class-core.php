@@ -93,7 +93,7 @@ class WP_Domain_Mapping_Core {
 	 * @return void
 	 */
 	private function setup_general_hooks() {
-		add_action( 'delete_blog', array( $this, 'delete_blog_domain_mapping' ), 1, 2 );
+		add_action( 'wp_delete_site', array( $this, 'on_delete_site' ), 10, 1 );
 		add_action( 'template_redirect', array( $this, 'redirect_to_mapped_domain' ) );
 		add_action( 'admin_init', array( $this, 'redirect_admin' ) );
 
@@ -163,13 +163,11 @@ class WP_Domain_Mapping_Core {
 				"CREATE TABLE IF NOT EXISTS `{$this->tables['domains']}` (
 					`id` bigint(20) NOT NULL auto_increment,
 					`blog_id` bigint(20) NOT NULL,
-					`domain` varchar(255) NOT NULL,
+					`domain` varchar(191) NOT NULL,
 					`active` tinyint(4) default '1',
 					PRIMARY KEY  (`id`),
 					UNIQUE KEY `domain` (`domain`),
-					KEY `blog_id` (`blog_id`),
-					KEY `blog_active` (`blog_id`, `active`),
-					KEY `active_domain` (`active`, `domain`)
+					KEY `blog_active` (`blog_id`, `active`)
 				) $charset_collate;"
 			);
 			$created = 1;
@@ -181,7 +179,7 @@ class WP_Domain_Mapping_Core {
 					`id` varchar(64) NOT NULL,
 					`user_id` bigint(20) NOT NULL,
 					`blog_id` bigint(20) NOT NULL,
-					`t` timestamp NOT NULL default CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP,
+					`t` timestamp NOT NULL default CURRENT_TIMESTAMP,
 					PRIMARY KEY  (`id`),
 					KEY `user_blog` (`user_id`, `blog_id`),
 					KEY `timestamp` (`t`)
@@ -196,7 +194,7 @@ class WP_Domain_Mapping_Core {
 					`id` bigint(20) NOT NULL auto_increment,
 					`user_id` bigint(20) NOT NULL,
 					`action` varchar(50) NOT NULL,
-					`domain` varchar(255) NOT NULL,
+					`domain` varchar(191) NOT NULL,
 					`blog_id` bigint(20) NOT NULL,
 					`timestamp` timestamp NOT NULL default CURRENT_TIMESTAMP,
 					PRIMARY KEY (`id`),
@@ -212,14 +210,9 @@ class WP_Domain_Mapping_Core {
 		if ( $created ) {
 			dm_reset_table_exists_cache();
 			if ( ! $is_cli ) {
-				add_action(
-					'admin_notices',
-					function () {
-						echo '<div class="notice notice-success"><p><strong>' .
-							esc_html__( 'Domain mapping database tables created.', 'wp-domain-mapping' ) .
-							'</strong></p></div>';
-					}
-				);
+				add_action( 'admin_notices', static function () {
+					echo '<div class="notice notice-success"><p>' . esc_html__( 'Domain mapping database tables created.', 'wp-domain-mapping' ) . '</p></div>';
+				} );
 			}
 		}
 
@@ -234,27 +227,38 @@ class WP_Domain_Mapping_Core {
 	 * @param bool $drop    Whether to drop tables.
 	 * @return void
 	 */
-	public function delete_blog_domain_mapping( $blog_id, $drop ) {
+	/** Handles `wp_delete_site` to clean domain mappings and dual-host metadata. */
+	public function on_delete_site( $old_site ) {
+		$blog_id = is_object( $old_site ) ? (int) ( $old_site->blog_id ?? 0 ) : (int) $old_site;
+		if ( $blog_id > 0 ) { $this->delete_blog_domain_mapping( $blog_id, true ); }
+	}
+
+	public function delete_blog_domain_mapping( $blog_id, $drop = true ) {
 		global $wpdb;
 
-		if ( ! $blog_id || ! $drop || ! dm_table_exists( 'domains' ) ) {
+		$blog_id = (int) $blog_id;
+		if ( $blog_id <= 0 || ! $drop ) {
 			return;
 		}
 
-		$domains = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT domain FROM {$this->tables['domains']} WHERE blog_id = %d",
-				$blog_id
-			)
-		);
+		$domains = array();
+		if ( dm_table_exists( 'domains' ) ) {
+			$found = $wpdb->get_col(
+				$wpdb->prepare( "SELECT domain FROM {$this->tables['domains']} WHERE blog_id = %d", $blog_id )
+			);
+			$domains = is_array( $found ) ? $found : array();
+			do_action( 'dm_delete_blog_domain_mappings', $domains );
+			$wpdb->delete( $this->tables['domains'], array( 'blog_id' => $blog_id ), array( '%d' ) );
+		}
 
-		do_action( 'dm_delete_blog_domain_mappings', $domains );
-
-		$wpdb->delete(
-			$this->tables['domains'],
-			array( 'blog_id' => $blog_id ),
-			array( '%d' )
-		);
+		$admin_hosts = get_site_option( 'dm_site_admin_hosts', array() );
+		if ( is_array( $admin_hosts ) && isset( $admin_hosts[ $blog_id ] ) ) {
+			if ( '' !== (string) $admin_hosts[ $blog_id ] ) { $domains[] = (string) $admin_hosts[ $blog_id ]; }
+			unset( $admin_hosts[ $blog_id ] );
+			update_site_option( 'dm_site_admin_hosts', $admin_hosts );
+		}
+		if ( function_exists( 'delete_blog_option' ) ) { delete_blog_option( $blog_id, 'dm_admin_host' ); }
+		dm_clear_domain_cache( $blog_id, $domains );
 	}
 
 	/**

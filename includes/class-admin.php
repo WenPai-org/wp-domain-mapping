@@ -147,10 +147,9 @@ class WP_Domain_Mapping_Admin {
     public function add_network_admin_pages() {
         $hub_parent      = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpmultisite_hub_parent_slug', '' ) : '';
         $settings_parent = '' !== $hub_parent ? $hub_parent : 'settings.php';
-        $sites_parent    = '' !== $hub_parent ? $hub_parent : 'sites.php';
-        $settings_hook = add_submenu_page(
+        $settings_hook   = add_submenu_page(
             $settings_parent,
-            __( '域名映射设置', 'wp-domain-mapping' ),
+            __( '域名映射', 'wp-domain-mapping' ),
             __( '域名映射', 'wp-domain-mapping' ),
             'manage_network',
             'domain-mapping',
@@ -160,16 +159,15 @@ class WP_Domain_Mapping_Admin {
             $this->page_hooks[] = $settings_hook;
         }
 
-        $domains_hook = add_submenu_page(
-            $sites_parent,
-            __( '独立域名管理', 'wp-domain-mapping' ),
-            __( '独立域名', 'wp-domain-mapping' ),
-            'manage_network',
-            'domains',
-            array( $this, 'render_domains_admin' )
-        );
-        if ( is_string( $domains_hook ) && '' !== $domains_hook ) {
-            $this->page_hooks[] = $domains_hook;
+        // Hidden compatibility routes (no duplicate sidebar submenus; redirect to unified tabs).
+        foreach ( array(
+            'domains'                 => 'render_domains_admin',
+            'domain-mapping-v3-tools' => 'render_v3_redirect',
+        ) as $legacy_slug => $cb ) {
+            $legacy_hook = add_submenu_page( null, __( '域名映射', 'wp-domain-mapping' ), '', 'manage_network', $legacy_slug, array( $this, $cb ) );
+            if ( is_string( $legacy_hook ) && '' !== $legacy_hook ) {
+                $this->page_hooks[] = $legacy_hook;
+            }
         }
     }
 
@@ -214,10 +212,21 @@ class WP_Domain_Mapping_Admin {
             return;
         }
 
+        $style_deps = array();
+        if ( class_exists( 'Wenpai_Admin_Loader', false ) ) {
+            Wenpai_Admin_Loader::enqueue(
+                array(
+                    'screen' => (string) $hook,
+                    'body'   => 'wp-domain-mapping-admin',
+                )
+            );
+            $style_deps[] = Wenpai_Admin_Loader::STYLE_HANDLE;
+        }
+
         wp_enqueue_style(
             'wp-domain-mapping-admin',
             WP_DOMAIN_MAPPING_DIR_URL . 'assets/css/admin.css',
-            array(),
+            $style_deps,
             WP_DOMAIN_MAPPING_VERSION
         );
 
@@ -253,13 +262,12 @@ class WP_Domain_Mapping_Admin {
      * @return array Modified actions
      */
     public function add_domain_link_to_sites( $actions, $blog_id ) {
-        $domains_url = add_query_arg(
-            array( 'page' => 'domains', 'blog_id' => $blog_id ),
-            network_admin_url( 'sites.php' )
-        );
+        $domains_url = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+            ? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->page_url( array( 'tab' => 'domains', 'blog_id' => absint( $blog_id ) ) )
+            : add_query_arg( array( 'page' => 'domain-mapping', 'tab' => 'domains', 'blog_id' => absint( $blog_id ) ), network_admin_url( 'settings.php' ) );
 
         $actions['domains'] = '<a href="' . esc_url( $domains_url ) . '">' .
-                              esc_html__( 'Domains', 'wp-domain-mapping' ) . '</a>';
+                              esc_html__( '域名映射', 'wp-domain-mapping' ) . '</a>';
 
         return $actions;
     }
@@ -282,25 +290,48 @@ class WP_Domain_Mapping_Admin {
      * @param int $blog_id The blog ID
      */
     public function display_domain_mapping_column( $column, $blog_id ) {
-        global $wpdb;
-        static $maps = false;
+        global $wpdb, $wp_list_table;
+        static $maps = null;
 
-        if ( $column == 'map' ) {
-            if ( $maps === false ) {
-                $work = $wpdb->get_results( "SELECT blog_id, domain FROM {$this->tables['domains']} ORDER BY blog_id" );
-                $maps = array();
+        if ( 'map' !== $column || ! dm_table_exists( 'domains' ) ) {
+            return;
+        }
 
-                if ( $work ) {
-                    foreach ( $work as $blog ) {
-                        $maps[$blog->blog_id][] = $blog->domain;
+        if ( null === $maps ) {
+            $maps = array();
+            $ids  = array();
+            if ( is_object( $wp_list_table ) && ! empty( $wp_list_table->items ) && is_array( $wp_list_table->items ) ) {
+                foreach ( $wp_list_table->items as $item ) {
+                    $id = is_array( $item ) ? (int) ( $item['blog_id'] ?? 0 ) : (int) ( $item->blog_id ?? 0 );
+                    if ( $id > 0 ) {
+                        $ids[] = $id;
                     }
                 }
             }
-
-            if ( ! empty( $maps[$blog_id] ) && is_array( $maps[$blog_id] ) ) {
-                foreach ( $maps[$blog_id] as $blog ) {
-                    echo esc_html( $blog ) . '<br />';
+            $ids = array_values( array_unique( $ids ) );
+            if ( ! empty( $ids ) ) {
+                $placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+                $work         = $wpdb->get_results(
+                    $wpdb->prepare(
+                        "SELECT blog_id, domain FROM {$this->tables['domains']} WHERE blog_id IN ({$placeholders}) ORDER BY active DESC, domain ASC",
+                        ...$ids
+                    )
+                );
+                foreach ( (array) $work as $row ) {
+                    $maps[ (int) $row->blog_id ][] = (string) $row->domain;
                 }
+            }
+        }
+
+        $blog_id = (int) $blog_id;
+        if ( ! array_key_exists( $blog_id, $maps ) ) {
+            $rows             = dm_get_domains_by_blog_id_cached( $blog_id );
+            $maps[ $blog_id ] = array_map( static fn( $r ) => (string) $r->domain, is_array( $rows ) ? $rows : array() );
+        }
+
+        if ( ! empty( $maps[ $blog_id ] ) ) {
+            foreach ( $maps[ $blog_id ] as $dom ) {
+                echo esc_html( $dom ) . '<br />';
             }
         }
     }

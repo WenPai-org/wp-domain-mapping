@@ -100,9 +100,9 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			}
 		}
 
-		$parent = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpmultisite_hub_parent_slug', 'sites.php' ) : 'sites.php';
-		$script = ( 'sites.php' === $parent || 'settings.php' === $parent ) ? 'sites.php' : 'admin.php';
-		$url    = function_exists( 'network_admin_url' ) ? network_admin_url( $script . '?page=domains' ) : '';
+		$url = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+			? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->page_url( array( 'tab' => 'domains' ) )
+			: ( function_exists( 'network_admin_url' ) ? add_query_arg( array( 'page' => 'domain-mapping', 'tab' => 'domains' ), network_admin_url( 'settings.php' ) ) : '' );
 
 		echo '<dl class="wpmud-env-grid is-three">';
 		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '已映射域名', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( (string) $total ) . '</dd></div>';

@@ -323,12 +323,12 @@ trait WP_Domain_Mapping_Admin_Dashboard_Widget_Trait {
                                      });
                                  }, 3000);
                              } else {
-                                 alert(response.data || 'An error occurred');
+                                 $('#dm_domain_status_widget .inside').prepend('<div class="notice notice-error"><p>' + $('<div/>').text(response.data || '操作失败').html() + '</p></div>');
                              }
                          },
                          error: function(xhr, status, error) {
                              console.error('AJAX error:', status, error);
-                             alert('An error occurred during the health check');
+                             $('#dm_domain_status_widget .inside').prepend('<div class="notice notice-error"><p>健康检查请求失败</p></div>');
                          },
                          complete: function() {
                              $button.prop('disabled', false);
@@ -389,12 +389,12 @@ trait WP_Domain_Mapping_Admin_Dashboard_Widget_Trait {
                                      });
                                  }, 3000);
                              } else {
-                                 alert(response.data || wpDomainMapping.messages.error);
+                                 $('#dm_domain_status_widget .inside').prepend('<div class="notice notice-error"><p>' + $('<div/>').text(response.data || wpDomainMapping.messages.error).html() + '</p></div>');
                              }
                          },
                          error: function(xhr, status, error) {
                              console.error('AJAX error:', status, error);
-                             alert(wpDomainMapping.messages.error);
+                             $('#dm_domain_status_widget .inside').prepend('<div class="notice notice-error"><p>' + $('<div/>').text(wpDomainMapping.messages.error).html() + '</p></div>');
                          },
                          complete: function() {
                              $button.prop('disabled', false);

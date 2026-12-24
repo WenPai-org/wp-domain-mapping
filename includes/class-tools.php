@@ -138,7 +138,13 @@ class WP_Domain_Mapping_Tools {
      * @param WP_Admin_Bar $admin_bar WordPress toolbar object
      */
     public function add_site_id_to_toolbar( $admin_bar ) {
-        // Only show to admins or network admins
+        // HOST-SURFACES-STD-2026-24: opt-in only, strictly disabled by default and admin-only.
+        if ( function_exists( 'is_admin' ) && ! is_admin() ) {
+            return;
+        }
+        if ( 1 !== (int) get_site_option( 'dm_show_toolbar_site_id', 0 ) ) {
+            return;
+        }
         if ( ! current_user_can( 'manage_options' ) && ! is_super_admin() ) {
             return;
         }
@@ -147,11 +153,11 @@ class WP_Domain_Mapping_Tools {
 
         $admin_bar->add_menu( array(
             'id'    => 'wp-site-ID',
-            'title' => sprintf( __( 'Site ID: %d', 'wp-domain-mapping' ), $blog_id ),
+            'title' => sprintf( __( '站点 ID: %d', 'wp-domain-mapping' ), $blog_id ),
             'href'  => is_super_admin() ? esc_url( network_admin_url( 'site-info.php?id=' . $blog_id ) ) : '#',
             'meta'  => array(
-                'title' => is_super_admin() ? __( 'Edit this site', 'wp-domain-mapping' ) : __( 'Current site ID', 'wp-domain-mapping' ),
-                'class' => 'dm-site-id-menu'
+                'title' => is_super_admin() ? __( '编辑此站点', 'wp-domain-mapping' ) : __( '当前站点 ID', 'wp-domain-mapping' ),
+                'class' => 'dm-site-id-menu',
             ),
         ) );
     }
@@ -224,79 +230,89 @@ class WP_Domain_Mapping_Tools {
      * Display SSL and Reachable column content
      */
     public function display_ssl_reachable_column( $column, $blog_id ) {
-        global $wpdb;
+        global $wpdb, $wp_list_table;
+        static $primary_map = null;
 
-        if ( $column == 'ssl_status' ) {
-            // Check if site uses HTTPS
+        if ( 'ssl_status' === $column ) {
             $site_url = get_blog_option( $blog_id, 'siteurl', '' );
-            if ( strpos( $site_url, 'https://' ) === 0 ) {
-                echo '<span class="dashicons dashicons-lock" style="color: #46b450;" title="' . esc_attr__( 'SSL Enabled', 'wp-domain-mapping' ) . '"></span>';
+            if ( 0 === strpos( (string) $site_url, 'https://' ) ) {
+                echo '<span class="dashicons dashicons-lock dm-icon-ok" title="' . esc_attr__( 'SSL 已启用', 'wp-domain-mapping' ) . '"></span>';
             } else {
-                echo '<span class="dashicons dashicons-unlock" style="color: #999;" title="' . esc_attr__( 'No SSL', 'wp-domain-mapping' ) . '"></span>';
+                echo '<span class="dashicons dashicons-unlock dm-icon-muted" title="' . esc_attr__( '未启用 SSL', 'wp-domain-mapping' ) . '"></span>';
+            }
+            return;
+        }
+
+        if ( 'reachable_status' !== $column ) {
+            return;
+        }
+        if ( is_main_site( $blog_id ) ) {
+            echo '<span class="dashicons dashicons-yes-alt dm-icon-ok" title="' . esc_attr__( '主站可访问', 'wp-domain-mapping' ) . '"></span>';
+            return;
+        }
+
+        if ( null === $primary_map ) {
+            $primary_map = array();
+            if ( dm_table_exists( 'domains' ) && is_object( $wp_list_table ) && ! empty( $wp_list_table->items ) && is_array( $wp_list_table->items ) ) {
+                $ids = array();
+                foreach ( $wp_list_table->items as $item ) {
+                    $id = is_array( $item ) ? (int) ( $item['blog_id'] ?? 0 ) : (int) ( $item->blog_id ?? 0 );
+                    if ( $id > 0 ) {
+                        $ids[] = $id;
+                    }
+                }
+                $ids = array_values( array_unique( $ids ) );
+                if ( ! empty( $ids ) ) {
+                    $placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+                    $rows         = $wpdb->get_results(
+                        $wpdb->prepare(
+                            "SELECT blog_id, domain FROM {$this->tables['domains']} WHERE blog_id IN ({$placeholders}) AND active = 1",
+                            ...$ids
+                        )
+                    );
+                    foreach ( (array) $rows as $row ) {
+                        $primary_map[ (int) $row->blog_id ] = (string) $row->domain;
+                    }
+                }
             }
         }
 
-        if ( $column == 'reachable_status' ) {
-            // Check if this is the main site
-            if ( is_main_site( $blog_id ) ) {
-                // Main site is always reachable if we can access the admin
-                echo '<span class="dashicons dashicons-yes-alt" style="color: #46b450;" title="' . esc_attr__( 'Main site is accessible', 'wp-domain-mapping' ) . '"></span>';
+        $blog_id = (int) $blog_id;
+        $domain  = isset( $primary_map[ $blog_id ] ) ? $primary_map[ $blog_id ] : '';
+        if ( '' === $domain && dm_table_exists( 'domains' ) && ! array_key_exists( $blog_id, $primary_map ) ) {
+            $rows = dm_get_domains_by_blog_id_cached( $blog_id );
+            foreach ( (array) $rows as $r ) {
+                if ( ! empty( $r->active ) ) {
+                    $domain = (string) $r->domain;
+                    break;
+                }
+            }
+            $primary_map[ $blog_id ] = $domain;
+        }
+        if ( '' === $domain ) {
+            $blog_details = get_blog_details( $blog_id );
+            if ( $blog_details && ! empty( $blog_details->domain ) ) {
+                $domain = (string) $blog_details->domain;
+            }
+        }
+
+        if ( '' !== $domain ) {
+            $health_result = dm_get_health_result( $domain );
+            if ( is_array( $health_result ) && isset( $health_result['accessible'] ) ) {
+                echo $health_result['accessible']
+                    ? '<span class="dashicons dashicons-yes-alt dm-icon-ok" title="' . esc_attr__( '站点可访问', 'wp-domain-mapping' ) . '"></span>'
+                    : '<span class="dashicons dashicons-warning dm-icon-bad" title="' . esc_attr__( '站点不可访问', 'wp-domain-mapping' ) . '"></span>';
                 return;
             }
-
-            // Get primary domain for this blog
-            $domain = $wpdb->get_var( $wpdb->prepare(
-                "SELECT domain FROM {$this->tables['domains']} WHERE blog_id = %d AND active = 1 LIMIT 1",
-                $blog_id
-            ));
-
-            if ( ! $domain ) {
-                // No mapped domain, check original domain
-                $blog_details = get_blog_details( $blog_id );
-                if ( $blog_details ) {
-                    $domain = $blog_details->domain;
-                }
-            }
-
-            if ( $domain ) {
-                $health_result = dm_get_health_result( $domain );
-
-                if ( $health_result && isset( $health_result['accessible'] ) ) {
-                    if ( $health_result['accessible'] ) {
-                        echo '<span class="dashicons dashicons-yes-alt" style="color: #46b450;" title="' . esc_attr__( 'Site is accessible', 'wp-domain-mapping' ) . '"></span>';
-                    } else {
-                        echo '<span class="dashicons dashicons-warning" style="color: #dc3232;" title="' . esc_attr__( 'Site is not accessible', 'wp-domain-mapping' ) . '"></span>';
-                    }
-                } else {
-                    echo '<span class="dashicons dashicons-minus" style="color: #999;" title="' . esc_attr__( 'Not checked', 'wp-domain-mapping' ) . '"></span>';
-                }
-            } else {
-                echo '<span class="dashicons dashicons-minus" style="color: #999;" title="' . esc_attr__( 'No domain', 'wp-domain-mapping' ) . '"></span>';
-            }
         }
+        echo '<span class="dashicons dashicons-minus dm-icon-muted" title="' . esc_attr__( '未检测', 'wp-domain-mapping' ) . '"></span>';
     }
 
-    /**
-     * Add custom styles for site ID column
-     */
+    /** Add minimal structural column width rules on native sites.php (zero hex/font-weight overrides). */
     public function site_id_column_style() {
-        if ( 'sites-network' == get_current_screen()->id ) {
-            ?>
-            <style type="text/css">
-                th#dm_site_id { width: 3.5em; }
-                th#ssl_status { width: 3em; }
-                th#reachable_status { width: 5em; }
-                .dm-site-id-badge {
-                    display: inline-block;
-                    background: #2271b1;
-                    color: #fff;
-                    font-weight: 500;
-                    padding: 0 5px;
-                    border-radius: 3px;
-                    font-size: 12px;
-                }
-            </style>
-            <?php
+        $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+        if ( is_object( $screen ) && 'sites-network' === $screen->id ) {
+            echo '<style type="text/css">th#dm_site_id{width:3.5em}th#ssl_status{width:3em}th#reachable_status{width:5em}.dm-site-id-badge{display:inline-block;padding:0 5px;border-radius:3px;font-size:12px;border:1px solid currentColor;opacity:.85}</style>';
         }
     }
 

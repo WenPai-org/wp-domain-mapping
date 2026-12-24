@@ -27,8 +27,12 @@ trait WP_Domain_Mapping_Abilities_Handlers_Trait {
 		$per_page    = isset( $input['per_page'] ) ? min( 200, max( 1, (int) $input['per_page'] ) ) : 50;
 		$only_mapped = ! empty( $input['only_mapped'] );
 
-		$raw_sites = self::query_network_blogs( $blog_id );
-		if ( $blog_id > 0 && empty( $raw_sites ) ) {
+		$offset = ( $page - 1 ) * $per_page;
+		$paged  = self::query_network_blogs_paged( $blog_id, $page, $per_page, $only_mapped );
+		$raw_sites = $paged['sites'];
+		$total     = (int) $paged['total'];
+
+		if ( $blog_id > 0 && empty( $raw_sites ) && ! $only_mapped ) {
 			return new WP_Error(
 				'wpmu_site_not_found',
 				sprintf( __( '站点 #%d 不存在。', 'wp-domain-mapping' ), $blog_id ),
@@ -38,27 +42,31 @@ trait WP_Domain_Mapping_Abilities_Handlers_Trait {
 
 		$main_site_id    = function_exists( 'get_main_site_id' ) ? max( 1, (int) get_main_site_id() ) : 1;
 		$protected_blogs = WP_Domain_Mapping_URL_Rewriter::get_protected_blogs();
-		$items           = array();
+		$page_ids        = array_map( static fn( $s ) => (int) $s->blog_id, $raw_sites );
+		$domains_by_blog = self::prefetch_domains_for_blogs( $page_ids );
+		$paged_items     = array();
 
 		foreach ( $raw_sites as $site ) {
 			$bid   = (int) $site->blog_id;
 			$hosts = WP_Domain_Mapping_Dual_Host::get_site_hosts( $bid );
-			if ( $only_mapped && empty( $hosts['mapped_domains'] ) ) {
+			$mapped_rows = isset( $domains_by_blog[ $bid ] ) ? $domains_by_blog[ $bid ] : $hosts['mapped_domains'];
+			if ( $only_mapped && empty( $mapped_rows ) ) {
 				continue;
 			}
 
 			$mapped_with_health = array();
-			foreach ( $hosts['mapped_domains'] as $m ) {
-				$health               = dm_get_health_result( $m['domain'] );
+			foreach ( $mapped_rows as $m ) {
+				$dom                  = (string) $m['domain'];
+				$health               = dm_get_health_result( $dom );
 				$mapped_with_health[] = array(
-					'domain'     => $m['domain'],
-					'is_primary' => $m['is_primary'],
-					'active'     => $m['active'],
-					'healthy'    => is_array( $health ) ? dm_is_domain_healthy( $m['domain'] ) : null,
+					'domain'     => $dom,
+					'is_primary' => ! empty( $m['is_primary'] ),
+					'active'     => (int) ( $m['active'] ?? 0 ),
+					'healthy'    => is_array( $health ) ? dm_is_domain_healthy( $dom ) : null,
 				);
 			}
 
-			$items[] = array(
+			$paged_items[] = array(
 				'blog_id'          => $bid,
 				'is_main_site'     => ( $bid === $main_site_id ),
 				'original_domain'  => $hosts['original_domain'],
@@ -77,10 +85,6 @@ trait WP_Domain_Mapping_Abilities_Handlers_Trait {
 				'protected'        => in_array( $bid, $protected_blogs, true ),
 			);
 		}
-
-		$total       = count( $items );
-		$offset      = ( $page - 1 ) * $per_page;
-		$paged_items = array_slice( $items, $offset, $per_page );
 
 		return array(
 			'sunrise'          => WP_Domain_Mapping_Checker::check_sunrise_status(),
@@ -384,29 +388,98 @@ trait WP_Domain_Mapping_Abilities_Handlers_Trait {
 	 * @param int $blog_id Specific blog ID or 0 for all.
 	 * @return object[]
 	 */
-	private static function query_network_blogs( $blog_id = 0 ) {
+	/** Single-site or bounded lookup helper retained for bind/unbind handlers. */
+	private static function query_network_blogs( int $blog_id = 0 ): array {
+		return self::query_network_blogs_paged( $blog_id, 1, 200, false )['sites'];
+	}
+
+	/** SQL LIMIT/OFFSET paginated blog lookup (never get_sites(['number'=>0])). */
+	private static function query_network_blogs_paged( int $blog_id, int $page, int $per_page, bool $only_mapped ): array {
 		global $wpdb;
 
-		if ( $blog_id > 0 && function_exists( 'get_site' ) ) {
-			$site = get_site( $blog_id );
-			return is_object( $site ) ? array( $site ) : array();
-		}
-		if ( 0 === $blog_id && function_exists( 'get_sites' ) ) {
-			$sites = get_sites( array( 'number' => 0 ) );
-			if ( is_array( $sites ) ) {
-				return $sites;
+		$offset = ( $page - 1 ) * $per_page;
+		if ( $blog_id > 0 ) {
+			$site = function_exists( 'get_site' ) ? get_site( $blog_id ) : null;
+			if ( ! is_object( $site ) && is_object( $wpdb ) && ! empty( $wpdb->blogs ) ) {
+				$site = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->blogs} WHERE blog_id = %d LIMIT 1", $blog_id ) );
 			}
-		}
-		if ( is_object( $wpdb ) && ! empty( $wpdb->blogs ) ) {
-			if ( $blog_id > 0 ) {
-				$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->blogs} WHERE blog_id = %d LIMIT 1", $blog_id ) );
-				return is_object( $row ) ? array( $row ) : array();
+			if ( ! is_object( $site ) ) {
+				return array( 'sites' => array(), 'total' => 0 );
 			}
-			$rows = $wpdb->get_results( "SELECT * FROM {$wpdb->blogs} ORDER BY blog_id ASC" );
-			return is_array( $rows ) ? $rows : array();
+			if ( $only_mapped && empty( dm_get_domains_by_blog_id( $blog_id ) ) ) {
+				return array( 'sites' => array(), 'total' => 0 );
+			}
+			return array( 'sites' => array( $site ), 'total' => 1 );
 		}
 
-		return array();
+		if ( $only_mapped ) {
+			if ( ! dm_table_exists( 'domains' ) ) {
+				return array( 'sites' => array(), 'total' => 0 );
+			}
+			$tables = dm_get_table_names();
+			$total  = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT blog_id) FROM {$tables['domains']}" );
+			if ( $total <= 0 ) {
+				return array( 'sites' => array(), 'total' => 0 );
+			}
+			$bids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT blog_id FROM {$tables['domains']} ORDER BY blog_id ASC LIMIT %d OFFSET %d", $per_page, $offset ) );
+			$bids = array_values( array_filter( array_map( 'intval', (array) $bids ), static fn( int $id ): bool => $id > 0 ) );
+			if ( empty( $bids ) ) {
+				return array( 'sites' => array(), 'total' => $total );
+			}
+			$sites = array();
+			foreach ( $bids as $bid ) {
+				$s = function_exists( 'get_site' ) ? get_site( $bid ) : null;
+				if ( ! is_object( $s ) && is_object( $wpdb ) && ! empty( $wpdb->blogs ) ) {
+					$s = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->blogs} WHERE blog_id = %d LIMIT 1", $bid ) );
+				}
+				if ( is_object( $s ) ) {
+					$sites[] = $s;
+				}
+			}
+			return array( 'sites' => $sites, 'total' => $total );
+		}
+
+		if ( function_exists( 'get_sites' ) ) {
+			$total_raw = get_sites( array( 'count' => true, 'update_site_cache' => false, 'update_site_meta_cache' => false ) );
+			$total     = is_numeric( $total_raw ) ? (int) $total_raw : count( (array) $total_raw );
+			$sites     = get_sites( array( 'number' => $per_page, 'offset' => $offset, 'update_site_cache' => false, 'update_site_meta_cache' => false ) );
+			return array( 'sites' => is_array( $sites ) ? $sites : array(), 'total' => $total );
+		}
+		if ( is_object( $wpdb ) && ! empty( $wpdb->blogs ) ) {
+			$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->blogs}" );
+			$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->blogs} ORDER BY blog_id ASC LIMIT %d OFFSET %d", $per_page, $offset ) );
+			return array( 'sites' => is_array( $rows ) ? $rows : array(), 'total' => $total );
+		}
+		return array( 'sites' => array(), 'total' => 0 );
+	}
+
+	/** Batch-loads mapped domains for a bounded page of blog IDs using WHERE blog_id IN (...). */
+	private static function prefetch_domains_for_blogs( array $blog_ids ): array {
+		global $wpdb;
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $blog_ids ), static fn( int $id ): bool => $id > 0 ) ) );
+		if ( empty( $ids ) || ! dm_table_exists( 'domains' ) ) {
+			return array();
+		}
+		$tables       = dm_get_table_names();
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$rows         = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT blog_id, domain, active FROM {$tables['domains']} WHERE blog_id IN ({$placeholders}) ORDER BY active DESC, domain ASC",
+				...$ids
+			)
+		);
+		$map = array();
+		foreach ( (array) $rows as $r ) {
+			$bid = (int) ( $r->blog_id ?? 0 );
+			if ( $bid > 0 ) {
+				$map[ $bid ][] = array(
+					'domain'     => (string) $r->domain,
+					'active'     => (int) $r->active,
+					'is_primary' => ! empty( $r->active ),
+				);
+			}
+		}
+		return $map;
 	}
 
 	/**
@@ -416,15 +489,8 @@ trait WP_Domain_Mapping_Abilities_Handlers_Trait {
 	 * @return string
 	 */
 	private static function resolve_blog_status_label( $site ) {
-		if ( ! empty( $site->deleted ) ) {
-			return 'deleted';
-		}
-		if ( ! empty( $site->spam ) ) {
-			return 'spam';
-		}
-		if ( ! empty( $site->archived ) ) {
-			return 'archived';
-		}
-		return 'active';
+		if ( ! empty( $site->deleted ) ) { return 'deleted'; }
+		if ( ! empty( $site->spam ) ) { return 'spam'; }
+		return ! empty( $site->archived ) ? 'archived' : 'active';
 	}
 }

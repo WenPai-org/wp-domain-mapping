@@ -380,7 +380,7 @@ function dm_domain_logs() {
     $tables = dm_get_table_names();
 
     // Make sure the table exists
-    if ( $wpdb->get_var( "SHOW TABLES LIKE '{$tables['logs']}'" ) != $tables['logs'] ) {
+    if ( ! dm_table_exists( 'logs' ) ) {
         echo '<div class="notice notice-error"><p>' .
              esc_html__('Domain mapping logs table is missing. Please deactivate and reactivate the plugin.', 'wp-domain-mapping') .
              '</p></div>';

@@ -55,7 +55,7 @@ $main_src = (string) file_get_contents( dirname( __DIR__ ) . '/wp-domain-mapping
 $assert( '3.0.0' === WP_DOMAIN_MAPPING_VERSION, 'WP_DOMAIN_MAPPING_VERSION updated to 3.0.0' );
 $assert( false !== strpos( $main_src, 'Plugin URI: https://wpmultisite.com/plugins/wp-domain-mapping/' ), 'Plugin URI points to wpmultisite.com' );
 $assert( false !== strpos( $main_src, 'Author: 文派开源' ), 'Author aligned to 文派开源' );
-$assert( false !== strpos( $main_src, 'Author URI: https://wpmultisite.com/' ), 'Author URI updated to https://wpmultisite.com/' );
+$assert( false !== strpos( $main_src, 'Author URI: https://wpcy.com' ), 'Author URI aligned to https://wpcy.com' );
 $assert( false !== strpos( $main_src, 'Update URI: https://updates.wenpai.net' ), 'Update URI points to updates.wenpai.net' );
 $assert( false !== strpos( $main_src, 'Requires at least: 6.7' ) && false !== strpos( $main_src, 'Tested up to: 7.2' ), 'Requires at least 6.7 and Tested up to 7.2 declared' );
 $assert( false === stripos( $main_src, 'Requires Plugins' ) && false === stripos( $main_src, 'mcp-adapter' ), 'Does not declare Requires Plugins: mcp-adapter' );
