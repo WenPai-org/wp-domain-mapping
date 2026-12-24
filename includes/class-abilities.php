@@ -193,7 +193,7 @@ class WP_Domain_Mapping_Abilities {
 
 		return array(
 			'wpmu/list-domains'       => array(
-				'label'               => __( '列出多站点域名映射台账', 'wp-domain-mapping' ),
+				'label'               => __( '查看全网域名映射列表', 'wp-domain-mapping' ),
 				'description'         => '列出多站点全网或指定 blog_id 的原始域名、映射域名列表、主域名标记、public_host、admin_host 双主机策略及站点状态。只读，无副作用。',
 				'category'            => self::CATEGORY,
 				'annotations'         => $readonly_ann,

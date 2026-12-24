@@ -246,7 +246,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		if ( ! dm_table_exists( 'logs' ) ) {
 			Wenpai_Admin_UI::notice( array(
 				'level' => 'warn',
-				'text'  => __( '操作日志表尚未创建，请前往「设置与自检 → 环境自检」初始化数据表。', 'wp-domain-mapping' ),
+				'text'  => __( '操作日志表尚未创建，请在「设置 → 环境自检」中修复数据表。', 'wp-domain-mapping' ),
 			) );
 			echo '<div class="wenpai-row"><a class="btn btn-primary" href="' . esc_url( $this->page_url( array( 'tab' => 'settings', 'section' => 'env' ) ) ) . '">' . esc_html__( '初始化表', 'wp-domain-mapping' ) . '</a></div>';
 			echo '</div>';
@@ -470,11 +470,11 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			$act_url     = wp_nonce_url( network_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $wpicp_file ) ), 'activate-plugin_' . $wpicp_file );
 			$right_html .= Wenpai_Admin_UI::button_html( array( 'href' => $act_url, 'variant' => 'ghost', 'size' => 'sm', 'label' => __( '立即启用', 'wp-domain-mapping' ) ) );
 		} elseif ( ! $hide_wl && function_exists( 'network_admin_url' ) ) {
-			$right_html .= Wenpai_Admin_UI::button_html( array( 'href' => network_admin_url( 'plugin-install.php?tab=wenpai' ), 'variant' => 'ghost', 'size' => 'sm', 'label' => __( '前往安装', 'wp-domain-mapping' ) ) );
+			$right_html .= Wenpai_Admin_UI::button_html( array( 'href' => network_admin_url( 'plugin-install.php?tab=wenpai' ), 'variant' => 'ghost', 'size' => 'sm', 'label' => __( '安装插件', 'wp-domain-mapping' ) ) );
 		}
 
 		Wenpai_Admin_UI::card_open( array(
-			'title' => __( '与文派备案分站独立备案隔离协同', 'wp-domain-mapping' ),
+			'title' => __( '分站独立备案', 'wp-domain-mapping' ),
 			'tile'  => false,
 		) );
 		Wenpai_Admin_UI::row( array(

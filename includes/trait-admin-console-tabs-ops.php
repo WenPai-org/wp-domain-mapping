@@ -54,7 +54,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 
 		echo '<div class="wenpai-stack wenpai-measure-wide">';
 
-		Wenpai_Admin_UI::card_open( array( 'title' => __( '服务器配置与域名映射选项', 'wp-domain-mapping' ), 'tile' => false ) );
+		Wenpai_Admin_UI::card_open( array( 'title' => __( '基础映射设置', 'wp-domain-mapping' ), 'tile' => false ) );
 		echo '<form method="post" action="' . esc_url( $post_url ) . '">';
 		echo $nonce; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="hidden" name="wpdm_console_action" value="save_settings">';
@@ -112,7 +112,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 			return;
 		}
 
-		Wenpai_Admin_UI::card_open( array( 'title' => __( '白标与站点诊断联动', 'wp-domain-mapping' ), 'tile' => false ) );
+		Wenpai_Admin_UI::card_open( array( 'title' => __( '品牌白标', 'wp-domain-mapping' ), 'tile' => false ) );
 		if ( $wpcy_active ) {
 			$right_html = Wenpai_Admin_UI::pill_html( array( 'text' => __( '已启用', 'wp-domain-mapping' ), 'state' => 'ok' ) );
 			$set_url    = ! empty( $wpcy['settings_url'] ) ? (string) $wpcy['settings_url'] : '';
@@ -285,8 +285,8 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 			array( 'label' => __( '插件版本', 'wp-domain-mapping' ), 'value' => $ver ),
 			array( 'label' => 'sunrise.php', 'value' => ! empty( $sunrise['ready'] ) ? __( '已就绪', 'wp-domain-mapping' ) : __( '待配置', 'wp-domain-mapping' ) ),
 			array( 'label' => __( '域名映射表', 'wp-domain-mapping' ), 'value' => dm_table_exists( 'domains' ) ? __( '正常', 'wp-domain-mapping' ) : __( '未创建', 'wp-domain-mapping' ) ),
-			array( 'label' => __( '自动健康巡检', 'wp-domain-mapping' ), 'value' => get_site_option( 'dm_health_check_enabled', true ) ? __( '已开启', 'wp-domain-mapping' ) : __( '已关闭', 'wp-domain-mapping' ) ),
-			array( 'label' => __( '远程登录同步', 'wp-domain-mapping' ), 'value' => ( 1 === (int) get_site_option( 'dm_remote_login', 0 ) ) ? __( '已启用', 'wp-domain-mapping' ) : __( '已关闭（推荐）', 'wp-domain-mapping' ) ),
+			array( 'label' => __( '自动健康巡检', 'wp-domain-mapping' ), 'value' => get_site_option( 'dm_health_check_enabled', true ) ? __( '已开启', 'wp-domain-mapping' ) : __( '未开启', 'wp-domain-mapping' ) ),
+			array( 'label' => __( '远程登录同步', 'wp-domain-mapping' ), 'value' => ( 1 === (int) get_site_option( 'dm_remote_login', 0 ) ) ? __( '已启用', 'wp-domain-mapping' ) : __( '未开启（推荐）', 'wp-domain-mapping' ) ),
 		);
 		$copy_lines = array( 'WP Domain Mapping ' . $ver );
 		foreach ( $diag_items as $di ) {

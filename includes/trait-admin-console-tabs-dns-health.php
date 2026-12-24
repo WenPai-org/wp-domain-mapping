@@ -172,7 +172,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 			Wenpai_Admin_UI::empty_state( array(
 				'icon' => 'shield-check',
 				'text' => __( '暂无待检测域名', 'wp-domain-mapping' ),
-				'meta' => __( '在「域名与日志」绑定独立域名后，即可在此执行 DNS、SSL 与 HTTP 健康检查。', 'wp-domain-mapping' ),
+				'meta' => __( '在「域名」中绑定独立域名后，即可在此执行 DNS、SSL 与 HTTP 健康检查。', 'wp-domain-mapping' ),
 			) );
 		} else {
 			Wenpai_Admin_UI::table( array(
@@ -217,7 +217,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		$batch_size = (int) get_site_option( 'dm_health_check_batch_size', 5 );
 		$nonce_html = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( 'dm_health_settings', 'dm_health_settings_nonce', true, false ) : '';
 
-		Wenpai_Admin_UI::card_open( array( 'title' => __( '定时巡检与异常告警设置', 'wp-domain-mapping' ), 'tile' => false ) );
+		Wenpai_Admin_UI::card_open( array( 'title' => __( '自动巡检设置', 'wp-domain-mapping' ), 'tile' => false ) );
 		echo '<form method="post" action="' . esc_url( $post_url ) . '">';
 		echo $nonce_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="hidden" name="dm_health_settings" value="1">';
@@ -320,9 +320,9 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		Wenpai_Admin_UI::card_open( array( 'title' => __( '常见解析注意事项', 'wp-domain-mapping' ), 'tile' => false ) );
 		echo '<ul class="dm-tips-list">';
 		echo '<li>' . esc_html__( 'DNS 记录修改后通常在 10 分钟至 48 小时内完成全球同步，请耐心等待本地递归 DNS 缓存刷新。', 'wp-domain-mapping' ) . '</li>';
-		echo '<li>' . esc_html__( '若需同时支持裸域（@）与 www 子域访问，请分别添加对应记录，或在 DNS 服务商启用根域 CNAME 扁平化（ALIAS / ANAME）。', 'wp-domain-mapping' ) . '</li>';
+		echo '<li>' . esc_html__( '若需同时支持根域与 www 子域访问，请分别添加解析记录，或在解析商处开启根域别名转发。', 'wp-domain-mapping' ) . '</li>';
 		echo '<li>' . esc_html__( '接入 Cloudflare 或第三方 CDN 代理时，请确保源站已签发有效 HTTPS 证书并匹配对应的回源 SSL 模式，避免重定向循环。', 'wp-domain-mapping' ) . '</li>';
-		echo '<li>' . esc_html__( '多级子域与中文/国际化域名（IDN）需在 Web 服务器（Nginx / Apache / OpenResty）虚拟主机中放行对应域名并部署 SSL 证书。', 'wp-domain-mapping' ) . '</li>';
+		echo '<li>' . esc_html__( '多级子域与中文域名需在服务器站点配置中绑定对应域名并部署 SSL 证书。', 'wp-domain-mapping' ) . '</li>';
 		echo '<li>' . esc_html__( '解析配置完成后，可切换至「域名健康检查」点击「检测」，核验 DNS 解析、SSL 到期时间与 HTTP 状态码。', 'wp-domain-mapping' ) . '</li>';
 		echo '</ul>';
 		Wenpai_Admin_UI::card_close();
