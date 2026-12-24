@@ -27,11 +27,12 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
             return;
         }
 
-        // Set next execution time (tomorrow at 2:00 AM)
-        $next_run = strtotime( 'tomorrow 2:00 AM' );
-
-        // Schedule event
-        $scheduled = wp_schedule_event( $next_run, 'daily', 'dm_domain_health_check' );
+        $interval = (string) get_site_option( 'dm_health_check_interval', 'daily' );
+        if ( ! in_array( $interval, array( 'hourly', 'twicedaily', 'daily' ), true ) ) {
+            $interval = 'daily';
+        }
+        $next_run  = 'daily' === $interval ? strtotime( 'tomorrow 2:00 AM' ) : ( time() + 3600 );
+        $scheduled = wp_schedule_event( $next_run, $interval, 'dm_domain_health_check' );
 
         // Log scheduling status
         if ( $scheduled !== false ) {
@@ -89,19 +90,13 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
             // Start batch processing
             $started = $this->start_health_check_batch();
 
-            if ( $started ) {
-                wp_redirect( add_query_arg( array(
-                    'page' => 'domain-mapping',
-                    'tab' => 'health',
-                    'checking' => 1
-                ), network_admin_url( 'settings.php' ) ) );
-            } else {
-                wp_redirect( add_query_arg( array(
-                    'page' => 'domain-mapping',
-                    'tab' => 'health',
-                    'error' => 'no_domains'
-                ), network_admin_url( 'settings.php' ) ) );
-            }
+            $target_args = $started
+                ? array( 'tab' => 'dns-health', 'section' => 'health', 'checking' => 1 )
+                : array( 'tab' => 'dns-health', 'section' => 'health', 'error' => 'no_domains' );
+            $target_url  = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+                ? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->page_url( $target_args )
+                : add_query_arg( array_merge( array( 'page' => 'domain-mapping' ), $target_args ), network_admin_url( 'settings.php' ) );
+            wp_safe_redirect( $target_url );
             exit;
         }
     }
@@ -122,27 +117,32 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
             }
 
             // Save settings
-            $health_check_enabled = isset( $_POST['health_check_enabled'] ) ? (bool) $_POST['health_check_enabled'] : false;
+            $health_check_enabled         = isset( $_POST['health_check_enabled'] ) ? (bool) $_POST['health_check_enabled'] : false;
+            $health_check_interval        = isset( $_POST['health_check_interval'] ) ? sanitize_key( (string) wp_unslash( $_POST['health_check_interval'] ) ) : 'daily';
+            $health_check_interval        = in_array( $health_check_interval, array( 'hourly', 'twicedaily', 'daily' ), true ) ? $health_check_interval : 'daily';
             $health_notifications_enabled = isset( $_POST['health_notifications_enabled'] ) ? (bool) $_POST['health_notifications_enabled'] : false;
-            $notification_email = isset( $_POST['notification_email'] ) ? sanitize_email( $_POST['notification_email'] ) : '';
-            $ssl_expiry_threshold = isset( $_POST['ssl_expiry_threshold'] ) ? intval( $_POST['ssl_expiry_threshold'] ) : 14;
-            $batch_size = isset( $_POST['health_check_batch_size'] ) ? intval( $_POST['health_check_batch_size'] ) : 5;
+            $notification_email           = isset( $_POST['notification_email'] ) ? sanitize_email( (string) wp_unslash( $_POST['notification_email'] ) ) : '';
+            $ssl_expiry_threshold         = max( 1, min( 90, isset( $_POST['ssl_expiry_threshold'] ) ? intval( $_POST['ssl_expiry_threshold'] ) : 14 ) );
+            $batch_size                   = max( 3, min( 20, isset( $_POST['health_check_batch_size'] ) ? intval( $_POST['health_check_batch_size'] ) : 5 ) );
 
             update_site_option( 'dm_health_check_enabled', $health_check_enabled );
+            update_site_option( 'dm_health_check_interval', $health_check_interval );
             update_site_option( 'dm_health_notifications_enabled', $health_notifications_enabled );
             update_site_option( 'dm_notification_email', $notification_email );
             update_site_option( 'dm_ssl_expiry_threshold', $ssl_expiry_threshold );
-            update_site_option( 'dm_health_check_batch_size', max( 3, min( 20, $batch_size ) ) );
+            update_site_option( 'dm_health_check_batch_size', $batch_size );
 
-            // If auto check is enabled, ensure cron is set
             if ( $health_check_enabled ) {
                 $this->schedule_health_check();
             } else {
                 $this->unschedule_health_check();
             }
 
-            // Redirect back to health page
-            wp_redirect( add_query_arg( array( 'page' => 'domain-mapping', 'tab' => 'health', 'settings-updated' => 1 ), network_admin_url( 'settings.php' ) ) );
+            $redir_args = array( 'tab' => 'dns-health', 'section' => 'health', 'settings-updated' => 1 );
+            $redir_url  = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+                ? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->page_url( $redir_args )
+                : add_query_arg( array_merge( array( 'page' => 'domain-mapping' ), $redir_args ), network_admin_url( 'settings.php' ) );
+            wp_safe_redirect( $redir_url );
             exit;
         }
     }

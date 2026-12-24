@@ -222,14 +222,118 @@ function dm_is_domain_healthy( $domain ) {
 function dm_format_action_name( $action ) {
 	switch ( $action ) {
 		case 'add':
-			return __( 'Added', 'wp-domain-mapping' );
+			return __( '新增', 'wp-domain-mapping' );
 		case 'edit':
-			return __( 'Updated', 'wp-domain-mapping' );
+			return __( '更新', 'wp-domain-mapping' );
 		case 'delete':
-			return __( 'Deleted', 'wp-domain-mapping' );
+			return __( '删除', 'wp-domain-mapping' );
 		case 'import':
-			return __( 'Imported', 'wp-domain-mapping' );
+			return __( '导入', 'wp-domain-mapping' );
 		default:
-			return ucfirst( $action );
+			return ucfirst( (string) $action );
 	}
+}
+
+/**
+ * Detect server IP address for DNS A-record guidance.
+ *
+ * @return string Validated IP address or empty string.
+ */
+function dm_detect_server_ip() {
+	$server_ip = isset( $_SERVER['SERVER_ADDR'] ) ? sanitize_text_field( (string) wp_unslash( $_SERVER['SERVER_ADDR'] ) ) : '';
+	if ( '' === $server_ip && ! empty( $_SERVER['SERVER_NAME'] ) && function_exists( 'gethostbyname' ) ) {
+		$server_name = sanitize_text_field( (string) wp_unslash( $_SERVER['SERVER_NAME'] ) );
+		$resolved    = gethostbyname( $server_name );
+		if ( $resolved !== $server_name ) {
+			$server_ip = $resolved;
+		}
+	}
+	return ( '' !== $server_ip && false !== filter_var( $server_ip, FILTER_VALIDATE_IP ) ) ? $server_ip : '';
+}
+
+/**
+ * Check COOKIE_DOMAIN configuration status in wp-config.php and runtime.
+ *
+ * Restored from v2 admin/pages.php with cached wp-config.php scanning.
+ *
+ * @return array<string, mixed>
+ */
+function dm_check_cookie_domain_status() {
+	$cache_key     = 'dm_cookie_domain_check_' . md5( defined( 'ABSPATH' ) ? ABSPATH : __DIR__ );
+	$cached_result = function_exists( 'get_transient' ) ? get_transient( $cache_key ) : false;
+
+	if ( is_array( $cached_result ) ) {
+		$cached_result['runtime_defined']   = defined( 'COOKIE_DOMAIN' );
+		$cached_result['is_mapped_request'] = defined( 'MAPPED_DOMAIN' ) && MAPPED_DOMAIN;
+		return $cached_result;
+	}
+
+	$result = array(
+		'is_optimal'                 => false,
+		'has_warning'                => false,
+		'message'                    => '',
+		'wp_config_has_definition'   => false,
+		'runtime_defined'            => defined( 'COOKIE_DOMAIN' ),
+		'is_mapped_request'          => defined( 'MAPPED_DOMAIN' ) && MAPPED_DOMAIN,
+	);
+
+	$wp_config_path = ( defined( 'ABSPATH' ) ? ABSPATH : '' ) . 'wp-config.php';
+	if ( '' !== $wp_config_path && file_exists( $wp_config_path ) ) {
+		$fh = @fopen( $wp_config_path, 'r' );
+		if ( $fh ) {
+			$line_count = 0;
+			while ( ( $line = fgets( $fh ) ) !== false && $line_count < 200 ) {
+				$line = trim( $line );
+				++$line_count;
+				if ( '' === $line || 0 === strpos( $line, '//' ) || 0 === strpos( $line, '#' ) || 0 === strpos( $line, '/*' ) ) {
+					continue;
+				}
+				if ( false !== strpos( $line, 'require_once' ) && false !== strpos( $line, 'wp-settings.php' ) ) {
+					break;
+				}
+				if ( preg_match( '/define\s*\(\s*[\x27"]COOKIE_DOMAIN[\x27"]/', $line ) ) {
+					$result['wp_config_has_definition'] = true;
+					break;
+				}
+			}
+			fclose( $fh );
+		}
+	}
+
+	if ( ! $result['wp_config_has_definition'] ) {
+		$result['is_optimal'] = true;
+		$result['message']    = ( $result['runtime_defined'] && $result['is_mapped_request'] )
+			? __( 'wp-config.php 未硬编码（推荐），当前由域名映射动态接管', 'wp-domain-mapping' )
+			: __( 'wp-config.php 未硬编码（兼容多域名登录）', 'wp-domain-mapping' );
+	} else {
+		$result['has_warning'] = true;
+		$result['message']     = __( 'wp-config.php 已定义 COOKIE_DOMAIN，可能导致独立域名登录 Cookie 异常，建议移除', 'wp-domain-mapping' );
+	}
+
+	if ( function_exists( 'set_transient' ) ) {
+		$cache_data = $result;
+		unset( $cache_data['runtime_defined'], $cache_data['is_mapped_request'] );
+		set_transient( $cache_key, $cache_data, defined( 'HOUR_IN_SECONDS' ) ? HOUR_IN_SECONDS : 3600 );
+	}
+
+	return $result;
+}
+
+/**
+ * Legacy helper: COOKIE_DOMAIN warning never blocks admin access.
+ *
+ * @return bool
+ */
+function dm_cookie_domain_is_blocking() {
+	return false;
+}
+
+/**
+ * Check whether COOKIE_DOMAIN configuration is safe for domain mapping.
+ *
+ * @return bool
+ */
+function dm_is_cookie_domain_safe() {
+	$status = dm_check_cookie_domain_status();
+	return ! empty( $status['is_optimal'] );
 }
