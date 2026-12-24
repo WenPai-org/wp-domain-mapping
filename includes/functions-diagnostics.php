@@ -36,14 +36,76 @@ function dm_get_domains_by_blog_id_cached( $blog_id ) {
  * @param int|null $blog_id Optional blog ID.
  * @return void
  */
-function dm_clear_domain_cache( $blog_id = null ) {
-	$cache_group = 'domain_mapping';
+function dm_clear_domain_cache( $blog_id = null, $domains = array() ) {
+	$cache_group  = 'domain_mapping';
+	$hosts_to_del = array();
+
+	if ( is_string( $domains ) && '' !== trim( $domains ) ) {
+		$hosts_to_del[] = $domains;
+	} elseif ( is_array( $domains ) ) {
+		foreach ( $domains as $item ) {
+			if ( is_string( $item ) && '' !== trim( $item ) ) {
+				$hosts_to_del[] = $item;
+			}
+		}
+	}
 
 	if ( $blog_id ) {
-		wp_cache_delete( 'dm_domains_' . $blog_id, $cache_group );
-		wp_cache_delete( 'dm_domain_exists_' . $blog_id, $cache_group );
-	} else {
-		wp_cache_flush_group( $cache_group );
+		$bid = absint( $blog_id );
+
+		$cached_rows = wp_cache_get( 'dm_domains_' . $bid, $cache_group );
+		if ( is_array( $cached_rows ) ) {
+			foreach ( $cached_rows as $row ) {
+				if ( is_object( $row ) && ! empty( $row->domain ) ) {
+					$hosts_to_del[] = (string) $row->domain;
+				}
+			}
+		}
+
+		if ( function_exists( 'dm_get_domains_by_blog_id' ) && function_exists( 'dm_table_exists' ) && dm_table_exists( 'domains' ) ) {
+			$db_rows = dm_get_domains_by_blog_id( $bid );
+			if ( is_array( $db_rows ) ) {
+				foreach ( $db_rows as $row ) {
+					if ( is_object( $row ) && ! empty( $row->domain ) ) {
+						$hosts_to_del[] = (string) $row->domain;
+					}
+				}
+			}
+		}
+
+		if ( function_exists( 'get_site_option' ) ) {
+			$admin_hosts = get_site_option( 'dm_site_admin_hosts', array() );
+			if ( is_array( $admin_hosts ) && ! empty( $admin_hosts[ $bid ] ) ) {
+				$hosts_to_del[] = (string) $admin_hosts[ $bid ];
+			}
+		}
+
+		wp_cache_delete( 'dm_domains_' . $bid, $cache_group );
+		wp_cache_delete( 'dm_domain_exists_' . $bid, $cache_group );
+
+		foreach ( array_unique( $hosts_to_del ) as $host ) {
+			$normalized = strtolower( rtrim( trim( (string) $host ), '.' ) );
+			if ( '' === $normalized ) {
+				continue;
+			}
+			wp_cache_delete( 'dm_host_' . $normalized, $cache_group );
+			wp_cache_delete( 'dm_domain_exists_' . md5( $normalized ), $cache_group );
+			wp_cache_delete( 'dm_domain_exists_' . md5( (string) $host ), $cache_group );
+		}
+
+		return;
+	}
+
+	if ( ! empty( $hosts_to_del ) ) {
+		foreach ( array_unique( $hosts_to_del ) as $host ) {
+			$normalized = strtolower( rtrim( trim( (string) $host ), '.' ) );
+			if ( '' === $normalized ) {
+				continue;
+			}
+			wp_cache_delete( 'dm_host_' . $normalized, $cache_group );
+			wp_cache_delete( 'dm_domain_exists_' . md5( $normalized ), $cache_group );
+		}
+		return;
 	}
 
 	if ( function_exists( 'wp_cache_flush_group' ) ) {

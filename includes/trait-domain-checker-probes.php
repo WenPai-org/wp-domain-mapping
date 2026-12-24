@@ -156,6 +156,22 @@ trait WP_Domain_Mapping_Checker_Probes_Trait {
 	 * @return array<string, mixed>
 	 */
 	public static function probe_https( $domain, $dns_result = null ) {
+		$validation = WP_Domain_Mapping_Checker::validate_bindable_host( $domain );
+		if ( ! $validation['valid'] ) {
+			return array(
+				'checked'     => true,
+				'reachable'   => false,
+				'ssl_valid'   => false,
+				'status_code' => null,
+				'error'       => (string) ( $validation['error_code'] ?? 'invalid_domain' ),
+			);
+		}
+		$domain = $validation['domain'];
+
+		if ( null === $dns_result ) {
+			$dns_result = self::probe_dns( $domain );
+		}
+
 		if ( is_array( $dns_result ) && ! empty( $dns_result['has_private_ip'] ) ) {
 			return array(
 				'checked'     => true,
@@ -177,7 +193,7 @@ trait WP_Domain_Mapping_Checker_Probes_Trait {
 			);
 		}
 
-		if ( ! function_exists( 'wp_remote_head' ) ) {
+		if ( ! function_exists( 'wp_safe_remote_head' ) ) {
 			return array(
 				'checked'     => false,
 				'reachable'   => false,
@@ -187,7 +203,7 @@ trait WP_Domain_Mapping_Checker_Probes_Trait {
 			);
 		}
 
-		$response = wp_remote_head(
+		$response = wp_safe_remote_head(
 			'https://' . $domain . '/',
 			array(
 				'timeout'            => 5,

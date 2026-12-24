@@ -178,7 +178,7 @@ class WP_Domain_Mapping_Core {
 		if ( ! dm_table_exists( 'logins', true ) ) {
 			$wpdb->query(
 				"CREATE TABLE IF NOT EXISTS `{$this->tables['logins']}` (
-					`id` varchar(32) NOT NULL,
+					`id` varchar(64) NOT NULL,
 					`user_id` bigint(20) NOT NULL,
 					`blog_id` bigint(20) NOT NULL,
 					`t` timestamp NOT NULL default CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP,
@@ -482,8 +482,8 @@ class WP_Domain_Mapping_Core {
 	public function get_hash() {
 		$remote_login_hash = get_site_option( 'dm_hash' );
 
-		if ( null == $remote_login_hash ) {
-			$remote_login_hash = md5( time() );
+		if ( empty( $remote_login_hash ) || ! is_string( $remote_login_hash ) ) {
+			$remote_login_hash = $this->generate_secure_token();
 			update_site_option( 'dm_hash', $remote_login_hash );
 		}
 

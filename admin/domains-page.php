@@ -149,8 +149,8 @@ if ( ! defined( 'ABSPATH' ) ) {
                 <div id="domain-status" class="notice" style="display:none;"></div>
                 <form id="domain-list-form" method="POST">
                     <?php
-                    $per_page = isset( $_GET['per_page'] ) ? absint( $_GET['per_page'] ) : 20;
-                    $paged = isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1;
+                    $per_page = isset( $_GET['per_page'] ) ? max( 1, min( 200, absint( $_GET['per_page'] ) ) ) : 20;
+                    $paged = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
                     $offset = ( $paged - 1 ) * $per_page;
 
                     // Build the WHERE clause for filtering
@@ -388,8 +388,8 @@ function dm_domain_logs() {
     }
 
     // Get pagination parameters
-    $per_page = isset( $_GET['logs_per_page'] ) ? absint( $_GET['logs_per_page'] ) : 50;
-    $paged = isset( $_GET['logs_paged'] ) ? absint( $_GET['logs_paged'] ) : 1;
+    $per_page = isset( $_GET['logs_per_page'] ) ? max( 1, min( 200, absint( $_GET['logs_per_page'] ) ) ) : 50;
+    $paged = isset( $_GET['logs_paged'] ) ? max( 1, absint( $_GET['logs_paged'] ) ) : 1;
     $offset = ( $paged - 1 ) * $per_page;
 
     // Get action filter
