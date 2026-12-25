@@ -197,20 +197,22 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		$hide_wl = $display['hide_vendor_links'];
 		$ver     = defined( 'WP_DOMAIN_MAPPING_VERSION' ) ? (string) WP_DOMAIN_MAPPING_VERSION : '3.0.0';
 
+		$ico        = static fn( string $n ): string => class_exists( 'Wenpai_Admin_Icons', false ) ? (string) Wenpai_Admin_Icons::svg( $n ) : '';
 		$shell_args = array(
 			'slug'           => 'wp-domain-mapping',
 			'name'           => $display['name'],
 			'mark_html'      => self::brand_mark_svg(),
 			'current'        => 'help' === $tab ? '' : $tab,
 			'tabs'           => array(
-				array( 'id' => 'domains', 'label' => __( '域名', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'domains' ) ) ),
-				array( 'id' => 'dns-health', 'label' => __( '健康检查', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dns-health' ) ) ),
-				array( 'id' => 'dual-host', 'label' => __( '双域路由', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dual-host' ) ) ),
-				array( 'id' => 'tools', 'label' => __( '批量工具', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'tools' ) ) ),
-				array( 'id' => 'settings', 'label' => __( '设置', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'settings' ) ) ),
+				array( 'id' => 'domains', 'label' => __( '域名', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'domains' ) ), 'icon_html' => $ico( 'link' ) ),
+				array( 'id' => 'dns-health', 'label' => __( '健康检查', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dns-health' ) ), 'icon_html' => $ico( 'shield-check' ) ),
+				array( 'id' => 'dual-host', 'label' => __( '双域路由', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dual-host' ) ), 'icon_html' => $ico( 'server' ) ),
+				array( 'id' => 'tools', 'label' => __( '批量工具', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'tools' ) ), 'icon_html' => $ico( 'tools' ) ),
+				array( 'id' => 'settings', 'label' => __( '设置', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'settings' ) ), 'icon_html' => $ico( 'settings' ) ),
 			),
 			'help_url'       => $this->page_url( array( 'tab' => 'help' ) ),
 			'help_label'     => __( '帮助', 'wp-domain-mapping' ),
+			'help_icon_html' => $ico( 'help' ),
 			'whitelabel'     => $hide_wl,
 			'version'        => $hide_wl ? $ver : 'WP Domain Mapping ' . $ver,
 			'row_icon_style' => 'bare',
