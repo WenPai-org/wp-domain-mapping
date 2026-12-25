@@ -2,7 +2,7 @@
 /**
  * Multisite Dashboard widget integration for WP Domain Mapping.
  *
- * Contributes both a Network Admin domain mapping overview card and a
+ * Contributes a calm Network Admin domain & SSL monitoring card and a
  * Subsite mapped-domain status card via `wpmu_dashboard_register_widgets`.
  *
  * @package WP_Domain_Mapping
@@ -15,22 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class WP_Domain_Mapping_Dashboard_Widgets {
 
-	/**
-	 * Registers widget contribution hooks.
-	 *
-	 * @return void
-	 */
 	public static function register_hooks(): void {
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'wpmu_dashboard_register_widgets', array( __CLASS__, 'register_widgets' ) );
 		}
 	}
 
-	/**
-	 * Registers network and subsite cards in WP Multisite Dashboard.
-	 *
-	 * @return void
-	 */
 	public static function register_widgets(): void {
 		$registry_class = '\\WPMU_Dashboard\\Widgets\\WidgetRegistry';
 		if ( ! class_exists( $registry_class ) || ! is_callable( array( $registry_class, 'register_external_widget' ) ) ) {
@@ -43,7 +33,7 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 				'id'              => 'wpmu_domain_mapping_overview',
 				'scope'           => 'network',
 				'title'           => __( '独立域名映射', 'wp-domain-mapping' ),
-				'description'     => __( '查看全网已绑定独立域名、主域数量与近期映射列表。', 'wp-domain-mapping' ),
+				'description'     => __( '查看全网独立域名解析健康、SSL 证书到期与绑定列表。', 'wp-domain-mapping' ),
 				'plugin'          => 'wp-domain-mapping',
 				'icon'            => 'globe',
 				'column'          => 'side',
@@ -68,118 +58,198 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 		);
 	}
 
-	/**
-	 * Renders the Network Admin domain mapping overview widget.
-	 *
-	 * @return void
-	 */
 	public static function render_network_widget(): void {
 		global $wpdb;
 
-		$total     = 0;
-		$primaries = 0;
-		$sites     = 0;
-		$recent    = array();
-
+		$all_rows = array();
 		if ( isset( $wpdb ) && is_object( $wpdb ) && defined( 'WP_DOMAIN_MAPPING_TABLE_DOMAINS' ) ) {
 			$table = $wpdb->base_prefix . WP_DOMAIN_MAPPING_TABLE_DOMAINS;
 			$has   = function_exists( 'dm_table_exists' ) ? dm_table_exists( 'domains' ) : true;
 			if ( $has ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$stats = $wpdb->get_row( "SELECT COUNT(*) AS total, SUM(CASE WHEN active = 1 THEN 1 ELSE 0 END) AS primaries, COUNT(DISTINCT blog_id) AS sites FROM `{$table}`" );
-				if ( $stats ) {
-					$total     = (int) ( $stats->total ?? 0 );
-					$primaries = (int) ( $stats->primaries ?? 0 );
-					$sites     = (int) ( $stats->sites ?? 0 );
-				}
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$rows = $wpdb->get_results( "SELECT blog_id, domain, active FROM `{$table}` ORDER BY id DESC LIMIT 4" );
+				$rows = $wpdb->get_results( "SELECT blog_id, domain, active FROM `{$table}` ORDER BY active DESC, id DESC LIMIT 50" );
 				if ( is_array( $rows ) ) {
-					$recent = $rows;
+					$all_rows = $rows;
 				}
 			}
 		}
 
-		$url = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+		$domains_url = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
 			? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->page_url( array( 'tab' => 'domains' ) )
 			: ( function_exists( 'network_admin_url' ) ? add_query_arg( array( 'page' => 'domain-mapping', 'tab' => 'domains' ), network_admin_url( 'settings.php' ) ) : '' );
+		$health_url  = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+			? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->page_url( array( 'tab' => 'dns-health', 'section' => 'health' ) )
+			: ( '' !== $domains_url ? add_query_arg( array( 'tab' => 'dns-health', 'section' => 'health' ), $domains_url ) : '' );
 
-		echo '<dl class="wpmud-env-grid is-three">';
-		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '已映射域名', 'wp-domain-mapping' ) . '</dt><dd' . ( 0 === $total ? ' class="is-zero"' : '' ) . '>' . esc_html( (string) $total ) . '</dd></div>';
-		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '主域名数', 'wp-domain-mapping' ) . '</dt><dd' . ( 0 === $primaries ? ' class="is-zero"' : '' ) . '>' . esc_html( (string) $primaries ) . '</dd></div>';
-		echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '覆盖站点数', 'wp-domain-mapping' ) . '</dt><dd' . ( 0 === $sites ? ' class="is-zero"' : '' ) . '>' . esc_html( (string) $sites ) . '</dd></div>';
-		echo '</dl>';
+		$total = count( $all_rows );
+		echo '<div class="wpmud-w-body">';
 
-		if ( empty( $recent ) ) {
-			echo '<p class="wpmud-todo-empty">' . esc_html__( '尚未为子站绑定独立域名，可在域名管理中添加映射记录。', 'wp-domain-mapping' ) . '</p>';
-		} else {
-			echo '<ul class="wpmud-activity-list">';
-			foreach ( $recent as $row ) {
-				$badge_class = ! empty( $row->active ) ? 'wpmud-pill is-ok' : 'wpmud-pill is-mute';
-				$badge_text  = ! empty( $row->active ) ? __( '主域', 'wp-domain-mapping' ) : __( '别名', 'wp-domain-mapping' );
-				echo '<li class="wpmud-activity-row">';
-				echo '<span class="wpmud-activity-main"><span>' . esc_html( (string) $row->domain ) . '</span><span class="wpmud-todo-empty">#' . esc_html( (string) (int) $row->blog_id ) . '</span></span>';
-				echo '<span class="' . esc_attr( $badge_class ) . '">' . esc_html( $badge_text ) . '</span>';
-				echo '</li>';
+		if ( 0 === $total ) {
+			echo '<div class="wpmud-w-empty">';
+			echo '<span>' . esc_html__( '尚未为子站绑定独立域名，绑定后自动监测解析与证书到期。', 'wp-domain-mapping' ) . '</span>';
+			if ( '' !== $domains_url ) {
+				echo '<a class="wpmud-text-link" href="' . esc_url( $domains_url ) . '">' . esc_html__( '添加域名', 'wp-domain-mapping' ) . ' &rsaquo;</a>';
 			}
-			echo '</ul>';
+			echo '</div>';
+			echo '</div>';
+			return;
 		}
 
-		if ( '' !== $url ) {
-			$display = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
-				? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->resolve_display()
-				: array( 'name' => __( '文派多站点域名绑定', 'wp-domain-mapping' ), 'hide_vendor_links' => false );
-			$foot_note = ! empty( $display['hide_vendor_links'] )
-				? ''
-				: sprintf( __( '由%s提供', 'wp-domain-mapping' ), (string) $display['name'] );
-			echo '<div class="wpmud-box-foot-row"><span class="wpmud-todo-empty">' . esc_html( $foot_note ) . '</span>';
-			echo '<a class="wpmud-text-link" href="' . esc_url( $url ) . '">' . esc_html__( '管理独立域名', 'wp-domain-mapping' ) . ' &rsaquo;</a></div>';
+		$healthy_n   = 0;
+		$expiring_n  = 0;
+		$error_n     = 0;
+		$unchecked_n = 0;
+		$enriched    = array();
+
+		foreach ( $all_rows as $row ) {
+			$dom   = (string) ( $row->domain ?? '' );
+			$bid   = (int) ( $row->blog_id ?? 0 );
+			$prim  = 1 === (int) ( $row->active ?? 0 );
+			$state = self::evaluate_domain_state( $dom );
+			if ( 'ok' === $state['bucket'] ) {
+				++$healthy_n;
+			} elseif ( 'warn' === $state['bucket'] ) {
+				++$expiring_n;
+			} elseif ( 'bad' === $state['bucket'] ) {
+				++$error_n;
+			} else {
+				++$unchecked_n;
+			}
+			$enriched[] = array( 'domain' => $dom, 'blog_id' => $bid, 'primary' => $prim, 'state' => $state );
 		}
+
+		usort(
+			$enriched,
+			static function ( array $a, array $b ): int {
+				$rank = array( 'bad' => 0, 'warn' => 1, 'ok' => 2, 'mute' => 3 );
+				$ra   = $rank[ $a['state']['bucket'] ] ?? 4;
+				$rb   = $rank[ $b['state']['bucket'] ] ?? 4;
+				return $ra !== $rb ? ( $ra <=> $rb ) : ( (int) $b['primary'] <=> (int) $a['primary'] );
+			}
+		);
+
+		$parts = array();
+		if ( $healthy_n > 0 ) {
+			$parts[] = sprintf( __( '正常 %d', 'wp-domain-mapping' ), $healthy_n );
+		}
+		if ( $expiring_n > 0 ) {
+			$parts[] = sprintf( __( '临期 %d', 'wp-domain-mapping' ), $expiring_n );
+		}
+		if ( $error_n > 0 ) {
+			$parts[] = sprintf( __( '异常 %d', 'wp-domain-mapping' ), $error_n );
+		}
+		if ( $unchecked_n > 0 ) {
+			$parts[] = sprintf( __( '待检 %d', 'wp-domain-mapping' ), $unchecked_n );
+		}
+
+		// Quiet slim 4px segmented bar + single-line count caption.
+		echo '<div class="wpmud-w-segwrap">';
+		echo '<div class="wpmud-w-seghead"><span>' . esc_html( implode( ' · ', $parts ) ) . '</span><span>' . esc_html( sprintf( __( '共 %d 个域名', 'wp-domain-mapping' ), $total ) ) . '</span></div>';
+		echo '<div class="wpmud-w-segbar" role="img" aria-label="' . esc_attr( __( '域名健康状态分布', 'wp-domain-mapping' ) ) . '">';
+		foreach ( array( array( $healthy_n, 'is-ok' ), array( $expiring_n, 'is-warn' ), array( $error_n, 'is-bad' ), array( $unchecked_n, 'is-mute' ) ) as $seg ) {
+			if ( $seg[0] > 0 ) {
+				$pct = round( ( $seg[0] / $total ) * 100, 1 );
+				echo '<span class="wpmud-w-seg ' . esc_attr( $seg[1] ) . '" style="width:' . esc_attr( (string) $pct ) . '%"></span>';
+			}
+		}
+		echo '</div>';
+		echo '</div>';
+
+		// Live domain rows: healthy rows use calm plain text; ONLY warning/error rows light up with an alert badge!
+		echo '<ul class="wpmud-w-list">';
+		foreach ( array_slice( $enriched, 0, 4 ) as $item ) {
+			$bid   = (int) $item['blog_id'];
+			$sname = function_exists( 'get_blog_option' ) ? trim( (string) get_blog_option( $bid, 'blogname', '' ) ) : '';
+			$sub   = '' !== $sname ? $sname : sprintf( '#%d', $bid );
+			if ( ! empty( $item['primary'] ) ) {
+				$sub .= ' · ' . __( '主域', 'wp-domain-mapping' );
+			}
+			$bkt = (string) $item['state']['bucket'];
+			echo '<li class="wpmud-w-row">';
+			echo '<div class="wpmud-w-row-main"><span class="wpmud-w-row-title">' . esc_html( (string) $item['domain'] ) . '</span><span class="wpmud-w-row-sub">' . esc_html( $sub ) . '</span></div>';
+			if ( 'warn' === $bkt || 'bad' === $bkt ) {
+				$acls = 'bad' === $bkt ? ' is-bad' : '';
+				echo '<span class="wpmud-w-alert' . $acls . '">' . esc_html( (string) $item['state']['label'] ) . '</span>';
+			} else {
+				echo '<span class="wpmud-w-row-end">' . esc_html( (string) $item['state']['label'] ) . '</span>';
+			}
+			echo '</li>';
+		}
+		echo '</ul>';
+
+		if ( '' !== $domains_url ) {
+			echo '<div class="wpmud-w-foot">';
+			echo '<a class="wpmud-w-foot-sub" href="' . esc_url( $health_url ) . '">' . esc_html__( '健康检查', 'wp-domain-mapping' ) . '</a>';
+			echo '<a class="wpmud-text-link" href="' . esc_url( $domains_url ) . '">' . esc_html__( '域名管理', 'wp-domain-mapping' ) . ' &rsaquo;</a>';
+			echo '</div>';
+		}
+		echo '</div>';
 	}
 
-	/**
-	 * Renders the Subsite dashboard domain mapping card.
-	 *
-	 * @return void
-	 */
 	public static function render_subsite_widget(): void {
-		$blog_id = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 1;
-		$domains = function_exists( 'dm_get_domains_by_blog_id' ) ? dm_get_domains_by_blog_id( $blog_id ) : array();
-		if ( ! is_array( $domains ) ) {
-			$domains = array();
+		$blog_id = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 0;
+		$rows    = ( $blog_id > 0 && function_exists( 'dm_get_domains_by_blog_id' ) ) ? dm_get_domains_by_blog_id( $blog_id ) : array();
+
+		echo '<div class="wpmud-w-body">';
+		if ( empty( $rows ) ) {
+			echo '<div class="wpmud-w-empty"><span>' . esc_html__( '当前站点尚未绑定独立域名，如需启用请联系网络管理员配置。', 'wp-domain-mapping' ) . '</span></div>';
+			echo '</div>';
+			return;
 		}
 
-		$primary = '';
-		$aliases = array();
-		foreach ( $domains as $row ) {
-			$host = is_object( $row ) ? (string) ( $row->domain ?? '' ) : '';
-			if ( '' === $host ) {
-				continue;
-			}
-			if ( ! empty( $row->active ) && '' === $primary ) {
-				$primary = $host;
+		echo '<ul class="wpmud-w-list">';
+		foreach ( array_slice( (array) $rows, 0, 5 ) as $item ) {
+			$dom   = (string) ( $item->domain ?? '' );
+			$is_p  = 1 === (int) ( $item->active ?? 0 );
+			$state = self::evaluate_domain_state( $dom );
+			$badge = $is_p ? __( '主域名', 'wp-domain-mapping' ) : __( '附加域名', 'wp-domain-mapping' );
+			echo '<li class="wpmud-w-row"><div class="wpmud-w-row-main"><span class="wpmud-w-row-title">' . esc_html( $dom ) . '</span><span class="wpmud-w-row-sub">' . esc_html( $badge ) . '</span></div>';
+			if ( 'warn' === $state['bucket'] || 'bad' === $state['bucket'] ) {
+				echo '<span class="wpmud-w-alert' . ( 'bad' === $state['bucket'] ? ' is-bad' : '' ) . '">' . esc_html( $state['label'] ) . '</span>';
 			} else {
-				$aliases[] = $host;
+				echo '<span class="wpmud-w-row-end">' . esc_html( $state['label'] ) . '</span>';
+			}
+			echo '</li>';
+		}
+		echo '</ul>';
+		echo '</div>';
+	}
+
+	private static function evaluate_domain_state( string $domain ): array {
+		$res = function_exists( 'dm_get_health_result' ) ? dm_get_health_result( $domain ) : null;
+		if ( ! is_array( $res ) ) {
+			return array( 'bucket' => 'mute', 'label' => __( '待检测', 'wp-domain-mapping' ) );
+		}
+
+		$dns_ok = isset( $res['dns_status'] ) && 'success' === $res['dns_status'];
+		$ssl_ok = ! empty( $res['ssl_valid'] );
+		$acc_ok = ! empty( $res['accessible'] );
+
+		if ( ! $dns_ok ) {
+			return array( 'bucket' => 'bad', 'label' => __( '解析异常', 'wp-domain-mapping' ) );
+		}
+		if ( ! $ssl_ok ) {
+			return array( 'bucket' => 'bad', 'label' => __( '证书异常', 'wp-domain-mapping' ) );
+		}
+		if ( ! $acc_ok ) {
+			return array( 'bucket' => 'bad', 'label' => __( '访问异常', 'wp-domain-mapping' ) );
+		}
+
+		$exp_raw = isset( $res['ssl_expiry'] ) ? trim( (string) $res['ssl_expiry'] ) : '';
+		if ( '' !== $exp_raw ) {
+			$exp_ts = strtotime( $exp_raw );
+			if ( false !== $exp_ts ) {
+				$days = (int) floor( ( $exp_ts - time() ) / 86400 );
+				if ( $days <= 0 ) {
+					return array( 'bucket' => 'bad', 'label' => __( '证书过期', 'wp-domain-mapping' ) );
+				}
+				if ( $days <= 30 ) {
+					return array( 'bucket' => 'warn', 'label' => sprintf( __( '证书剩 %d 天', 'wp-domain-mapping' ), $days ) );
+				}
+				return array( 'bucket' => 'ok', 'label' => sprintf( __( 'SSL %d 天', 'wp-domain-mapping' ), $days ) );
 			}
 		}
 
-		$manage_url = function_exists( 'admin_url' ) && function_exists( 'get_site_option' ) && get_site_option( 'dm_user_settings' )
-			? admin_url( 'tools.php?page=domainmapping' )
-			: '';
-
-		if ( '' === $primary && empty( $aliases ) ) {
-			echo '<p class="wpmud-todo-empty">' . esc_html__( '当前站点使用默认网络地址，尚未绑定独立域名。', 'wp-domain-mapping' ) . '</p>';
-		} else {
-			$alias_count = count( $aliases );
-			echo '<dl class="wpmud-env-grid">';
-			echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '当前主域名', 'wp-domain-mapping' ) . '</dt><dd>' . esc_html( '' !== $primary ? $primary : '—' ) . '</dd></div>';
-			echo '<div class="wpmud-env-cell"><dt>' . esc_html__( '附加别名域', 'wp-domain-mapping' ) . '</dt><dd' . ( 0 === $alias_count ? ' class="is-zero"' : '' ) . '>' . esc_html( (string) $alias_count ) . '</dd></div>';
-			echo '</dl>';
-		}
-
-		if ( '' !== $manage_url ) {
-			echo '<div class="wpmud-box-foot-row"><span class="wpmud-todo-empty">' . esc_html__( '域名解析生效后自动同步', 'wp-domain-mapping' ) . '</span>';
-			echo '<a class="wpmud-text-link" href="' . esc_url( $manage_url ) . '">' . esc_html__( '域名绑定设置', 'wp-domain-mapping' ) . ' &rsaquo;</a></div>';
-		}
+		return array( 'bucket' => 'ok', 'label' => __( '正常', 'wp-domain-mapping' ) );
 	}
 }

@@ -257,7 +257,10 @@ class WP_Domain_Mapping_Core {
 			unset( $admin_hosts[ $blog_id ] );
 			update_site_option( 'dm_site_admin_hosts', $admin_hosts );
 		}
-		if ( function_exists( 'delete_blog_option' ) ) { delete_blog_option( $blog_id, 'dm_admin_host' ); }
+		if ( function_exists( 'delete_blog_option' ) ) { $opt_tbl = isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_blog_prefix' ) ? $wpdb->get_blog_prefix( $blog_id ) . 'options' : '';
+		if ( '' !== $opt_tbl && $opt_tbl === (string) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $opt_tbl ) ) ) {
+			delete_blog_option( $blog_id, 'dm_admin_host' );
+		} }
 		dm_clear_domain_cache( $blog_id, $domains );
 	}
 
