@@ -68,7 +68,7 @@ class WPDM_Sunrise_Spy_WPDB extends WPDM_Mock_WPDB {
 	}
 
 	public function get_results( $query ) {
-		if ( false !== stripos( (string) $query, 'ORDER BY id DESC LIMIT 4' ) ) {
+		if ( false !== stripos( (string) $query, 'ORDER BY id DESC LIMIT 4' ) || false !== stripos( (string) $query, 'ORDER BY active DESC, id DESC LIMIT 50' ) ) {
 			return array_values( $this->domains_rows );
 		}
 		return parent::get_results( $query );
@@ -279,7 +279,7 @@ $assert( false !== strpos( $actions_src, 'SET active = 0 WHERE blog_id = %d AND 
 ob_start();
 WP_Domain_Mapping_Dashboard_Widgets::render_network_widget();
 $widget_html = (string) ob_get_clean();
-$assert( false !== strpos( $widget_html, '<dd>2</dd>' ), 'Network dashboard widget displays real mapped domain count (2, not 0)' );
+$assert( false !== strpos( $widget_html, '共 2 个域名' ), 'Network dashboard widget displays real mapped domain count (2, not 0)' );
 $assert( false !== strpos( $widget_html, 'store.custom-shop.io' ), 'Network dashboard widget lists mapped domain store.custom-shop.io' );
 
 /* ==========================================================================
