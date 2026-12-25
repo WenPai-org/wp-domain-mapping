@@ -2,8 +2,8 @@
 /**
  * Multisite Dashboard widget integration for WP Domain Mapping.
  *
- * Contributes a calm Network Admin domain & SSL monitoring card and a
- * Subsite mapped-domain status card via `wpmu_dashboard_register_widgets`.
+ * Contributes a visual SSL radial gauge & certificate runway horizon widget via
+ * `wpmu_dashboard_register_widgets`.
  *
  * @package WP_Domain_Mapping
  * @since   3.0.1
@@ -33,7 +33,7 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 				'id'              => 'wpmu_domain_mapping_overview',
 				'scope'           => 'network',
 				'title'           => __( '独立域名映射', 'wp-domain-mapping' ),
-				'description'     => __( '查看全网独立域名解析健康、SSL 证书到期与绑定列表。', 'wp-domain-mapping' ),
+				'description'     => __( '查看独立域名证书健康环与各域名 SSL 剩余有效期跑道。', 'wp-domain-mapping' ),
 				'plugin'          => 'wp-domain-mapping',
 				'icon'            => 'globe',
 				'column'          => 'side',
@@ -95,11 +95,10 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			return;
 		}
 
-		$healthy_n   = 0;
-		$expiring_n  = 0;
-		$error_n     = 0;
-		$unchecked_n = 0;
-		$enriched    = array();
+		$healthy_n  = 0;
+		$expiring_n = 0;
+		$error_n    = 0;
+		$enriched   = array();
 
 		foreach ( $all_rows as $row ) {
 			$dom   = (string) ( $row->domain ?? '' );
@@ -112,8 +111,6 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 				++$expiring_n;
 			} elseif ( 'bad' === $state['bucket'] ) {
 				++$error_n;
-			} else {
-				++$unchecked_n;
 			}
 			$enriched[] = array( 'domain' => $dom, 'blog_id' => $bid, 'primary' => $prim, 'state' => $state );
 		}
@@ -128,35 +125,23 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			}
 		);
 
-		$parts = array();
-		if ( $healthy_n > 0 ) {
-			$parts[] = sprintf( __( '正常 %d', 'wp-domain-mapping' ), $healthy_n );
-		}
-		if ( $expiring_n > 0 ) {
-			$parts[] = sprintf( __( '临期 %d', 'wp-domain-mapping' ), $expiring_n );
-		}
-		if ( $error_n > 0 ) {
-			$parts[] = sprintf( __( '异常 %d', 'wp-domain-mapping' ), $error_n );
-		}
-		if ( $unchecked_n > 0 ) {
-			$parts[] = sprintf( __( '待检 %d', 'wp-domain-mapping' ), $unchecked_n );
-		}
+		// Top Visual Centerpiece: 58px slender SVG radial SSL arc gauge + calm conclusion.
+		$summary_line = $expiring_n > 0
+			? sprintf( __( '%d 个证书充裕 · %d 个临期需续签', 'wp-domain-mapping' ), $healthy_n, $expiring_n )
+			: ( $error_n > 0
+				? sprintf( __( '%d 个正常 · %d 个解析或证书异常', 'wp-domain-mapping' ), $healthy_n, $error_n )
+				: sprintf( __( '全部 %d 个域名解析与证书稳定', 'wp-domain-mapping' ), $total ) );
 
-		// Quiet slim 4px segmented bar + single-line count caption.
-		echo '<div class="wpmud-w-segwrap">';
-		echo '<div class="wpmud-w-seghead"><span>' . esc_html( implode( ' · ', $parts ) ) . '</span><span>' . esc_html( sprintf( __( '共 %d 个域名', 'wp-domain-mapping' ), $total ) ) . '</span></div>';
-		echo '<div class="wpmud-w-segbar" role="img" aria-label="' . esc_attr( __( '域名健康状态分布', 'wp-domain-mapping' ) ) . '">';
-		foreach ( array( array( $healthy_n, 'is-ok' ), array( $expiring_n, 'is-warn' ), array( $error_n, 'is-bad' ), array( $unchecked_n, 'is-mute' ) ) as $seg ) {
-			if ( $seg[0] > 0 ) {
-				$pct = round( ( $seg[0] / $total ) * 100, 1 );
-				echo '<span class="wpmud-w-seg ' . esc_attr( $seg[1] ) . '" style="width:' . esc_attr( (string) $pct ) . '%"></span>';
-			}
-		}
+		echo '<div class="wpmud-w-gauge-wrap">';
+		echo self::render_radial_gauge_svg( $healthy_n, $expiring_n, $error_n, $total ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Numeric SVG.
+		echo '<div class="wpmud-w-visual-left">';
+		echo '<div class="wpmud-w-gauge-title">' . esc_html( sprintf( __( '共 %d 个域名运行中', 'wp-domain-mapping' ), $total ) ) . '</div>';
+		echo '<span class="wpmud-w-sub-meta">' . esc_html( $summary_line ) . '</span>';
 		echo '</div>';
 		echo '</div>';
 
-		// Live domain rows: healthy rows use calm plain text; ONLY warning/error rows light up with an alert badge!
-		echo '<ul class="wpmud-w-list">';
+		// Bottom Visual Centerpiece: 4 SSL Horizon Runway Bars (visual length tells expiry at a glance).
+		echo '<ul class="wpmud-w-runway-list">';
 		foreach ( array_slice( $enriched, 0, 4 ) as $item ) {
 			$bid   = (int) $item['blog_id'];
 			$sname = function_exists( 'get_blog_option' ) ? trim( (string) get_blog_option( $bid, 'blogname', '' ) ) : '';
@@ -164,15 +149,23 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			if ( ! empty( $item['primary'] ) ) {
 				$sub .= ' · ' . __( '主域', 'wp-domain-mapping' );
 			}
-			$bkt = (string) $item['state']['bucket'];
-			echo '<li class="wpmud-w-row">';
-			echo '<div class="wpmud-w-row-main"><span class="wpmud-w-row-title">' . esc_html( (string) $item['domain'] ) . '</span><span class="wpmud-w-row-sub">' . esc_html( $sub ) . '</span></div>';
-			if ( 'warn' === $bkt || 'bad' === $bkt ) {
-				$acls = 'bad' === $bkt ? ' is-bad' : '';
-				echo '<span class="wpmud-w-alert' . $acls . '">' . esc_html( (string) $item['state']['label'] ) . '</span>';
-			} else {
-				echo '<span class="wpmud-w-row-end">' . esc_html( (string) $item['state']['label'] ) . '</span>';
-			}
+			$st    = $item['state'];
+			$bkt   = (string) $st['bucket'];
+			$pct   = (int) $st['runway_pct'];
+			$icls  = 'warn' === $bkt ? ' is-warn' : ( 'bad' === $bkt ? ' is-bad' : '' );
+			$ico   = 'warn' === $bkt || 'bad' === $bkt
+				? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>'
+				: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+			echo '<li class="wpmud-w-runway-row">';
+			echo '<div class="wpmud-w-runway-info">';
+			echo '<span class="wpmud-w-runway-ico' . $icls . '">' . $ico . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static SVG.
+			echo '<div class="wpmud-w-runway-text"><span class="wpmud-w-runway-dom">' . esc_html( (string) $item['domain'] ) . '</span><span class="wpmud-w-runway-site">' . esc_html( $sub ) . '</span></div>';
+			echo '</div>';
+			echo '<div class="wpmud-w-runway-meter">';
+			echo '<div class="wpmud-w-runway-track"><span class="wpmud-w-runway-fill' . $icls . '" style="width:' . esc_attr( (string) $pct ) . '%"></span></div>';
+			echo '<span class="wpmud-w-runway-days' . $icls . '">' . esc_html( (string) $st['short_label'] ) . '</span>';
+			echo '</div>';
 			echo '</li>';
 		}
 		echo '</ul>';
@@ -186,6 +179,37 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 		echo '</div>';
 	}
 
+	private static function render_radial_gauge_svg( int $ok, int $warn, int $bad, int $total ): string {
+		$r    = 23.0;
+		$circ = 2.0 * M_PI * $r;
+		$den  = max( 1, $total );
+		$ok_l = round( ( $ok / $den ) * $circ, 2 );
+		$wn_l = round( ( $warn / $den ) * $circ, 2 );
+		$bd_l = round( ( $bad / $den ) * $circ, 2 );
+		$gap  = ( $ok > 0 && ( $warn > 0 || $bad > 0 ) ) ? 4.0 : 0.0;
+
+		$svg  = '<svg class="wpmud-w-gauge" viewBox="0 0 58 58" aria-hidden="true">';
+		$svg .= '<circle cx="29" cy="29" r="23" fill="none" stroke="rgba(15,23,42,0.065)" stroke-width="4.5"/>';
+		$off  = 0.0;
+		if ( $ok > 0 ) {
+			$seg  = max( 2.0, $ok_l - $gap );
+			$svg .= sprintf( '<circle cx="29" cy="29" r="23" fill="none" stroke="#0a8754" stroke-opacity="0.82" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" transform="rotate(-90 29 29)"/>', $seg, $circ, -$off );
+			$off += $ok_l;
+		}
+		if ( $warn > 0 ) {
+			$seg  = max( 2.0, $wn_l - $gap );
+			$svg .= sprintf( '<circle cx="29" cy="29" r="23" fill="none" stroke="#b4690e" stroke-opacity="0.86" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" transform="rotate(-90 29 29)"/>', $seg, $circ, -$off );
+			$off += $wn_l;
+		}
+		if ( $bad > 0 ) {
+			$seg  = max( 2.0, $bd_l - $gap );
+			$svg .= sprintf( '<circle cx="29" cy="29" r="23" fill="none" stroke="#c92a2a" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" transform="rotate(-90 29 29)"/>', $seg, $circ, -$off );
+		}
+		$svg .= '<text x="29" y="33" text-anchor="middle" font-size="13" fill="#1e1e1e">' . esc_html( sprintf( '%d/%d', $ok, $total ) ) . '</text>';
+		$svg .= '</svg>';
+		return $svg;
+	}
+
 	public static function render_subsite_widget(): void {
 		$blog_id = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 0;
 		$rows    = ( $blog_id > 0 && function_exists( 'dm_get_domains_by_blog_id' ) ) ? dm_get_domains_by_blog_id( $blog_id ) : array();
@@ -197,19 +221,15 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			return;
 		}
 
-		echo '<ul class="wpmud-w-list">';
+		echo '<ul class="wpmud-w-runway-list">';
 		foreach ( array_slice( (array) $rows, 0, 5 ) as $item ) {
 			$dom   = (string) ( $item->domain ?? '' );
 			$is_p  = 1 === (int) ( $item->active ?? 0 );
-			$state = self::evaluate_domain_state( $dom );
+			$st    = self::evaluate_domain_state( $dom );
+			$bkt   = (string) $st['bucket'];
+			$icls  = 'warn' === $bkt ? ' is-warn' : ( 'bad' === $bkt ? ' is-bad' : '' );
 			$badge = $is_p ? __( '主域名', 'wp-domain-mapping' ) : __( '附加域名', 'wp-domain-mapping' );
-			echo '<li class="wpmud-w-row"><div class="wpmud-w-row-main"><span class="wpmud-w-row-title">' . esc_html( $dom ) . '</span><span class="wpmud-w-row-sub">' . esc_html( $badge ) . '</span></div>';
-			if ( 'warn' === $state['bucket'] || 'bad' === $state['bucket'] ) {
-				echo '<span class="wpmud-w-alert' . ( 'bad' === $state['bucket'] ? ' is-bad' : '' ) . '">' . esc_html( $state['label'] ) . '</span>';
-			} else {
-				echo '<span class="wpmud-w-row-end">' . esc_html( $state['label'] ) . '</span>';
-			}
-			echo '</li>';
+			echo '<li class="wpmud-w-runway-row"><div class="wpmud-w-runway-text"><span class="wpmud-w-runway-dom">' . esc_html( $dom ) . '</span><span class="wpmud-w-runway-site">' . esc_html( $badge ) . '</span></div><div class="wpmud-w-runway-meter"><div class="wpmud-w-runway-track"><span class="wpmud-w-runway-fill' . $icls . '" style="width:' . esc_attr( (string) $st['runway_pct'] ) . '%"></span></div><span class="wpmud-w-runway-days' . $icls . '">' . esc_html( (string) $st['short_label'] ) . '</span></div></li>';
 		}
 		echo '</ul>';
 		echo '</div>';
@@ -218,38 +238,29 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 	private static function evaluate_domain_state( string $domain ): array {
 		$res = function_exists( 'dm_get_health_result' ) ? dm_get_health_result( $domain ) : null;
 		if ( ! is_array( $res ) ) {
-			return array( 'bucket' => 'mute', 'label' => __( '待检测', 'wp-domain-mapping' ) );
+			return array( 'bucket' => 'mute', 'short_label' => __( '待检', 'wp-domain-mapping' ), 'runway_pct' => 12 );
 		}
-
 		$dns_ok = isset( $res['dns_status'] ) && 'success' === $res['dns_status'];
 		$ssl_ok = ! empty( $res['ssl_valid'] );
 		$acc_ok = ! empty( $res['accessible'] );
-
-		if ( ! $dns_ok ) {
-			return array( 'bucket' => 'bad', 'label' => __( '解析异常', 'wp-domain-mapping' ) );
+		if ( ! $dns_ok || ! $ssl_ok || ! $acc_ok ) {
+			return array( 'bucket' => 'bad', 'short_label' => __( '异常', 'wp-domain-mapping' ), 'runway_pct' => 14 );
 		}
-		if ( ! $ssl_ok ) {
-			return array( 'bucket' => 'bad', 'label' => __( '证书异常', 'wp-domain-mapping' ) );
-		}
-		if ( ! $acc_ok ) {
-			return array( 'bucket' => 'bad', 'label' => __( '访问异常', 'wp-domain-mapping' ) );
-		}
-
 		$exp_raw = isset( $res['ssl_expiry'] ) ? trim( (string) $res['ssl_expiry'] ) : '';
 		if ( '' !== $exp_raw ) {
 			$exp_ts = strtotime( $exp_raw );
 			if ( false !== $exp_ts ) {
 				$days = (int) floor( ( $exp_ts - time() ) / 86400 );
 				if ( $days <= 0 ) {
-					return array( 'bucket' => 'bad', 'label' => __( '证书过期', 'wp-domain-mapping' ) );
+					return array( 'bucket' => 'bad', 'short_label' => __( '过期', 'wp-domain-mapping' ), 'runway_pct' => 8 );
 				}
+				$pct = max( 10, min( 100, (int) round( ( $days / 180.0 ) * 100 ) ) );
 				if ( $days <= 30 ) {
-					return array( 'bucket' => 'warn', 'label' => sprintf( __( '证书剩 %d 天', 'wp-domain-mapping' ), $days ) );
+					return array( 'bucket' => 'warn', 'short_label' => sprintf( __( '剩 %d 天', 'wp-domain-mapping' ), $days ), 'runway_pct' => max( 12, $pct ) );
 				}
-				return array( 'bucket' => 'ok', 'label' => sprintf( __( 'SSL %d 天', 'wp-domain-mapping' ), $days ) );
+				return array( 'bucket' => 'ok', 'short_label' => sprintf( __( '%d 天', 'wp-domain-mapping' ), $days ), 'runway_pct' => $pct );
 			}
 		}
-
-		return array( 'bucket' => 'ok', 'label' => __( '正常', 'wp-domain-mapping' ) );
+		return array( 'bucket' => 'ok', 'short_label' => __( '正常', 'wp-domain-mapping' ), 'runway_pct' => 85 );
 	}
 }
