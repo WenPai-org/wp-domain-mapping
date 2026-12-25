@@ -150,7 +150,7 @@ $diag = apply_filters( 'wenpai_site_diagnostics', array() );
 $assert( isset( $diag['wp-domain-mapping'] ), 'wenpai_site_diagnostics filter registers wp-domain-mapping entry' );
 
 // Non-blocking render across all 6 tabs (zero wp_die, zero form-table, zero widefat, zero Emoji).
-foreach ( array( 'domains', 'dual-host', 'rewriter', 'health', 'settings', 'help' ) as $tab_name ) {
+foreach ( array( 'overview', 'domains', 'dual-host', 'rewriter', 'health', 'settings', 'help' ) as $tab_name ) {
 	ob_start();
 	$console->render_page( $tab_name );
 	$html = (string) ob_get_clean();
