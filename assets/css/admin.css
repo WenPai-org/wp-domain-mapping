@@ -247,3 +247,351 @@
 .dm-icon-muted {
   color: var(--wenpai-ico-muted);
 }
+
+/* Scoped visual craft tokens (theme-aware via kit semantic vars). */
+.wenpai-app[data-wenpai-product="wp-domain-mapping"] {
+  --dm-vc-ok: var(--wenpai-ok);
+  --dm-vc-ok-ink: var(--wenpai-ok-ink);
+  --dm-vc-ok-soft: var(--wenpai-ok-soft);
+  --dm-vc-warn: var(--wenpai-warn);
+  --dm-vc-warn-ink: var(--wenpai-warn-ink);
+  --dm-vc-warn-soft: var(--wenpai-warn-soft);
+  --dm-vc-bad: var(--wenpai-bad);
+  --dm-vc-bad-ink: var(--wenpai-bad-ink);
+  --dm-vc-bad-soft: var(--wenpai-bad-soft);
+  --dm-vc-accent: var(--wenpai-accent);
+  --dm-vc-accent-soft: var(--wenpai-accent-soft);
+  --dm-vc-accent-line: var(--wenpai-accent-line);
+  --dm-vc-track: var(--wenpai-line-soft);
+  --dm-vc-track-strong: var(--wenpai-track-off);
+  --dm-vc-surface: var(--wenpai-surface-soft);
+}
+
+/* Tab 2: Visual SSL & DNS Health Banner. */
+.wenpai-app .dm-vc-health-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.35fr) minmax(230px, 1fr);
+  align-items: center;
+  gap: var(--wenpai-space-6);
+}
+
+.wenpai-app .dm-vc-health-gauge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.wenpai-app .dm-vc-radial {
+  display: block;
+  width: 76px;
+  height: 76px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wenpai-app .dm-vc-health-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wenpai-space-3);
+  min-width: 0;
+}
+
+.wenpai-app .dm-vc-health-headline {
+  margin: 0;
+  color: var(--wenpai-ink);
+  font-size: var(--wenpai-text-body);
+  line-height: var(--wenpai-leading-body);
+}
+
+.wenpai-app .dm-vc-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wenpai-space-3);
+}
+
+.wenpai-app .dm-vc-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wenpai-space-0-5);
+  padding-left: var(--wenpai-space-3);
+  border-left: 1px solid var(--wenpai-line-soft);
+  min-width: 0;
+}
+
+.wenpai-app .dm-vc-metric:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.wenpai-app .dm-vc-metric__label {
+  color: var(--wenpai-ink-3);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+  white-space: nowrap;
+}
+
+.wenpai-app .dm-vc-metric__val {
+  color: var(--wenpai-ink);
+  font-size: 20px;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wenpai-app .dm-vc-metric__val.is-ok {
+  color: var(--dm-vc-ok-ink);
+}
+
+.wenpai-app .dm-vc-metric__val.is-warn {
+  color: var(--dm-vc-warn-ink);
+}
+
+.wenpai-app .dm-vc-metric__val.is-bad {
+  color: var(--dm-vc-bad-ink);
+}
+
+.wenpai-app .dm-vc-metric__val.is-zero {
+  color: var(--wenpai-ink-4);
+}
+
+.wenpai-app .dm-vc-metric__sub {
+  margin-left: var(--wenpai-space-0-5);
+  color: var(--wenpai-ink-3);
+  font-size: var(--wenpai-text-caption);
+}
+
+.wenpai-app .dm-vc-horizon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wenpai-space-2-5);
+  padding-left: var(--wenpai-space-5);
+  border-left: 1px solid var(--wenpai-line-soft);
+  min-width: 0;
+}
+
+.wenpai-app .dm-vc-horizon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wenpai-space-2);
+}
+
+.wenpai-app .dm-vc-horizon-title {
+  color: var(--wenpai-ink-2);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+}
+
+.wenpai-app .dm-vc-horizon-meta {
+  color: var(--wenpai-ink-3);
+  font-size: var(--wenpai-text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.wenpai-app .dm-vc-horizon-bar {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+
+.wenpai-app .dm-vc-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wenpai-space-1-5) var(--wenpai-space-3);
+}
+
+.wenpai-app .dm-vc-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wenpai-space-1-5);
+  color: var(--wenpai-ink-2);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.wenpai-app .dm-vc-legend-item.is-zero {
+  color: var(--wenpai-ink-4);
+}
+
+.wenpai-app .dm-vc-legend-num {
+  margin-left: auto;
+}
+
+.wenpai-app .dm-vc-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.wenpai-app .dm-vc-dot--ok {
+  background: var(--dm-vc-ok);
+}
+
+.wenpai-app .dm-vc-dot--mid {
+  background: var(--dm-vc-accent);
+}
+
+.wenpai-app .dm-vc-dot--warn {
+  background: var(--dm-vc-warn);
+}
+
+.wenpai-app .dm-vc-dot--bad {
+  background: var(--dm-vc-bad);
+}
+
+/* Tab 2 Table: Inline 56px SSL Runway Capsule Bar. */
+.wenpai-app .dm-vc-ssl-runway {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wenpai-space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.wenpai-app .dm-vc-runway-svg {
+  display: block;
+  width: 56px;
+  height: 6px;
+  flex: none;
+}
+
+.wenpai-app .dm-vc-ssl-text {
+  font-size: var(--wenpai-text-meta);
+  white-space: nowrap;
+}
+
+.wenpai-app .dm-vc-ssl-text.is-ok {
+  color: var(--dm-vc-ok-ink);
+}
+
+.wenpai-app .dm-vc-ssl-text.is-warn {
+  color: var(--dm-vc-warn-ink);
+}
+
+.wenpai-app .dm-vc-ssl-text.is-bad {
+  color: var(--dm-vc-bad-ink);
+}
+
+.wenpai-app .dm-vc-ssl-date {
+  color: var(--wenpai-ink-3);
+  font-size: var(--wenpai-text-caption);
+}
+
+/* Tab 1: Compact Domain Topology & Primary Ratio Strip. */
+.wenpai-app .dm-vc-topology {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--wenpai-space-3);
+  margin-bottom: var(--wenpai-space-3);
+  padding: var(--wenpai-space-2-5) var(--wenpai-space-3-5);
+  border: 1px solid var(--wenpai-line-soft);
+  border-radius: var(--wenpai-radius-md);
+  background: var(--dm-vc-surface);
+}
+
+.wenpai-app .dm-vc-topology-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wenpai-space-2-5);
+  min-width: 0;
+}
+
+.wenpai-app .dm-vc-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--wenpai-radius-sm);
+  background: var(--dm-vc-accent-soft);
+  flex: none;
+}
+
+.wenpai-app .dm-vc-topology-text {
+  color: var(--wenpai-ink);
+  font-size: var(--wenpai-text-meta);
+  line-height: var(--wenpai-leading-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.wenpai-app .dm-vc-topology-ratio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wenpai-space-2-5);
+}
+
+.wenpai-app .dm-vc-ratio-bar {
+  display: block;
+  width: 144px;
+  height: 6px;
+  flex: none;
+}
+
+.wenpai-app .dm-vc-ratio-meta {
+  color: var(--wenpai-ink-3);
+  font-size: var(--wenpai-text-caption);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tab 3: Minimalist Dual-Host Traffic Architecture Diagram. */
+.wenpai-app .dm-vc-dh-diagram {
+  padding: var(--wenpai-space-3);
+  border: 1px solid var(--wenpai-line-soft);
+  border-radius: var(--wenpai-radius-md);
+  background: var(--dm-vc-surface);
+  overflow-x: auto;
+}
+
+.wenpai-app .dm-vc-dh-svg {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+}
+
+.wenpai-app .dm-vc-dh-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wenpai-space-4);
+  margin-top: var(--wenpai-space-3);
+  color: var(--wenpai-ink-2);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 960px) {
+  .wenpai-app .dm-vc-health-banner {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--wenpai-space-4);
+  }
+
+  .wenpai-app .dm-vc-horizon {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    padding-top: var(--wenpai-space-3-5);
+    border-left: 0;
+    border-top: 1px solid var(--wenpai-line-soft);
+  }
+}
+
+@media (max-width: 600px) {
+  .wenpai-app .dm-vc-health-banner {
+    grid-template-columns: 1fr;
+  }
+
+  .wenpai-app .dm-vc-metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wenpai-app .dm-vc-metric:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}

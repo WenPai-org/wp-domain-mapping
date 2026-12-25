@@ -47,9 +47,6 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		$all_domains = array();
 		$domains     = array();
 		$total       = 0;
-		$healthy     = 0;
-		$unhealthy   = 0;
-		$unchecked   = 0;
 
 		if ( dm_table_exists( 'domains' ) ) {
 			$tables      = dm_get_table_names();
@@ -58,15 +55,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 			$domains     = array_slice( $all_domains, $offset, $per_page );
 		}
 
-		foreach ( $all_domains as $stat_item ) {
-			$s_dom = (string) $stat_item->domain;
-			$s_res = dm_get_health_result( $s_dom );
-			if ( ! is_array( $s_res ) ) {
-				++$unchecked;
-			} else {
-				dm_is_domain_healthy( $s_dom ) ? ++$healthy : ++$unhealthy;
-			}
-		}
+		$health_summary = WP_Domain_Mapping_Admin_Console_Visuals::summarize_domains_health( $all_domains );
 
 		$progress = get_site_option( 'dm_health_check_progress', false );
 		$rows     = array();
@@ -86,14 +75,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 				$dns_html = '<span class="' . ( $dns_ok ? 'dm-status-ok' : 'dm-status-bad' ) . '">'
 					. esc_html( $dns_ok ? __( '解析正常', 'wp-domain-mapping' ) : __( '解析异常', 'wp-domain-mapping' ) ) . '</span>';
 
-				$ssl_ok   = ! empty( $res['ssl_valid'] );
-				$exp_raw  = isset( $res['ssl_expiry'] ) ? (string) $res['ssl_expiry'] : '';
-				$exp_ts   = '' !== $exp_raw ? strtotime( $exp_raw ) : false;
-				$exp_date = false !== $exp_ts ? ( function_exists( 'wp_date' ) ? wp_date( 'Y-m-d', $exp_ts ) : date( 'Y-m-d', $exp_ts ) ) : '';
-				$ssl_lbl  = $ssl_ok
-					? ( '' !== $exp_date ? sprintf( __( '有效（%s）', 'wp-domain-mapping' ), $exp_date ) : __( '有效', 'wp-domain-mapping' ) )
-					: __( '证书异常', 'wp-domain-mapping' );
-				$ssl_html = '<span class="' . ( $ssl_ok ? 'dm-status-ok' : 'dm-status-bad' ) . '">' . esc_html( $ssl_lbl ) . '</span>';
+				$ssl_html = WP_Domain_Mapping_Admin_Console_Visuals::ssl_runway_cell_html( $res );
 
 				$acc_ok    = ! empty( $res['accessible'] );
 				$http_code = isset( $res['response_code'] ) ? (int) $res['response_code'] : 0;
@@ -127,14 +109,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		$manual_nonce = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( 'dm_manual_health_check', 'dm_manual_health_check_nonce', true, false ) : '';
 
 		echo '<div class="wenpai-stack wenpai-measure-wide">';
-		Wenpai_Admin_UI::stat_hub( array(
-			'stats' => array(
-				array( 'label' => __( '已检测域名', 'wp-domain-mapping' ), 'value' => (string) ( $healthy + $unhealthy ), 'desc' => sprintf( __( '总计 %d 条映射', 'wp-domain-mapping' ), $total ) ),
-				array( 'label' => __( '运行健康', 'wp-domain-mapping' ), 'value' => (string) $healthy ),
-				array( 'label' => __( '待排查异常', 'wp-domain-mapping' ), 'value' => (string) $unhealthy ),
-				array( 'label' => __( '尚未检测', 'wp-domain-mapping' ), 'value' => (string) $unchecked ),
-			),
-		) );
+		WP_Domain_Mapping_Admin_Console_Visuals::render_health_banner_card( $health_summary );
 
 		if ( is_array( $progress ) ) {
 			$total_q = max( 0, (int) ( $progress['total'] ?? 0 ) );

@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-admin-console-visuals.php';
 require_once __DIR__ . '/trait-admin-console-tabs-core.php';
 require_once __DIR__ . '/trait-admin-console-tabs-dns-health.php';
 require_once __DIR__ . '/trait-admin-console-tabs-tools.php';

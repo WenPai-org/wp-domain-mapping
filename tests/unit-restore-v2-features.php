@@ -361,6 +361,14 @@ $assert( false !== strpos( $parity_html['settings:general'], 'dm-row-input' ) &&
 $assert( false !== strpos( $parity_html['dns-health'], 'card-foot start' ), 'Tab 2 dns-health renders right-aligned card_foot for schedule settings' );
 $assert( false === strpos( $parity_html['help'], '一键' ), 'Help tab contains zero 一键 marketing filler' );
 
+// Visual craft assertions for dns-health radial gauge/runway, domains topology strip, and dual-host SVG diagram.
+$assert( false !== strpos( $parity_html['dns-health'], 'dm-vc-health-banner' ) && false !== strpos( $parity_html['dns-health'], 'dm-vc-radial' ) && false !== strpos( $parity_html['dns-health'], 'dm-vc-horizon-bar' ), 'Tab 2 dns-health renders bespoke radial gauge and SSL expiry horizon bar' );
+$assert( false !== strpos( $parity_html['domains'], 'dm-vc-topology' ) && false !== strpos( $parity_html['domains'], 'dm-vc-ratio-bar' ), 'Tab 1 domains renders compact topology & primary/alias ratio strip when domains exist' );
+$assert( false !== strpos( $parity_html['dual-host'], 'dm-vc-dh-svg' ) && false === strpos( $parity_html['dual-host'], 'example.com' ) && false === strpos( $parity_html['dual-host'], '已关闭' ), 'Tab 3 dual-host renders native SVG dual-host architecture diagram with clean copy' );
+$warn_ssl_html = WP_Domain_Mapping_Admin_Console_Visuals::ssl_runway_cell_html( array( 'dns_status' => 'success', 'ssl_valid' => true, 'accessible' => true, 'ssl_expiry' => gmdate( 'Y-m-d', time() + 14 * 86400 ) ) );
+$ok_ssl_html   = WP_Domain_Mapping_Admin_Console_Visuals::ssl_runway_cell_html( array( 'dns_status' => 'success', 'ssl_valid' => true, 'accessible' => true, 'ssl_expiry' => gmdate( 'Y-m-d', time() + 120 * 86400 ) ) );
+$assert( false !== strpos( $warn_ssl_html, 'dm-vc-runway-svg' ) && false !== strpos( $warn_ssl_html, 'is-warn' ) && false !== strpos( $ok_ssl_html, 'is-ok' ), 'Inline 56px SSL runway capsule highlights <=30d certs in amber and >30d certs in emerald' );
+
 echo "\n";
 if ( $failed > 0 ) {
 	echo "FAIL unit-restore-v2-features ({$passed} passed, {$failed} failed)\n";
