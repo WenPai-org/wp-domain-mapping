@@ -133,6 +133,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		$filter_action = strtok( $post_url, '?' );
 		$has_filters   = ( '' !== $search || $filter_blog > 0 || '' !== $filter_act );
 		Wenpai_Admin_UI::card_open( array( 'title' => sprintf( __( '已绑定域名（共 %d 条）', 'wp-domain-mapping' ), $total ), 'tile' => false ) );
+		echo WP_Domain_Mapping_Admin_Console_Visuals::domains_topology_strip_html( $wpdb ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		if ( $total > 0 || $has_filters ) {
 			echo '<form method="get" action="' . esc_url( (string) $filter_action ) . '" class="dm-filter-bar">';
 			echo '<input type="hidden" name="page" value="' . esc_attr( self::PAGE_SLUG ) . '">';
@@ -359,15 +360,15 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		}
 		$policy     = WP_Domain_Mapping_Dual_Host::get_network_policy();
 		$enabled    = ! empty( $policy['enabled'] );
-		$site_map   = get_site_option( WP_Domain_Mapping_Dual_Host::SITE_ADMIN_HOSTS_OPTION, array() );
-		$site_map   = is_array( $site_map ) ? $site_map : array();
+		$raw_map    = get_site_option( WP_Domain_Mapping_Dual_Host::SITE_ADMIN_HOSTS_OPTION, array() );
+		$site_map   = is_array( $raw_map ) ? $raw_map : array();
 		$sites_raw  = function_exists( 'get_sites' ) ? (array) get_sites( array( 'number' => 51, 'orderby' => 'id', 'order' => 'ASC' ) ) : array();
 		$many_sites = count( $sites_raw ) > 50;
 		$sites_list = $many_sites ? array_slice( $sites_raw, 0, 50 ) : $sites_raw;
 		$post_url   = $this->page_url( array( 'tab' => 'dual-host' ) );
 		$nonce      = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( self::NONCE_ACTION, '_wpnonce', true, false ) : '';
-
 		echo '<div class="wenpai-stack wenpai-measure-wide">';
+		WP_Domain_Mapping_Admin_Console_Visuals::render_dual_host_diagram_card( $policy, $site_map );
 		Wenpai_Admin_UI::card_open( array( 'title' => __( '全网双域路由策略', 'wp-domain-mapping' ), 'tile' => false ) );
 		echo '<form method="post" action="' . esc_url( $post_url ) . '">';
 		echo $nonce; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
