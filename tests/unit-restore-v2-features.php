@@ -2,7 +2,7 @@
 /**
  * Regression tests for restoring all v2 mature features inside the 4.0 Wenpai Admin Shell.
  *
- * Covers all 6 tabs, subnav views, restored backend wiring, COOKIE_DOMAIN check,
+ * Covers all 7 tabs (default overview + 6 tabs), subnav views, restored backend wiring, COOKIE_DOMAIN check,
  * table init action, ecosystem plugins (`wpicp`, `wp-china-yes`, `wpbee`, `feimail-smtp`),
  * per-action AJAX nonces, and <= 500L modular file budget.
  *
@@ -303,6 +303,7 @@ $assert(
 
 echo "7. Flagship 4.0 visual parity across all tabs & subnav views\n";
 $parity_views = array(
+	array( 'overview', '' ),
 	array( 'domains', '' ),
 	array( 'domains', 'logs' ),
 	array( 'dns-health', '' ),
@@ -346,28 +347,102 @@ foreach ( $parity_views as $view ) {
 	}
 }
 $assert( false !== strpos( $parity_html['domains'], 'wpmud-brand-mark' ) && false !== strpos( $parity_html['domains'], 'viewBox="46 46 244 246"' ), 'Topbar renders unified official WPMultisite circular brand mark SVG' );
-$assert( empty( $primary_head_hits ), 'All 5 primary tabs omit redundant page_head bloat' . ( $primary_head_hits ? ' [' . implode( ', ', $primary_head_hits ) . ']' : '' ) );
+$assert( empty( $primary_head_hits ), 'All 6 primary tabs omit redundant page_head bloat' . ( $primary_head_hits ? ' [' . implode( ', ', $primary_head_hits ) . ']' : '' ) );
 $assert( false !== strpos( $parity_html['help'], 'page-head' ), 'Help tab retains clean page_head header' );
-$assert( empty( $raw_cb_hits ), 'Zero raw native checkboxes across all 10 tab/section views' . ( $raw_cb_hits ? ' [' . implode( ', ', $raw_cb_hits ) . ']' : '' ) );
-$assert( empty( $multi_primary ), 'Every screen has at most 1 btn-primary across all 10 views' . ( $multi_primary ? ' [' . implode( ', ', $multi_primary ) . ']' : '' ) );
+$assert( empty( $raw_cb_hits ), 'Zero raw native checkboxes across all 11 tab/section views' . ( $raw_cb_hits ? ' [' . implode( ', ', $raw_cb_hits ) . ']' : '' ) );
+$assert( empty( $multi_primary ), 'Every screen has at most 1 btn-primary across all 11 views' . ( $multi_primary ? ' [' . implode( ', ', $multi_primary ) . ']' : '' ) );
 $assert( empty( $narrow_measure ), 'Every tab & subnav view applies wenpai-measure-wide' . ( $narrow_measure ? ' [' . implode( ', ', $narrow_measure ) . ']' : '' ) );
-$assert( false !== strpos( $parity_html['dns-health'], 'wenpai-stat-hub' ) && false === strpos( $parity_html['dns-health'], 'WP-Cron' ) && false !== strpos( $parity_html['dns-health'], 'data-wenpai-when="#dm-hc-enabled"' ) && false !== strpos( $parity_html['dns-health'], 'data-wenpai-when="#dm-hc-notify"' ) && false === strpos( $parity_html['dns-health'], 'dm-form-grid' ), 'Tab 2 dns-health uses white stat_hub(), single-col UI::row() with data-wenpai-when, and omits raw WP-Cron' );
-$assert( false !== strpos( $parity_html['domains'], '目标子站' ) && false === strpos( $parity_html['domains'], 'dm-form-grid' ) && false !== strpos( $parity_html['domains'], 'card-foot start' ), 'Tab 1 domains add form uses single-column UI::row() left-label right-control and right-aligned card_foot' );
-$assert( false !== strpos( $parity_html['domains:logs'], 'dm-logs-filter-bar' ) || false !== strpos( $parity_html['domains:logs'], 'class="empty"' ), 'Tab 1 logs uses single-row horizontal filter bar or standard empty_state when empty' );
-$assert( false !== strpos( $parity_html['tools:rewriter'], 'card-foot start' ) && false === strpos( $parity_html['tools:rewriter'], 'dm-form-grid' ) && false !== strpos( $parity_html['tools:rewriter'], 'old.wenpai.org' ) && false === strpos( $parity_html['tools:rewriter'], '一键' ), 'Tab 4 rewriter uses single-col UI::row(), wenpai.org placeholders, standard empty_state, and zero 一键' );
-$assert( false !== strpos( $parity_html['tools:import-export'], 'card-foot start' ) && false !== strpos( $parity_html['tools:import-export'], 'dm-file-input' ) && false === strpos( $parity_html['tools:import-export'], '包含表头列（' ) && false === strpos( $parity_html['tools:import-export'], 'field-help' ), 'Tab 4 import-export uses homogeneous UI::row() rows with ? tip and zero English header parens' );
-$assert( false !== strpos( $parity_html['dual-host'], 'card-foot start' ) && false !== strpos( $parity_html['dual-host'], 'plugin-install.php?tab=wenpai' ) && false !== strpos( $parity_html['dual-host'], 'btn-ghost' ), 'Tab 3 dual-host uses card_foot for policy and D-51 single-row WPICP card with blue ghost action' );
-$assert( false !== strpos( $parity_html['settings:general'], 'dm-row-input' ) && false !== strpos( $parity_html['settings:general'], 'card-foot start' ), 'Tab 5 settings renders IP/CNAME in UI::row() with right-aligned card_foot' );
-$assert( false !== strpos( $parity_html['dns-health'], 'card-foot start' ), 'Tab 2 dns-health renders right-aligned card_foot for schedule settings' );
+$assert( false === strpos( $parity_html['dns-health'], 'wenpai-stat-hub' ) && false === strpos( $parity_html['dns-health'], 'WP-Cron' ) && false !== strpos( $parity_html['dns-health'], 'data-wenpai-when="#dm-hc-enabled"' ) && false !== strpos( $parity_html['dns-health'], 'data-wenpai-when="#dm-hc-notify"' ) && false === strpos( $parity_html['dns-health'], 'dm-form-grid' ), 'Secondary dns-health tab stays pure native table + UI::row() with data-wenpai-when and omits raw WP-Cron' );
+$assert( false !== strpos( $parity_html['domains'], '目标子站' ) && false === strpos( $parity_html['domains'], 'dm-form-grid' ) && false !== strpos( $parity_html['domains'], 'card-foot start' ), 'Secondary domains tab add form uses single-column UI::row() left-label right-control and right-aligned card_foot' );
+$assert( false !== strpos( $parity_html['domains:logs'], 'dm-logs-filter-bar' ) || false !== strpos( $parity_html['domains:logs'], 'class="empty"' ), 'Secondary domains logs uses single-row horizontal filter bar or standard empty_state when empty' );
+$assert( false !== strpos( $parity_html['tools:rewriter'], 'card-foot start' ) && false === strpos( $parity_html['tools:rewriter'], 'dm-form-grid' ) && false !== strpos( $parity_html['tools:rewriter'], 'old.wenpai.org' ) && false === strpos( $parity_html['tools:rewriter'], '一键' ), 'Secondary rewriter tab uses single-col UI::row(), wenpai.org placeholders, standard empty_state, and zero 一键' );
+$assert( false !== strpos( $parity_html['tools:import-export'], 'card-foot start' ) && false !== strpos( $parity_html['tools:import-export'], 'dm-file-input' ) && false === strpos( $parity_html['tools:import-export'], '包含表头列（' ) && false === strpos( $parity_html['tools:import-export'], 'field-help' ), 'Secondary import-export tab uses homogeneous UI::row() rows with ? tip and zero English header parens' );
+$assert( false !== strpos( $parity_html['dual-host'], 'card-foot start' ) && false !== strpos( $parity_html['dual-host'], 'plugin-install.php?tab=wenpai' ) && false !== strpos( $parity_html['dual-host'], 'btn-ghost' ), 'Secondary dual-host tab uses card_foot for policy and D-51 single-row WPICP card with blue ghost action' );
+$assert( false !== strpos( $parity_html['settings:general'], 'dm-row-input' ) && false !== strpos( $parity_html['settings:general'], 'card-foot start' ), 'Secondary settings tab renders IP/CNAME in UI::row() with right-aligned card_foot' );
+$assert( false !== strpos( $parity_html['dns-health'], 'card-foot start' ), 'Secondary dns-health tab renders right-aligned card_foot for schedule settings' );
 $assert( false === strpos( $parity_html['help'], '一键' ), 'Help tab contains zero 一键 marketing filler' );
 
-// Visual craft assertions for dns-health radial gauge/runway, domains topology strip, and dual-host SVG diagram.
-$assert( false !== strpos( $parity_html['dns-health'], 'dm-vc-health-banner' ) && false !== strpos( $parity_html['dns-health'], 'dm-vc-radial' ) && false !== strpos( $parity_html['dns-health'], 'dm-vc-horizon-bar' ), 'Tab 2 dns-health renders bespoke radial gauge and SSL expiry horizon bar' );
-$assert( false !== strpos( $parity_html['domains'], 'dm-vc-topology' ) && false !== strpos( $parity_html['domains'], 'dm-vc-ratio-bar' ), 'Tab 1 domains renders compact topology & primary/alias ratio strip when domains exist' );
-$assert( false !== strpos( $parity_html['dual-host'], 'dm-vc-dh-svg' ) && false === strpos( $parity_html['dual-host'], 'example.com' ) && false === strpos( $parity_html['dual-host'], '已关闭' ), 'Tab 3 dual-host renders native SVG dual-host architecture diagram with clean copy' );
+// Default Overview tab visual craft + secondary tab purity assertions.
+$_GET = array( 'page' => 'domain-mapping' );
+ob_start();
+$console->render_page();
+$html_default = (string) ob_get_clean();
+$assert(
+	false !== strpos( $html_default, 'dm-vc-overview-hero' )
+	&& false !== strpos( $html_default, 'dm-vc-radial' )
+	&& false !== strpos( $html_default, 'width="72" height="72"' )
+	&& false !== strpos( $html_default, 'data-wenpai-art="1"' )
+	&& false !== strpos( $html_default, 'dm-vc-horizon-bar' )
+	&& false !== strpos( $html_default, 'SSL 有效期分布' )
+	&& false !== strpos( $html_default, '运行健康检查' )
+	&& false !== strpos( $html_default, '重点关注与近期映射' )
+	&& false !== strpos( $html_default, '新增域名映射' )
+	&& false !== strpos( $html_default, '管理全部域名' ),
+	'Default landing tab is Overview (概览) with 72px radial health ring, SSL expiry horizon bar, and priority mappings card'
+);
+$assert(
+	false === strpos( $parity_html['domains'], 'dm-vc-topology' )
+	&& false === strpos( $parity_html['domains'], 'dm-vc-ratio-bar' ),
+	'Secondary domains tab removes topology strip completely'
+);
+$assert(
+	false === strpos( $parity_html['dns-health'], 'dm-vc-health-banner' )
+	&& false === strpos( $parity_html['dns-health'], 'dm-vc-radial' )
+	&& false === strpos( $parity_html['dns-health'], 'dm-vc-horizon-bar' ),
+	'Secondary dns-health tab relocates radial health ring and horizon bar to Overview'
+);
+$assert(
+	false === strpos( $parity_html['dual-host'], 'dm-vc-dh-svg' )
+	&& false === strpos( $parity_html['dual-host'], 'dm-vc-dh-diagram' )
+	&& false === strpos( $parity_html['dual-host'], 'example.com' )
+	&& false === strpos( $parity_html['dual-host'], '已关闭' ),
+	'Secondary dual-host tab completely removes 6-box SVG flowchart and keeps clean copy'
+);
+$assert(
+	! method_exists( 'WP_Domain_Mapping_Admin_Console_Visuals', 'render_dual_host_diagram_card' )
+	&& ! method_exists( 'WP_Domain_Mapping_Admin_Console_Visuals', 'domains_topology_strip_html' )
+	&& ! method_exists( 'WP_Domain_Mapping_Admin_Console_Visuals', 'render_health_banner_card' ),
+	'Dead secondary-tab visual methods pruned from WP_Domain_Mapping_Admin_Console_Visuals'
+);
+
+// Overview priority sorting (expiring/error domain sorted before healthy domain) & empty state.
+dm_add_domain( 3, 'warn.custom-brand.io', 0 );
+dm_save_health_result(
+	'warn.custom-brand.io',
+	array(
+		'domain'        => 'warn.custom-brand.io',
+		'dns_status'    => 'success',
+		'ssl_valid'     => true,
+		'ssl_expiry'    => gmdate( 'Y-m-d', time() + 10 * 86400 ),
+		'accessible'    => true,
+		'response_code' => 200,
+		'last_check'    => '2026-12-25 10:00:00',
+	)
+);
+ob_start();
+$console->render_page( 'overview' );
+$html_ov_sorted = (string) ob_get_clean();
+$pos_warn       = strpos( $html_ov_sorted, 'warn.custom-brand.io' );
+$pos_ok         = strpos( $html_ov_sorted, 'shop.custom-brand.io' );
+$assert( false !== $pos_warn && false !== $pos_ok && $pos_warn < $pos_ok, 'Overview Card 2 sorts expiring/warning domains ahead of healthy domains' );
+
+ob_start();
+WP_Domain_Mapping_Admin_Console_Visuals::render_overview_domains_card( array(), $console->page_url( array( 'tab' => 'domains' ) ) );
+$html_ov_empty = (string) ob_get_clean();
+$assert( false !== strpos( $html_ov_empty, 'class="empty"' ) && false !== strpos( $html_ov_empty, 'tab=domains' ), 'Overview Card 2 renders native empty_state pointing to ?tab=domains when 0 mapped' );
+
 $warn_ssl_html = WP_Domain_Mapping_Admin_Console_Visuals::ssl_runway_cell_html( array( 'dns_status' => 'success', 'ssl_valid' => true, 'accessible' => true, 'ssl_expiry' => gmdate( 'Y-m-d', time() + 14 * 86400 ) ) );
 $ok_ssl_html   = WP_Domain_Mapping_Admin_Console_Visuals::ssl_runway_cell_html( array( 'dns_status' => 'success', 'ssl_valid' => true, 'accessible' => true, 'ssl_expiry' => gmdate( 'Y-m-d', time() + 120 * 86400 ) ) );
-$assert( false !== strpos( $warn_ssl_html, 'dm-vc-runway-svg' ) && false !== strpos( $warn_ssl_html, 'is-warn' ) && false !== strpos( $ok_ssl_html, 'is-ok' ), 'Inline 56px SSL runway capsule highlights <=30d certs in amber and >30d certs in emerald' );
+$assert( false !== strpos( $warn_ssl_html, 'dm-vc-runway-track' ) && false !== strpos( $warn_ssl_html, 'is-warn' ) && false !== strpos( $ok_ssl_html, 'is-ok' ), 'Inline 56px SSL runway capsule highlights <=30d certs in amber and >30d certs in emerald' );
+
+$css_check = (string) file_get_contents( $root_dir . '/assets/css/admin.css' );
+$assert(
+	false === strpos( $css_check, 'dm-vc-dh-diagram' )
+	&& false === strpos( $css_check, 'dm-vc-topology' )
+	&& false === strpos( $css_check, '#' )
+	&& false === strpos( $css_check, 'font-weight' ),
+	'assets/css/admin.css prunes dead dual-host/topology rules and contains zero raw hex or font-weight'
+);
 
 echo "\n";
 if ( $failed > 0 ) {

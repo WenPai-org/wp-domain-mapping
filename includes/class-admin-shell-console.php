@@ -3,8 +3,8 @@
  * Unified 4.0 Network Admin Console (`Wenpai_Admin_Shell`) for WP Domain Mapping.
  *
  * Consolidates legacy `domain-mapping`, `domains`, and `domain-mapping-v3-tools`
- * pages into a single Network Admin entry (`domain-mapping`) with 6 tabs:
- * `domains`, `dns-health`, `dual-host`, `tools`, `settings`, and `help`.
+ * pages into a single Network Admin entry (`domain-mapping`) with 7 tabs:
+ * `overview`, `domains`, `dns-health`, `dual-host`, `tools`, `settings`, and `help`.
  *
  * @package WP_Domain_Mapping
  * @since   3.0.0
@@ -135,7 +135,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 	/** Normalizes current tab and default subnav section (preserving legacy tab aliases). */
 	private function resolve_route( string $forced_tab = '' ): array {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab selector.
-		$raw_tab = '' !== $forced_tab ? $forced_tab : ( isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'domains' );
+		$raw_tab = '' !== $forced_tab ? $forced_tab : ( isset( $_GET['tab'] ) ? sanitize_key( (string) wp_unslash( $_GET['tab'] ) ) : 'overview' );
 		$aliases = array(
 			'health'        => array( 'dns-health', 'health' ),
 			'dns-setup'     => array( 'dns-health', 'dns' ),
@@ -145,8 +145,8 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		if ( isset( $aliases[ $raw_tab ] ) ) {
 			return $aliases[ $raw_tab ];
 		}
-		$valid = array( 'domains', 'dns-health', 'dual-host', 'tools', 'settings', 'help' );
-		return array( in_array( $raw_tab, $valid, true ) ? $raw_tab : 'domains', '' );
+		$valid = array( 'overview', 'domains', 'dns-health', 'dual-host', 'tools', 'settings', 'help' );
+		return array( in_array( $raw_tab, $valid, true ) ? $raw_tab : 'overview', '' );
 	}
 
 	/** Reads optional redirect feedback query args as a 4.0 notice when no POST flash exists. */
@@ -205,6 +205,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			'mark_html'      => self::brand_mark_svg(),
 			'current'        => 'help' === $tab ? '' : $tab,
 			'tabs'           => array(
+				array( 'id' => 'overview', 'label' => __( '概览', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'overview' ) ), 'icon_html' => $ico( 'home' ) ),
 				array( 'id' => 'domains', 'label' => __( '域名', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'domains' ) ), 'icon_html' => $ico( 'link' ) ),
 				array( 'id' => 'dns-health', 'label' => __( '健康检查', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dns-health' ) ), 'icon_html' => $ico( 'shield-check' ) ),
 				array( 'id' => 'dual-host', 'label' => __( '双域路由', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dual-host' ) ), 'icon_html' => $ico( 'server' ) ),
@@ -233,12 +234,13 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		}
 
 		switch ( $tab ) {
+			case 'domains':    $this->render_domains_tab( $default_section ); break;
 			case 'dns-health': $this->render_dns_health_tab( $default_section ); break;
 			case 'dual-host':  $this->render_dual_host_tab( $hide_wl ); break;
 			case 'tools':      $this->render_tools_tab( $default_section ); break;
 			case 'settings':   $this->render_settings_tab( $hide_wl, $default_section ); break;
 			case 'help':       $this->render_help_tab( $hide_wl ); break;
-			default:           $this->render_domains_tab( $default_section ); break;
+			default:           $this->render_overview_tab(); break;
 		}
 
 		class_exists( 'Wenpai_Admin_Shell', false )
@@ -379,6 +381,28 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			update_site_option( 'dm_show_toolbar_site_id', ! empty( $_POST['dm_show_toolbar_site_id'] ) ? 1 : 0 );
 			$this->flash_notice = array( 'level' => 'ok', 'text' => __( '服务器配置与域名映射选项已保存。', 'wp-domain-mapping' ) );
 		}
+	}
+
+	/** Tab 1 (Default): First-screen overview with SSL/DNS health posture and priority domains. */
+	private function render_overview_tab(): void {
+		if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
+			return;
+		}
+		global $wpdb;
+		$this->render_sunrise_banner_if_needed();
+		$all_domains = array();
+		if ( dm_table_exists( 'domains' ) ) {
+			$tables      = dm_get_table_names();
+			$all_domains = (array) $wpdb->get_results( "SELECT blog_id, domain, active FROM {$tables['domains']} ORDER BY blog_id ASC, active DESC, domain ASC" );
+		}
+		$summary     = WP_Domain_Mapping_Admin_Console_Visuals::summarize_domains_health( $all_domains );
+		$policy      = WP_Domain_Mapping_Dual_Host::get_network_policy();
+		$domains_url = $this->page_url( array( 'tab' => 'domains', 'section' => 'list' ) );
+		$health_url  = $this->page_url( array( 'tab' => 'dns-health', 'section' => 'health' ) );
+		echo '<div class="wenpai-stack wenpai-measure-wide">';
+		WP_Domain_Mapping_Admin_Console_Visuals::render_overview_hero_card( $summary, $all_domains, $policy, $health_url );
+		WP_Domain_Mapping_Admin_Console_Visuals::render_overview_domains_card( $all_domains, $domains_url );
+		echo '</div>';
 	}
 
 	/** Non-blocking inline sunrise.php installation banner (replaces legacy wp_die()). */

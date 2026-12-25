@@ -44,18 +44,20 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$per_page    = isset( $_GET['health_per_page'] ) ? max( 1, min( 200, absint( $_GET['health_per_page'] ) ) ) : 20;
 		$offset      = ( $paged - 1 ) * $per_page;
-		$all_domains = array();
 		$domains     = array();
 		$total       = 0;
 
 		if ( dm_table_exists( 'domains' ) ) {
-			$tables      = dm_get_table_names();
-			$total       = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['domains']}" );
-			$all_domains = (array) $wpdb->get_results( "SELECT blog_id, domain, active FROM {$tables['domains']} ORDER BY blog_id ASC, active DESC, domain ASC" );
-			$domains     = array_slice( $all_domains, $offset, $per_page );
+			$tables  = dm_get_table_names();
+			$total   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$tables['domains']}" );
+			$domains = (array) $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT blog_id, domain, active FROM {$tables['domains']} ORDER BY blog_id ASC, active DESC, domain ASC LIMIT %d OFFSET %d",
+					$per_page,
+					$offset
+				)
+			);
 		}
-
-		$health_summary = WP_Domain_Mapping_Admin_Console_Visuals::summarize_domains_health( $all_domains );
 
 		$progress = get_site_option( 'dm_health_check_progress', false );
 		$rows     = array();
@@ -75,7 +77,24 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 				$dns_html = '<span class="' . ( $dns_ok ? 'dm-status-ok' : 'dm-status-bad' ) . '">'
 					. esc_html( $dns_ok ? __( '解析正常', 'wp-domain-mapping' ) : __( '解析异常', 'wp-domain-mapping' ) ) . '</span>';
 
-				$ssl_html = WP_Domain_Mapping_Admin_Console_Visuals::ssl_runway_cell_html( $res );
+				$ssl_cls  = WP_Domain_Mapping_Admin_Console_Visuals::classify_health_result( $res );
+				$ssl_days = $ssl_cls['days'];
+				$ssl_date = $ssl_cls['exp_date'];
+				if ( ! $ssl_cls['ssl_ok'] ) {
+					$ssl_lbl  = ( null !== $ssl_days && $ssl_days <= 0 ) ? __( '已过期', 'wp-domain-mapping' ) : __( '证书异常', 'wp-domain-mapping' );
+					$ssl_tone = 'dm-status-bad';
+				} elseif ( null !== $ssl_days && $ssl_days <= 30 ) {
+					$ssl_lbl  = sprintf( __( '临期 · 剩 %d 天', 'wp-domain-mapping' ), $ssl_days );
+					$ssl_tone = 'dm-status-warn';
+				} elseif ( null !== $ssl_days ) {
+					$ssl_lbl  = sprintf( __( '有效 · 剩 %d 天', 'wp-domain-mapping' ), $ssl_days );
+					$ssl_tone = 'dm-status-ok';
+				} else {
+					$ssl_lbl  = __( '有效', 'wp-domain-mapping' );
+					$ssl_tone = 'dm-status-ok';
+				}
+				$ssl_html = '<span class="' . esc_attr( $ssl_tone ) . '">' . esc_html( $ssl_lbl ) . '</span>'
+					. ( '' !== $ssl_date ? '<span class="dm-site-meta">' . esc_html( $ssl_date ) . '</span>' : '' );
 
 				$acc_ok    = ! empty( $res['accessible'] );
 				$http_code = isset( $res['response_code'] ) ? (int) $res['response_code'] : 0;
@@ -109,7 +128,6 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		$manual_nonce = function_exists( 'wp_nonce_field' ) ? wp_nonce_field( 'dm_manual_health_check', 'dm_manual_health_check_nonce', true, false ) : '';
 
 		echo '<div class="wenpai-stack wenpai-measure-wide">';
-		WP_Domain_Mapping_Admin_Console_Visuals::render_health_banner_card( $health_summary );
 
 		if ( is_array( $progress ) ) {
 			$total_q = max( 0, (int) ( $progress['total'] ?? 0 ) );
