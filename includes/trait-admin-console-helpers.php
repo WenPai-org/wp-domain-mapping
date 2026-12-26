@@ -90,17 +90,117 @@ trait WP_Domain_Mapping_Admin_Console_Helpers_Trait {
 		}
 		$code = method_exists( $err, 'get_error_code' ) ? (string) $err->get_error_code() : '';
 		$map  = array(
-			'invalid_host'                 => __( '主机名格式无效，请填写合法域名（不含协议与端口）。', 'wp-domain-mapping' ),
-			'invalid_admin_host'           => __( '后台主机格式无效，请填写 original、有效域名或 {blog_id} 模板。', 'wp-domain-mapping' ),
-			'invalid_cookie_domain'        => __( '共享根域名格式无效，请填写不含协议、端口与 IP 的有效域名。', 'wp-domain-mapping' ),
-			'dm_sso_invalid_cookie_domain' => __( '共享根域名格式无效，请填写不含协议、端口与 IP 的有效域名。', 'wp-domain-mapping' ),
-			'invalid_blog_id'              => __( '指定的站点 ID 无效，请确认子站存在后重试。', 'wp-domain-mapping' ),
-			'invalid_suffix'               => __( '原域名后缀或目标域名后缀格式无效，请检查后重试。', 'wp-domain-mapping' ),
-			'same_suffix'                  => __( '原域名后缀与目标域名后缀相同，无需替换。', 'wp-domain-mapping' ),
-			'snapshot_not_found'           => __( '未找到对应的改写快照记录，无法执行回滚。', 'wp-domain-mapping' ),
-			'rate_limited'                 => __( '操作过于频繁，请稍后重试。', 'wp-domain-mapping' ),
+			'invalid_host'                  => __( '主机名格式无效，请填写合法域名（不含协议与端口）。', 'wp-domain-mapping' ),
+			'invalid_admin_host'            => __( '后台主机格式无效，请填写 original、有效域名或 {blog_id} 模板。', 'wp-domain-mapping' ),
+			'dm_invalid_network_admin_host' => __( '默认后台主机模板无效，请填写 original、有效域名或 {blog_id} / {subdomain} 模板。', 'wp-domain-mapping' ),
+			'dm_invalid_admin_host'         => __( '单站独立后台主机无效，请填写不含协议、端口或 IP 的合法域名。', 'wp-domain-mapping' ),
+			'invalid_cookie_domain'         => __( '共享根域名格式无效，请填写不含协议、端口与 IP 的有效域名。', 'wp-domain-mapping' ),
+			'dm_sso_invalid_cookie_domain'  => __( '共享根域名格式无效，请填写不含协议、端口与 IP 的有效域名。', 'wp-domain-mapping' ),
+			'dm_sso_disabled'               => __( '跨站单点登录尚未启用。', 'wp-domain-mapping' ),
+			'dm_sso_rate_limited'           => __( '单点登录请求过于频繁，请稍后重试。', 'wp-domain-mapping' ),
+			'invalid_blog_id'               => __( '指定的站点 ID 无效，请确认子站存在后重试。', 'wp-domain-mapping' ),
+			'dm_invalid_target_scheme'      => __( '目标协议仅支持保持原协议、HTTPS 或 HTTP。', 'wp-domain-mapping' ),
+			'dm_incomplete_suffix'          => __( '替换域名后缀时请同时填写原域名后缀和目标域名后缀。', 'wp-domain-mapping' ),
+			'dm_invalid_suffix'             => __( '原域名后缀或目标域名后缀格式无效，请检查后重试。', 'wp-domain-mapping' ),
+			'dm_noop_rewrite'               => __( '未指定有效的域名后缀变更或协议变更。', 'wp-domain-mapping' ),
+			'wpbee_connect_protected_blog'  => __( '目标站点已开启受保护锁定，无法执行批量 URL 改写。', 'wp-domain-mapping' ),
+			'invalid_suffix'                => __( '原域名后缀或目标域名后缀格式无效，请检查后重试。', 'wp-domain-mapping' ),
+			'same_suffix'                   => __( '原域名后缀与目标域名后缀相同，无需替换。', 'wp-domain-mapping' ),
+			'dm_snapshot_not_found'         => __( '未找到对应的改写快照记录，无法执行回滚。', 'wp-domain-mapping' ),
+			'snapshot_not_found'            => __( '未找到对应的改写快照记录，无法执行回滚。', 'wp-domain-mapping' ),
+			'rate_limited'                  => __( '操作过于频繁，请稍后重试。', 'wp-domain-mapping' ),
 		);
 		return $map[ $code ] ?? $fallback;
+	}
+
+	/** Handles authenticated POST for adding a mapped domain with main-site, existence, and conflict checks. */
+	protected function handle_add_domain_post(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_post().
+		$blog_id = absint( $_POST['blog_id'] ?? 0 );
+		if ( $blog_id <= 0 && ! empty( $_POST['site_select'] ) ) {
+			$blog_id = absint( $_POST['site_select'] );
+		}
+		$main_id = function_exists( 'get_main_site_id' ) ? (int) get_main_site_id() : 1;
+		if ( $blog_id <= 0 ) {
+			$this->flash_notice = array( 'level' => 'bad', 'text' => __( '请选择有效站点或输入大于 0 的站点 ID。', 'wp-domain-mapping' ) );
+			return;
+		}
+		if ( $blog_id === $main_id ) {
+			$this->flash_notice = array( 'level' => 'bad', 'text' => __( '不能直接为主站点绑定独立映射域名，请选择子站点。', 'wp-domain-mapping' ) );
+			return;
+		}
+		$site_exists = function_exists( 'get_site' ) ? get_site( $blog_id ) : ( function_exists( 'get_blog_details' ) ? get_blog_details( $blog_id ) : null );
+		if ( ! is_object( $site_exists ) || ! empty( $site_exists->deleted ) ) {
+			$this->flash_notice = array( 'level' => 'bad', 'text' => sprintf( __( '站点 #%d 不存在或已被删除。', 'wp-domain-mapping' ), $blog_id ) );
+			return;
+		}
+		$raw_dom = sanitize_text_field( (string) wp_unslash( $_POST['domain'] ?? '' ) );
+		$active  = ! empty( $_POST['active'] ) ? 1 : 0;
+		$check   = WP_Domain_Mapping_Checker::validate_bindable_host( $raw_dom );
+		if ( empty( $check['valid'] ) ) {
+			$err_msg            = ! empty( $check['errors'] ) && is_array( $check['errors'] ) ? implode( ' ', $check['errors'] ) : __( '域名格式无效。', 'wp-domain-mapping' );
+			$this->flash_notice = array( 'level' => 'bad', 'text' => $err_msg );
+			return;
+		}
+		$dom      = (string) $check['domain'];
+		$conflict = WP_Domain_Mapping_Checker::check_conflict( $dom, $blog_id );
+		if ( ! empty( $conflict['has_conflict'] ) ) {
+			$this->flash_notice = array( 'level' => 'bad', 'text' => sprintf( __( '域名 %1$s 已被站点 #%2$d 占用。', 'wp-domain-mapping' ), $dom, (int) ( $conflict['owner_blog_id'] ?? 0 ) ) );
+			return;
+		}
+		$ok                 = dm_add_domain( $blog_id, $dom, $active );
+		$this->flash_notice = $ok
+			? array( 'level' => 'ok', 'text' => sprintf( __( '已为站点 #%1$d 绑定域名 %2$s。', 'wp-domain-mapping' ), $blog_id, $dom ) )
+			: array( 'level' => 'bad', 'text' => __( '添加失败，域名可能已存在或数据表未初始化。', 'wp-domain-mapping' ) );
+	}
+
+	/** Handles authenticated POST for setting a domain as primary (verifying blog ownership). */
+	protected function handle_set_primary_post(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_post().
+		$blog_id = absint( $_POST['blog_id'] ?? 0 );
+		$dom     = dm_clean_domain( sanitize_text_field( (string) wp_unslash( $_POST['domain'] ?? '' ) ) );
+		$info    = '' !== $dom ? dm_get_domain_by_name( $dom ) : null;
+		if ( $blog_id <= 0 || ! is_object( $info ) || (int) $info->blog_id !== $blog_id ) {
+			$this->flash_notice = array( 'level' => 'bad', 'text' => __( '指定的域名记录不存在或不属于该站点。', 'wp-domain-mapping' ) );
+			return;
+		}
+		$ok                 = dm_update_domain( $dom, $blog_id, 1 );
+		$this->flash_notice = $ok
+			? array( 'level' => 'ok', 'text' => sprintf( __( '已将 %s 设为主域名。', 'wp-domain-mapping' ), $dom ) )
+			: array( 'level' => 'bad', 'text' => __( '设置主域名失败。', 'wp-domain-mapping' ) );
+	}
+
+	/** Handles authenticated POST for saving server IP/CNAME and mapping options with strict validation. */
+	protected function handle_save_settings_post(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in handle_post().
+		$raw_ips = sanitize_text_field( (string) wp_unslash( $_POST['ipaddress'] ?? '' ) );
+		foreach ( explode( ',', $raw_ips ) as $ip_item ) {
+			$ip = trim( $ip_item );
+			if ( '' !== $ip && ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+				$this->flash_notice = array( 'level' => 'bad', 'text' => __( '服务器 IP 地址格式无效，请检查后重试。', 'wp-domain-mapping' ) );
+				return;
+			}
+		}
+		$raw_cname   = trim( sanitize_text_field( (string) wp_unslash( $_POST['cname'] ?? '' ) ) );
+		$clean_cname = '';
+		if ( '' !== $raw_cname ) {
+			$cname_check = WP_Domain_Mapping_Checker::validate_bindable_host( $raw_cname );
+			if ( empty( $cname_check['valid'] ) ) {
+				$this->flash_notice = array( 'level' => 'bad', 'text' => __( '服务器 CNAME 域名格式无效，请填写不含协议、端口或 IP 的合法域名。', 'wp-domain-mapping' ) );
+				return;
+			}
+			$clean_cname = (string) $cname_check['domain'];
+		}
+		update_site_option( 'dm_ipaddress', $raw_ips );
+		update_site_option( 'dm_cname', $clean_cname );
+		$redirect_admin = ! empty( $_POST['always_redirect_admin'] ) ? 1 : 0;
+		update_site_option( 'dm_301_redirect', ! empty( $_POST['permanent_redirect'] ) ? 1 : 0 );
+		update_site_option( 'dm_redirect_admin', $redirect_admin );
+		update_site_option( 'dm_user_settings', ! empty( $_POST['dm_user_settings'] ) ? 1 : 0 );
+		update_site_option( 'dm_no_primary_domain', ! empty( $_POST['dm_no_primary_domain'] ) ? 1 : 0 );
+		update_site_option( 'dm_remote_login', ( $redirect_admin && ! empty( $_POST['dm_remote_login'] ) ) ? 1 : 0 );
+		update_site_option( 'dm_show_toolbar_site_id', ! empty( $_POST['dm_show_toolbar_site_id'] ) ? 1 : 0 );
+		$this->flash_notice = array( 'level' => 'ok', 'text' => __( '服务器配置与域名映射选项已保存。', 'wp-domain-mapping' ) );
 	}
 
 	/** Unified official WPMultisite circular brand mark (shared across Network & Subsite screens). */

@@ -37,15 +37,16 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
         $include_header = isset( $_POST['include_header'] ) ? (bool) $_POST['include_header'] : false;
         $blog_id_filter = isset( $_POST['blog_id_filter'] ) && ! empty( $_POST['blog_id_filter'] ) ? intval( $_POST['blog_id_filter'] ) : 0;
 
-        // Get domain mapping data
+        // Get domain mapping data safely (guard missing table).
         global $wpdb;
-        $sql = "SELECT blog_id, domain, active FROM {$this->tables['domains']}";
-
-        if ( $blog_id_filter > 0 ) {
-            $sql .= $wpdb->prepare( " WHERE blog_id = %d", $blog_id_filter );
+        $domains = array();
+        if ( dm_table_exists( 'domains' ) ) {
+            $sql = "SELECT blog_id, domain, active FROM {$this->tables['domains']}";
+            if ( $blog_id_filter > 0 ) {
+                $sql .= $wpdb->prepare( " WHERE blog_id = %d", $blog_id_filter );
+            }
+            $domains = (array) $wpdb->get_results( $sql, ARRAY_A );
         }
-
-        $domains = $wpdb->get_results( $sql, ARRAY_A );
 
         if ( empty( $domains ) ) {
             // No data
@@ -58,10 +59,14 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
         }
 
         // Set up CSV output
-        $filename = 'domain-mappings-' . date( 'Y-m-d' ) . '.csv';
+        $filename = 'domain-mappings-' . gmdate( 'Y-m-d' ) . '.csv';
 
+        if ( function_exists( 'nocache_headers' ) ) {
+            nocache_headers();
+        }
+        header( 'X-Content-Type-Options: nosniff' );
         header( 'Content-Type: text/csv; charset=utf-8' );
-        header( 'Content-Disposition: attachment; filename=' . $filename );
+        header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
 
         $output = fopen( 'php://output', 'w' );
 
@@ -70,9 +75,14 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
             fputcsv( $output, array( 'blog_id', 'domain', 'active' ) );
         }
 
-        // Add data rows
+        // Add data rows (neutralize any CSV formula prefix).
         foreach ( $domains as $domain ) {
-            fputcsv( $output, $domain );
+            $safe_row = array();
+            foreach ( (array) $domain as $cell ) {
+                $str        = (string) $cell;
+                $safe_row[] = ( '' !== $str && in_array( $str[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) ? "'" . $str : $str;
+            }
+            fputcsv( $output, $safe_row );
         }
 
         fclose( $output );
@@ -109,8 +119,8 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
         $file_extension = strtolower(pathinfo($uploaded_filename, PATHINFO_EXTENSION));
 
         // Check file extension
-        if (!in_array($file_extension, array('csv', 'txt'))) {
-            wp_send_json_error(sprintf( __( '仅支持上传 CSV 文件，当前文件扩展名为：%s。', 'wp-domain-mapping' ), $file_extension ));
+        if ( ! in_array( $file_extension, array( 'csv', 'txt' ), true ) ) {
+            wp_send_json_error( sprintf( __( '仅支持上传 CSV 文件，当前文件扩展名为：%s。', 'wp-domain-mapping' ), sanitize_text_field( $file_extension ) ) );
             return;
         }
 
@@ -166,8 +176,8 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
                     }
                 }
 
-                if (!$looks_like_csv) {
-                    wp_send_json_error(sprintf( __( '文件内容不是有效的 CSV 格式（类型：%s）。', 'wp-domain-mapping' ), $file_mime_type ));
+                if ( ! $looks_like_csv ) {
+                    wp_send_json_error( sprintf( __( '文件内容不是有效的 CSV 格式（类型：%s）。', 'wp-domain-mapping' ), sanitize_text_field( (string) $file_mime_type ) ) );
                     return;
                 }
             }
@@ -235,10 +245,10 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
                 continue;
             }
 
-            // Parse data with trimming
-            $blog_id = intval( trim($data[0]) );
-            $domain = dm_clean_domain( trim( $data[1] ) );
-            $active = intval( trim($data[2]) );
+            // Parse data with trimming and clamp active flag strictly to 0/1.
+            $blog_id = intval( trim( $data[0] ) );
+            $domain  = dm_clean_domain( trim( $data[1] ) );
+            $active  = ! empty( intval( trim( $data[2] ) ) ) ? 1 : 0;
 
             // Check if we've already processed this domain
             if ( isset( $processed_domains[$domain] ) ) {

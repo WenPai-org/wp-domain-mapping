@@ -62,11 +62,8 @@ class WP_Domain_Mapping_Tools {
      * Initialize tools functionality
      */
     private function init() {
-        // Setup hooks
+        // Setup hooks (activation/deactivation cron lifecycle is managed by WP_Domain_Mapping).
         $this->setup_hooks();
-
-        // Initialize cron for health checks
-        $this->initialize_cron();
     }
 
     /**
@@ -114,13 +111,9 @@ class WP_Domain_Mapping_Tools {
     }
 
     /**
-     * Initialize cron for health checks
+     * Deprecated no-op retained for backward compatibility; lifecycle hooks live in WP_Domain_Mapping.
      */
-    private function initialize_cron() {
-        // Register activation/deactivation hooks
-        register_activation_hook( WP_DOMAIN_MAPPING_BASENAME, array( $this, 'schedule_health_check' ) );
-        register_deactivation_hook( WP_DOMAIN_MAPPING_BASENAME, array( $this, 'unschedule_health_check' ) );
-    }
+    private function initialize_cron() {}
 
     // ========================================
     // Site ID Display Functions

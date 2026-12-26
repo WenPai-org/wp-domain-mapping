@@ -48,18 +48,26 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 		echo $nonce; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="hidden" name="wpdm_console_action" value="batch_rewrite">';
 		echo '<div class="dm-switch-list">';
-		$old_in = '<input type="text" id="dm-rw-old" name="old_suffix" class="dm-row-input" required placeholder="old.wenpai.org">';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Re-populates form values after verified POST preview.
+		$is_rw_post   = isset( $_POST['wpdm_console_action'] ) && 'batch_rewrite' === sanitize_key( (string) wp_unslash( $_POST['wpdm_console_action'] ) );
+		$val_old      = $is_rw_post ? sanitize_text_field( (string) wp_unslash( $_POST['old_suffix'] ?? '' ) ) : '';
+		$val_new      = $is_rw_post ? sanitize_text_field( (string) wp_unslash( $_POST['new_suffix'] ?? '' ) ) : '';
+		$val_scheme   = $is_rw_post ? sanitize_key( (string) wp_unslash( $_POST['target_scheme'] ?? 'preserve' ) ) : 'preserve';
+		$val_subdoms  = $is_rw_post ? ! empty( $_POST['include_subdomains'] ) : true;
+		$val_mapped   = $is_rw_post ? ! empty( $_POST['rewrite_mapped_domains'] ) : true;
+
+		$old_in = '<input type="text" id="dm-rw-old" name="old_suffix" class="dm-row-input" value="' . esc_attr( $val_old ) . '" required placeholder="old.wenpai.org">';
 		echo $this->control_row_html( 'dm-rw-old', __( '原域名后缀', 'wp-domain-mapping' ), $old_in ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		$new_in = '<input type="text" id="dm-rw-new" name="new_suffix" class="dm-row-input" required placeholder="new.wenpai.org">';
+		$new_in = '<input type="text" id="dm-rw-new" name="new_suffix" class="dm-row-input" value="' . esc_attr( $val_new ) . '" required placeholder="new.wenpai.org">';
 		echo $this->control_row_html( 'dm-rw-new', __( '目标域名后缀', 'wp-domain-mapping' ), $new_in ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$scheme_sel = '<select id="dm-rw-scheme" name="target_scheme" class="dm-row-input">'
-			. '<option value="preserve">' . esc_html__( '保持原协议', 'wp-domain-mapping' ) . '</option>'
-			. '<option value="https">HTTPS</option>'
-			. '<option value="http">HTTP</option>'
+			. '<option value="preserve"' . selected( $val_scheme, 'preserve', false ) . '>' . esc_html__( '保持原协议', 'wp-domain-mapping' ) . '</option>'
+			. '<option value="https"' . selected( $val_scheme, 'https', false ) . '>HTTPS</option>'
+			. '<option value="http"' . selected( $val_scheme, 'http', false ) . '>HTTP</option>'
 			. '</select>';
 		echo $this->control_row_html( 'dm-rw-scheme', __( '目标协议', 'wp-domain-mapping' ), $scheme_sel ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo $this->switch_row_html( 'dm-rw-subdomains', 'include_subdomains', __( '包含子域名', 'wp-domain-mapping' ), true, __( '同时匹配以原域名后缀结尾的全部子站子域名。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo $this->switch_row_html( 'dm-rw-mapped', 'rewrite_mapped_domains', __( '同步改写已映射域名', 'wp-domain-mapping' ), true, __( '同步替换已绑定域名表中匹配后缀的独立域名。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $this->switch_row_html( 'dm-rw-subdomains', 'include_subdomains', __( '包含子域名', 'wp-domain-mapping' ), $val_subdoms, __( '同时匹配以原域名后缀结尾的全部子站子域名。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $this->switch_row_html( 'dm-rw-mapped', 'rewrite_mapped_domains', __( '同步改写已映射域名', 'wp-domain-mapping' ), $val_mapped, __( '同步替换已绑定域名表中匹配后缀的独立域名。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '</div>';
 		Wenpai_Admin_UI::card_foot( array(
 			'start'   => true,
@@ -90,22 +98,40 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 		echo '</form>';
 		Wenpai_Admin_UI::card_close();
 
-		if ( is_array( $this->last_rewrite_result ) && ! empty( $this->last_rewrite_result['plan'] ) ) {
-			$plan_rows = array();
-			foreach ( (array) $this->last_rewrite_result['plan'] as $row ) {
+		if ( is_array( $this->last_rewrite_result ) ) {
+			$rw_diffs     = isset( $this->last_rewrite_result['diffs'] ) && is_array( $this->last_rewrite_result['diffs'] ) ? $this->last_rewrite_result['diffs'] : array();
+			$rw_conflicts = isset( $this->last_rewrite_result['conflicts'] ) && is_array( $this->last_rewrite_result['conflicts'] ) ? $this->last_rewrite_result['conflicts'] : array();
+			$is_executed  = ! empty( $this->last_rewrite_result['executed'] );
+			$plan_rows    = array();
+			foreach ( $rw_diffs as $row ) {
+				$mapped_cnt  = count( (array) ( $row['mapped_domains_diff'] ?? array() ) );
+				$to_text     = (string) ( $row['new_domain'] ?? '' );
+				if ( $mapped_cnt > 0 ) {
+					$to_text .= sprintf( __( '（含 %d 条映射域）', 'wp-domain-mapping' ), $mapped_cnt );
+				}
 				$plan_rows[] = array(
 					'blog_id' => '#' . (int) ( $row['blog_id'] ?? 0 ),
 					'from'    => (string) ( $row['old_domain'] ?? '' ),
-					'to'      => (string) ( $row['new_domain'] ?? '' ),
-					'status'  => array( 'html' => Wenpai_Admin_UI::pill_html( array( 'text' => ! empty( $row['conflict'] ) ? __( '冲突跳过', 'wp-domain-mapping' ) : __( '待更新', 'wp-domain-mapping' ), 'state' => ! empty( $row['conflict'] ) ? 'bad' : 'ok' ) ) ),
+					'to'      => $to_text,
+					'status'  => array( 'html' => Wenpai_Admin_UI::pill_html( array( 'text' => $is_executed ? __( '已更新', 'wp-domain-mapping' ) : __( '待更新', 'wp-domain-mapping' ), 'state' => 'ok' ) ) ),
 				);
 			}
-			Wenpai_Admin_UI::card_open( array( 'title' => __( '最近一次差异预览结果', 'wp-domain-mapping' ), 'tile' => false ) );
-			Wenpai_Admin_UI::table( array(
-				'columns' => array( 'blog_id' => array( 'label' => __( '站点', 'wp-domain-mapping' ), 'num' => true ), 'from' => __( '原域名', 'wp-domain-mapping' ), 'to' => __( '新域名', 'wp-domain-mapping' ), 'status' => __( '状态', 'wp-domain-mapping' ) ),
-				'rows'    => $plan_rows,
-			) );
-			Wenpai_Admin_UI::card_close();
+			foreach ( $rw_conflicts as $crow ) {
+				$plan_rows[] = array(
+					'blog_id' => '#' . (int) ( $crow['blog_id'] ?? 0 ),
+					'from'    => (string) ( $crow['site_name'] ?? '—' ),
+					'to'      => (string) ( $crow['target_domain'] ?? '' ),
+					'status'  => array( 'html' => Wenpai_Admin_UI::pill_html( array( 'text' => __( '冲突跳过', 'wp-domain-mapping' ), 'state' => 'bad' ) ) ),
+				);
+			}
+			if ( ! empty( $plan_rows ) ) {
+				Wenpai_Admin_UI::card_open( array( 'title' => $is_executed ? __( '最近一次批量替换结果', 'wp-domain-mapping' ) : __( '最近一次差异预览结果', 'wp-domain-mapping' ), 'tile' => false ) );
+				Wenpai_Admin_UI::table( array(
+					'columns' => array( 'blog_id' => array( 'label' => __( '站点', 'wp-domain-mapping' ), 'num' => true ), 'from' => __( '原域名', 'wp-domain-mapping' ), 'to' => __( '新域名', 'wp-domain-mapping' ), 'status' => __( '状态', 'wp-domain-mapping' ) ),
+					'rows'    => $plan_rows,
+				) );
+				Wenpai_Admin_UI::card_close();
+			}
 		}
 
 		$snap_rows = array();

@@ -112,9 +112,11 @@ function dm_validate_domain( $domain ) {
 		}
 	}
 
-	$tld = end( $parts );
+	$tld       = (string) end( $parts );
+	$valid_tld = ( strlen( $tld ) >= 2 && preg_match( '/^[a-zA-Z]{2,63}$/', $tld ) )
+		|| ( 0 === stripos( $tld, 'xn--' ) && strlen( $tld ) >= 6 && preg_match( '/^xn--[a-zA-Z0-9-]{2,59}$/', $tld ) );
 
-	if ( strlen( $tld ) < 2 || ! preg_match( '/^[a-zA-Z]+$/', $tld ) ) {
+	if ( ! $valid_tld ) {
 		return false;
 	}
 

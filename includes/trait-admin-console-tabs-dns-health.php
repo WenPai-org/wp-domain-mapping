@@ -263,8 +263,8 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 			Wenpai_Admin_UI::notice( array(
 				'level' => 'info',
 				'text'  => '' !== $detected_ip
-					? sprintf( __( '尚未在「设置与自检」保存服务器指向，以下暂按自动探测到的服务器 IP（%s）生成 A 记录示例。', 'wp-domain-mapping' ), $detected_ip )
-					: __( '尚未配置服务器 CNAME 或 IP 地址，请先在「设置与自检」填写后再将解析指南发给子站管理员。', 'wp-domain-mapping' ),
+					? sprintf( __( '尚未在「设置」保存服务器指向，以下暂按自动探测到的服务器 IP（%s）生成 A 记录示例。', 'wp-domain-mapping' ), $detected_ip )
+					: __( '尚未配置服务器 CNAME 或 IP 地址，请先在「设置」填写后再将解析指南发给子站管理员。', 'wp-domain-mapping' ),
 			) );
 		}
 
@@ -286,7 +286,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 				),
 			) );
 		} else {
-			echo '<p class="dm-hint">' . esc_html__( '未设置服务器 CNAME 主机。建议在「设置与自检」填写统一的接入域名（如 cname.wenpai.org），便于后续接入 CDN 或更换源站 IP。', 'wp-domain-mapping' ) . '</p>';
+			echo '<p class="dm-hint">' . esc_html__( '未设置服务器 CNAME 主机。建议在「设置」填写统一的接入域名（如 cname.wenpai.org），便于后续接入 CDN 或更换源站 IP。', 'wp-domain-mapping' ) . '</p>';
 		}
 		Wenpai_Admin_UI::card_close();
 
@@ -311,7 +311,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 				'rows'    => $a_rows,
 			) );
 		} else {
-			echo '<p class="dm-hint">' . esc_html__( '未能自动探测到服务器公网 IP，请在「设置与自检」手工填写服务器 IP 地址。', 'wp-domain-mapping' ) . '</p>';
+			echo '<p class="dm-hint">' . esc_html__( '未能自动探测到服务器公网 IP，请在「设置」手工填写服务器 IP 地址。', 'wp-domain-mapping' ) . '</p>';
 		}
 		Wenpai_Admin_UI::card_close();
 

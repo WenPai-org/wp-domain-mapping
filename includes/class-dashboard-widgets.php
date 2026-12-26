@@ -61,7 +61,8 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 	public static function render_network_widget(): void {
 		global $wpdb;
 
-		$all_rows = array();
+		$all_rows    = array();
+		$total_count = 0;
 		if ( isset( $wpdb ) && is_object( $wpdb ) && defined( 'WP_DOMAIN_MAPPING_TABLE_DOMAINS' ) ) {
 			$table = $wpdb->base_prefix . WP_DOMAIN_MAPPING_TABLE_DOMAINS;
 			$has   = function_exists( 'dm_table_exists' ) ? dm_table_exists( 'domains' ) : true;
@@ -69,7 +70,13 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$rows = $wpdb->get_results( "SELECT blog_id, domain, active FROM `{$table}` ORDER BY active DESC, id DESC LIMIT 50" );
 				if ( is_array( $rows ) ) {
-					$all_rows = $rows;
+					$all_rows    = $rows;
+					$total_count = count( $rows );
+					if ( $total_count >= 50 ) {
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+						$db_total    = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}`" );
+						$total_count = max( $total_count, $db_total );
+					}
 				}
 			}
 		}
@@ -81,7 +88,7 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->page_url( array( 'tab' => 'dns-health', 'section' => 'health' ) )
 			: ( '' !== $domains_url ? add_query_arg( array( 'tab' => 'dns-health', 'section' => 'health' ), $domains_url ) : '' );
 
-		$total = count( $all_rows );
+		$total = $total_count;
 		echo '<div class="wpmud-w-body">';
 
 		if ( 0 === $total ) {
@@ -126,11 +133,20 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 		);
 
 		// Top Visual Centerpiece: 58px slender SVG radial SSL arc gauge + calm conclusion.
-		$summary_line = $expiring_n > 0
-			? sprintf( __( '%d 个证书充裕 · %d 个临期需续签', 'wp-domain-mapping' ), $healthy_n, $expiring_n )
-			: ( $error_n > 0
-				? sprintf( __( '%d 个正常 · %d 个解析或证书异常', 'wp-domain-mapping' ), $healthy_n, $error_n )
-				: sprintf( __( '全部 %d 个域名解析与证书稳定', 'wp-domain-mapping' ), $total ) );
+		$unchecked_n = max( 0, count( $all_rows ) - $healthy_n - $expiring_n - $error_n );
+		if ( $error_n > 0 && $expiring_n > 0 ) {
+			$summary_line = sprintf( __( '%1$d 个异常 · %2$d 个证书临期', 'wp-domain-mapping' ), $error_n, $expiring_n );
+		} elseif ( $error_n > 0 ) {
+			$summary_line = sprintf( __( '%1$d 个正常 · %2$d 个解析或证书异常', 'wp-domain-mapping' ), $healthy_n, $error_n );
+		} elseif ( $expiring_n > 0 ) {
+			$summary_line = sprintf( __( '%1$d 个证书充裕 · %2$d 个临期需续签', 'wp-domain-mapping' ), $healthy_n, $expiring_n );
+		} elseif ( $unchecked_n > 0 && 0 === $healthy_n ) {
+			$summary_line = sprintf( __( '%d 个域名待执行首次健康检查', 'wp-domain-mapping' ), $total );
+		} elseif ( $unchecked_n > 0 ) {
+			$summary_line = sprintf( __( '%1$d 个正常 · %2$d 个待检测', 'wp-domain-mapping' ), $healthy_n, $unchecked_n );
+		} else {
+			$summary_line = sprintf( __( '全部 %d 个域名解析与证书稳定', 'wp-domain-mapping' ), $total );
+		}
 
 		echo '<div class="wpmud-w-gauge-wrap">';
 		echo self::render_radial_gauge_svg( $healthy_n, $expiring_n, $error_n, $total ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Numeric SVG.
@@ -154,8 +170,8 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 			$pct   = (int) $st['runway_pct'];
 			$icls  = 'warn' === $bkt ? ' is-warn' : ( 'bad' === $bkt ? ' is-bad' : '' );
 			$ico   = 'warn' === $bkt || 'bad' === $bkt
-				? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>'
-				: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+				? '<svg data-wenpai-art="1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>'
+				: '<svg data-wenpai-art="1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
 			echo '<li class="wpmud-w-runway-row">';
 			echo '<div class="wpmud-w-runway-info">';
@@ -188,24 +204,24 @@ class WP_Domain_Mapping_Dashboard_Widgets {
 		$bd_l = round( ( $bad / $den ) * $circ, 2 );
 		$gap  = ( $ok > 0 && ( $warn > 0 || $bad > 0 ) ) ? 4.0 : 0.0;
 
-		$svg  = '<svg class="wpmud-w-gauge" viewBox="0 0 58 58" aria-hidden="true">';
-		$svg .= '<circle cx="29" cy="29" r="23" fill="none" stroke="rgba(15,23,42,0.065)" stroke-width="4.5"/>';
+		$svg  = '<svg data-wenpai-art="1" class="wpmud-w-gauge" viewBox="0 0 58 58" aria-hidden="true">';
+		$svg .= '<circle cx="29" cy="29" r="23" fill="none" stroke="var(--wenpai-line-soft)" stroke-width="4.5"/>';
 		$off  = 0.0;
 		if ( $ok > 0 ) {
 			$seg  = max( 2.0, $ok_l - $gap );
-			$svg .= sprintf( '<circle cx="29" cy="29" r="23" fill="none" stroke="#0a8754" stroke-opacity="0.82" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" transform="rotate(-90 29 29)"/>', $seg, $circ, -$off );
+			$svg .= sprintf( '<circle cx="29" cy="29" r="23" fill="none" stroke="var(--wenpai-ok)" stroke-opacity="0.82" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" transform="rotate(-90 29 29)"/>', $seg, $circ, -$off );
 			$off += $ok_l;
 		}
 		if ( $warn > 0 ) {
 			$seg  = max( 2.0, $wn_l - $gap );
-			$svg .= sprintf( '<circle cx="29" cy="29" r="23" fill="none" stroke="#b4690e" stroke-opacity="0.86" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" transform="rotate(-90 29 29)"/>', $seg, $circ, -$off );
+			$svg .= sprintf( '<circle cx="29" cy="29" r="23" fill="none" stroke="var(--wenpai-warn)" stroke-opacity="0.86" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" transform="rotate(-90 29 29)"/>', $seg, $circ, -$off );
 			$off += $wn_l;
 		}
 		if ( $bad > 0 ) {
 			$seg  = max( 2.0, $bd_l - $gap );
-			$svg .= sprintf( '<circle cx="29" cy="29" r="23" fill="none" stroke="#c92a2a" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" transform="rotate(-90 29 29)"/>', $seg, $circ, -$off );
+			$svg .= sprintf( '<circle cx="29" cy="29" r="23" fill="none" stroke="var(--wenpai-bad)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="%.2f %.2f" stroke-dashoffset="%.2f" transform="rotate(-90 29 29)"/>', $seg, $circ, -$off );
 		}
-		$svg .= '<text x="29" y="33" text-anchor="middle" font-size="13" fill="#1e1e1e">' . esc_html( sprintf( '%d/%d', $ok, $total ) ) . '</text>';
+		$svg .= '<text x="29" y="33" text-anchor="middle" font-size="13" fill="var(--wenpai-ink)">' . esc_html( sprintf( '%d/%d', $ok, $total ) ) . '</text>';
 		$svg .= '</svg>';
 		return $svg;
 	}

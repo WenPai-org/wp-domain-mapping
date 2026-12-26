@@ -198,7 +198,7 @@ class WP_Domain_Mapping_Admin_Console_Visuals {
 	 * @param array<int, object> $all_domains All mapped domain rows.
 	 * @param string             $domains_url Link to `domains` tab.
 	 */
-	public static function render_overview_domains_card( array $all_domains, string $domains_url ): void {
+	public static function render_overview_domains_card( array $all_domains, string $domains_url, array $site_names = array() ): void {
 		if ( empty( $all_domains ) ) {
 			Wenpai_Admin_UI::card_open( array(
 				'title' => __( '重点关注与近期映射', 'wp-domain-mapping' ),
@@ -270,7 +270,7 @@ class WP_Domain_Mapping_Admin_Console_Visuals {
 			$bid        = (int) ( $item->blog_id ?? 0 );
 			$dom        = (string) ( $item->domain ?? '' );
 			$is_primary = ! empty( $item->active );
-			$sname      = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $bid, 'blogname', '' ) : '';
+			$sname      = array_key_exists( $bid, $site_names ) ? (string) $site_names[ $bid ] : ( function_exists( 'get_blog_option' ) ? (string) get_blog_option( $bid, 'blogname', '' ) : '' );
 			$site_cell  = '' !== $sname ? '#' . $bid . ' ' . $sname : '#' . $bid;
 			$dom_html   = method_exists( 'Wenpai_Admin_UI', 'external_link_html' )
 				? Wenpai_Admin_UI::external_link_html( dm_ensure_protocol( $dom ), $dom )
