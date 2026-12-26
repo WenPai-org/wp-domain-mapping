@@ -310,6 +310,7 @@ class WP_Domain_Mapping_Admin_Console_Visuals {
 			'tile'              => false,
 			'head_actions_html' => $manage_btn,
 		) );
+		echo '<div class="wenpai-table-wrap">';
 		Wenpai_Admin_UI::table( array(
 			'columns' => array(
 				'domain'  => __( '绑定域名', 'wp-domain-mapping' ),
@@ -319,6 +320,7 @@ class WP_Domain_Mapping_Admin_Console_Visuals {
 			),
 			'rows'    => $table_rows,
 		) );
+		echo '</div>';
 
 		$foot_meta = $issue_count > 0
 			? sprintf( __( '已将 %1$d 个异常或临期域名置顶展示（共 %2$d 条映射）', 'wp-domain-mapping' ), $issue_count, $total_count )
