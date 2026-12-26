@@ -80,7 +80,7 @@ trait WP_Domain_Mapping_Admin_Dashboard_Widget_Trait {
 		.dm-loading{opacity:.6;pointer-events:none}
 		</style>
 
-		<div class="dm-dashboard-widget wenpai-embed">
+		<div class="dm-dashboard-widget">
 			<div class="dm-primary-domain">
 				<h4><?php esc_html_e( '主域名', 'wp-domain-mapping' ); ?></h4>
 				<?php
