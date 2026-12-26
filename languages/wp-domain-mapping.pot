@@ -1,0 +1,2555 @@
+# Copyright (C) 2026 文派开源
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: 文派多站点域名绑定 3.0.0\n"
+"Report-Msgid-Bugs-To: https://meta.cyberforums.com/\n"
+"Last-Translator: 文派开源 <hello@wpcy.com>\n"
+"Language-Team: 文派开源 <hello@wpcy.com>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-26T14:50:33+08:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wp-domain-mapping\n"
+
+#. Plugin Name of the plugin
+#: wp-domain-mapping.php
+#: admin/user-page.php:36
+#: includes/class-admin-shell-console.php:94
+#: includes/class-admin.php:152
+msgid "文派多站点域名绑定"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: wp-domain-mapping.php
+msgid "https://wpmultisite.com/plugins/wp-domain-mapping/"
+msgstr ""
+
+#. Description of the plugin
+#: wp-domain-mapping.php
+msgid "文派多站点域名绑定（WP Domain Mapping）：为 WordPress 多站点子站绑定独立域名，支持前后台双域路由、DNS 与 SSL 健康巡检、CSV 批量导入导出及批量 URL 改写。"
+msgstr ""
+
+#. Author of the plugin
+#: wp-domain-mapping.php
+msgid "文派开源"
+msgstr ""
+
+#. Author URI of the plugin
+#: wp-domain-mapping.php
+msgid "https://wpcy.com"
+msgstr ""
+
+#: admin/user-page.php:20
+#: includes/class-admin.php:360
+msgid "域名映射已添加。"
+msgstr ""
+
+#: admin/user-page.php:23
+msgid "该域名已绑定至站点。"
+msgstr ""
+
+#: admin/user-page.php:26
+#: includes/class-admin.php:366
+msgid "主域名已更新。"
+msgstr ""
+
+#: admin/user-page.php:29
+#: includes/class-admin.php:369
+msgid "已解除域名映射。"
+msgstr ""
+
+#: admin/user-page.php:50
+#: includes/class-admin-shell-console.php:224
+msgid "使用文档"
+msgstr ""
+
+#: admin/user-page.php:66
+#: includes/class-admin-console-visuals.php:212
+#: includes/class-admin-console-visuals.php:336
+#: includes/trait-admin-console-tabs-core.php:92
+msgid "新增域名映射"
+msgstr ""
+
+#: admin/user-page.php:73
+#: includes/trait-admin-console-tabs-core.php:119
+msgid "独立域名"
+msgstr ""
+
+#: admin/user-page.php:75
+msgid "填写不含协议头的纯域名，支持多级子域与中文域名。"
+msgstr ""
+
+#: admin/user-page.php:84
+msgid "设为当前站点主域名"
+msgstr ""
+
+#: admin/user-page.php:93
+msgid "添加后请按下方指南完成域名 DNS 记录配置"
+msgstr ""
+
+#: admin/user-page.php:95
+#: includes/trait-admin-console-tabs-core.php:127
+msgid "添加映射"
+msgstr ""
+
+#: admin/user-page.php:120
+#, php-format
+msgid "确认解除域名映射 %s？"
+msgstr ""
+
+#: admin/user-page.php:121
+#: includes/trait-admin-console-tabs-core.php:179
+msgid "确认解除映射"
+msgstr ""
+
+#: admin/user-page.php:121
+#: includes/trait-admin-console-tabs-core.php:179
+msgid "确认解除"
+msgstr ""
+
+#: admin/user-page.php:123
+#: includes/trait-admin-console-tabs-core.php:175
+msgid "设为主域"
+msgstr ""
+
+#: admin/user-page.php:124
+#: includes/trait-admin-console-tabs-core.php:184
+msgid "解除映射"
+msgstr ""
+
+#: admin/user-page.php:126
+msgid "当前主域"
+msgstr ""
+
+#: admin/user-page.php:132
+#: includes/class-admin-console-visuals.php:293
+#: includes/class-dashboard-widgets.php:150
+#: includes/trait-admin-console-tabs-core.php:193
+#: includes/trait-admin-console-tabs-dns-health.php:111
+#: includes/trait-admin-dashboard-widget.php:122
+#: includes/trait-admin-dashboard-widget.php:142
+msgid "主域"
+msgstr ""
+
+#: admin/user-page.php:132
+#: includes/class-admin-console-visuals.php:293
+#: includes/trait-admin-console-tabs-core.php:193
+#: includes/trait-admin-dashboard-widget.php:126
+msgid "别名"
+msgstr ""
+
+#: admin/user-page.php:137
+msgid "已绑定域名"
+msgstr ""
+
+#: admin/user-page.php:140
+#: includes/class-admin-console-visuals.php:315
+#: includes/trait-admin-console-tabs-core.php:213
+msgid "绑定域名"
+msgstr ""
+
+#: admin/user-page.php:141
+#: includes/class-admin-console-visuals.php:317
+#: includes/trait-admin-console-tabs-core.php:214
+msgid "角色"
+msgstr ""
+
+#: admin/user-page.php:142
+#: includes/trait-admin-console-tabs-core.php:216
+#: includes/trait-admin-console-tabs-core.php:439
+#: includes/trait-admin-console-tabs-dns-health.php:178
+#: includes/trait-admin-console-tabs-tools.php:142
+msgid "操作"
+msgstr ""
+
+#: admin/user-page.php:145
+#: includes/class-admin-console-visuals.php:209
+#: includes/class-admin-console-visuals.php:346
+#: includes/trait-admin-console-tabs-core.php:202
+msgid "尚未绑定独立域名"
+msgstr ""
+
+#: admin/user-page.php:145
+msgid "在上方填写域名并提交，再按下方解析指南配置 DNS 记录。"
+msgstr ""
+
+#: admin/user-page.php:152
+#: includes/trait-admin-console-tabs-dns-health.php:28
+msgid "DNS 解析指南"
+msgstr ""
+
+#: admin/user-page.php:157
+msgid "网络管理员尚未配置服务器解析指向，请联系管理员获取记录值。"
+msgstr ""
+
+#: admin/user-page.php:162
+#: admin/user-page.php:166
+#: includes/trait-admin-console-tabs-dns-health.php:275
+#: includes/trait-admin-console-tabs-dns-health.php:299
+#: includes/trait-admin-console-tabs-dns-health.php:302
+msgid "复制"
+msgstr ""
+
+#: admin/user-page.php:170
+#: includes/trait-admin-console-tabs-dns-health.php:277
+#: includes/trait-admin-console-tabs-dns-health.php:305
+msgid "记录类型"
+msgstr ""
+
+#: admin/user-page.php:170
+msgid "指向目标"
+msgstr ""
+
+#: admin/user-page.php:173
+msgid "请在域名解析商处添加上述记录，通常 10 分钟至 48 小时内生效。"
+msgstr ""
+
+#: includes/class-abilities.php:60
+msgid "WPMultisite 网络治理"
+msgstr ""
+
+#: includes/class-abilities.php:61
+msgid "WordPress 多站点域名映射、双域路由、解析预检与批量 URL 治理能力。"
+msgstr ""
+
+#: includes/class-abilities.php:149
+msgid "此工具仅可在 WordPress 多站点网络中使用。"
+msgstr ""
+
+#: includes/class-abilities.php:157
+#: includes/class-admin-shell-console.php:186
+msgid "需要网络超级管理员权限。"
+msgstr ""
+
+#: includes/class-abilities.php:196
+msgid "查看全网域名映射列表"
+msgstr ""
+
+#: includes/class-abilities.php:235
+msgid "预检多站点绑定域名"
+msgstr ""
+
+#: includes/class-abilities.php:271
+msgid "绑定或切换子站映射域名"
+msgstr ""
+
+#: includes/class-abilities.php:315
+msgid "解绑子站映射域名"
+msgstr ""
+
+#: includes/class-abilities.php:355
+msgid "批量改写多站点域名后缀与协议"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:155
+msgid "双域路由已启用"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:156
+msgid "双域路由未启用"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:160
+#, php-format
+msgid "%1$d 个主域 · 覆盖 %2$d 站 · %3$s"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:161
+#, php-format
+msgid "支持子站独立域名绑定与 SSL 证书到期监测 · %s"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:181
+msgid "SSL 有效期分布"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:182
+msgid "运行健康检查"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:184
+msgid "30 天+"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:185
+msgid "临期"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:186
+#: includes/class-dashboard-widgets.php:247
+#: includes/trait-admin-console-tabs-core.php:166
+msgid "异常"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:204
+#: includes/class-admin-console-visuals.php:309
+msgid "重点关注与近期映射"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:210
+msgid "为网络子站绑定独立域名后，将在此集中展示 SSL 到期状态与异常提醒。"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:282
+msgid "DNS 异常"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:284
+msgid "访问异常"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:305
+msgid "管理全部域名"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:316
+msgid "所属站点"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:318
+msgid "SSL 有效期与状态"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:324
+#, php-format
+msgid "已将 %1$d 个异常或临期域名置顶展示（共 %2$d 条映射）"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:326
+#, php-format
+msgid "当前展示前 8 条，共 %d 条绑定域名"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:327
+#, php-format
+msgid "共 %d 条绑定域名，当前状态平稳"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:349
+#, php-format
+msgid "共 %1$d 个绑定域名运行中 · %2$d 个异常 · %3$d 个证书临期"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:352
+#, php-format
+msgid "共 %1$d 个绑定域名运行中 · %2$d 个异常待排查"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:355
+#, php-format
+msgid "共 %1$d 个绑定域名运行中 · %2$d 个证书临期"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:357
+#, php-format
+msgid "共 %d 个绑定域名运行中"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:380
+#, php-format
+msgid "健康域名 %1$d / %2$d"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:400
+#: includes/class-dashboard-widgets.php:264
+#: includes/trait-admin-console-tabs-core.php:166
+#: includes/trait-admin-console-tabs-ops.php:287
+msgid "正常"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:400
+msgid "待绑"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:450
+#: includes/class-tools.php:302
+#: includes/trait-admin-console-tabs-core.php:167
+#: includes/trait-admin-console-tabs-dns-health.php:71
+#: includes/trait-admin-console-tabs-dns-health.php:72
+#: includes/trait-admin-console-tabs-dns-health.php:73
+msgid "未检测"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:456
+#: includes/trait-admin-console-tabs-dns-health.php:84
+msgid "已过期"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:456
+#: includes/trait-admin-console-tabs-dns-health.php:84
+msgid "证书异常"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:460
+#: includes/trait-admin-console-tabs-dns-health.php:93
+msgid "有效"
+msgstr ""
+
+#: includes/class-admin-console-visuals.php:463
+#: includes/class-dashboard-widgets.php:259
+#, php-format
+msgid "剩 %d 天"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:127
+#, php-format
+msgid "已映射域名 %1$d 条，sunrise.php %2$s"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:129
+#: includes/trait-admin-console-tabs-ops.php:174
+#: includes/trait-admin-console-tabs-ops.php:286
+msgid "已就绪"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:129
+#: includes/trait-admin-console-tabs-ops.php:286
+msgid "待配置"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:156
+msgid "已启动域名批量健康检查，正在后台逐批检测 DNS、SSL 与 HTTP 状态。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:160
+msgid "域名健康检查已完成。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:164
+msgid "巡检与告警设置已保存。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:169
+msgid "当前暂无可供检测的映射域名或子站域名。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:174
+msgid "未找到符合筛选条件的域名映射记录，无法导出 CSV。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:177
+msgid "域名映射已成功导出为 CSV。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:208
+msgid "概览"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:209
+#: includes/class-admin.php:153
+#: includes/trait-admin-console-tabs-core.php:329
+msgid "域名"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:210
+#: includes/class-dashboard-widgets.php:175
+msgid "健康检查"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:211
+msgid "双域路由"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:212
+msgid "批量工具"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:213
+msgid "设置"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:216
+msgid "帮助"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:265
+msgid "请选择有效站点或输入大于 0 的站点 ID。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:272
+#: includes/class-admin.php:258
+msgid "域名格式无效。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:278
+#, php-format
+msgid "已为站点 #%1$d 绑定域名 %2$s。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:279
+msgid "添加失败，域名可能已存在或数据表未初始化。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:285
+#, php-format
+msgid "已将 %s 设为主域名。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:286
+msgid "设置主域名失败。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:291
+#, php-format
+msgid "已解除域名映射 %s。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:292
+msgid "解除域名失败或记录不存在。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:316
+msgid "双域路由策略已保存。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:323
+#, php-format
+msgid "已移除站点 #%d 的独立后台主机覆盖。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:343
+#, php-format
+msgid "预览完成：匹配 %1$d 个站点，冲突 %2$d 个。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:344
+#, php-format
+msgid "批量替换完成：已更新 %1$d 个站点，快照编号 %2$s。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:351
+#, php-format
+msgid "已从快照 %1$s 还原 %2$d 个站点。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:356
+msgid "域名映射、登录令牌与操作日志 3 张数据表已全部初始化完成。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:357
+msgid "数据表初始化未完全成功，请检查数据库用户建表权限。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:369
+msgid "服务器 IP 地址格式无效，请检查后重试。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:382
+msgid "服务器配置与域名映射选项已保存。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:416
+msgid "sunrise.php 尚未启用：请将插件目录中的 sunrise.php 复制到 wp-content/sunrise.php，并在 wp-config.php 加入 define( 'SUNRISE', 'on' ); 后生效。"
+msgstr ""
+
+#: includes/class-admin-shell-console.php:477
+#, php-format
+msgid "关于「%s」的说明"
+msgstr ""
+
+#: includes/class-admin.php:127
+#, php-format
+msgid "The domain mapping plugin only works if WordPress is installed in the root directory of your webserver. It is currently installed in '%s'."
+msgstr ""
+
+#: includes/class-admin.php:132
+#: includes/class-admin.php:133
+#: includes/class-admin.php:167
+#: includes/class-admin.php:281
+msgid "域名映射"
+msgstr ""
+
+#: includes/class-admin.php:252
+msgid "请输入独立域名。"
+msgstr ""
+
+#: includes/class-admin.php:253
+msgid "请选择或输入站点 ID。"
+msgstr ""
+
+#: includes/class-admin.php:254
+msgid "正在保存..."
+msgstr ""
+
+#: includes/class-admin.php:255
+msgid "正在处理..."
+msgstr ""
+
+#: includes/class-admin.php:256
+msgid "操作失败，请稍后重试。"
+msgstr ""
+
+#: includes/class-admin.php:257
+msgid "请至少选择一条域名记录。"
+msgstr ""
+
+#: includes/class-admin.php:259
+#: includes/trait-admin-dashboard-widget.php:233
+msgid "检测中..."
+msgstr ""
+
+#: includes/class-admin.php:260
+msgid "已复制"
+msgstr ""
+
+#: includes/class-admin.php:261
+msgid "复制失败，请手动选中复制。"
+msgstr ""
+
+#: includes/class-admin.php:262
+#: includes/trait-admin-console-tabs-tools.php:198
+msgid "正在上传并导入 CSV..."
+msgstr ""
+
+#: includes/class-admin.php:263
+msgid "CSV 导入请求失败，请检查文件格式与网络。"
+msgstr ""
+
+#: includes/class-admin.php:293
+msgid "映射域名"
+msgstr ""
+
+#: includes/class-admin.php:363
+msgid "该域名已存在映射记录。"
+msgstr ""
+
+#: includes/class-core.php:214
+msgid "Domain mapping database tables created."
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:35
+msgid "独立域名映射"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:36
+msgid "查看独立域名证书健康环与各域名 SSL 剩余有效期跑道。"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:50
+#: includes/trait-admin-dashboard-widget.php:31
+msgid "当前站点域名绑定"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:51
+msgid "查看本站点已绑定的主域名与附加访问域名。"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:89
+msgid "尚未为子站绑定独立域名，绑定后自动监测解析与证书到期。"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:91
+msgid "添加域名"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:130
+#, php-format
+msgid "%d 个证书充裕 · %d 个临期需续签"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:132
+#, php-format
+msgid "%d 个正常 · %d 个解析或证书异常"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:133
+#, php-format
+msgid "全部 %d 个域名解析与证书稳定"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:138
+#, php-format
+msgid "共 %d 个域名运行中"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:176
+msgid "域名管理"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:219
+msgid "当前站点尚未绑定独立域名，如需启用请联系网络管理员配置。"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:231
+#: includes/trait-admin-dashboard-widget.php:82
+msgid "主域名"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:231
+msgid "附加域名"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:241
+msgid "待检"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:255
+msgid "过期"
+msgstr ""
+
+#: includes/class-dashboard-widgets.php:261
+#, php-format
+msgid "%d 天"
+msgstr ""
+
+#: includes/class-domain-checker.php:70
+#: includes/class-domain-checker.php:79
+msgid "域名不能为空。"
+msgstr ""
+
+#: includes/class-domain-checker.php:74
+msgid "仅支持 HTTP/HTTPS 协议头或纯域名。"
+msgstr ""
+
+#: includes/class-domain-checker.php:83
+msgid "绑定域名不能包含路径、查询参数或用户信息。"
+msgstr ""
+
+#: includes/class-domain-checker.php:88
+msgid "禁止直接绑定 IPv4 或 IPv6 地址。"
+msgstr ""
+
+#: includes/class-domain-checker.php:92
+msgid "绑定域名不能包含端口号或 IPv6 字面量。"
+msgstr ""
+
+#: includes/class-domain-checker.php:97
+msgid "禁止绑定纯数字或 IP 格式主机名。"
+msgstr ""
+
+#: includes/class-domain-checker.php:101
+msgid "域名总长度不能超过 253 个字符。"
+msgstr ""
+
+#: includes/class-domain-checker.php:105
+msgid "域名不能以点号开头或结尾，也不能包含连续点号。"
+msgstr ""
+
+#: includes/class-domain-checker.php:114
+msgid "禁止绑定本地或内网单标签主机名。"
+msgstr ""
+
+#: includes/class-domain-checker.php:114
+msgid "域名必须包含有效的多级标签与顶级域。"
+msgstr ""
+
+#: includes/class-domain-checker.php:122
+msgid "域名单级标签长度必须在 1 到 63 个字符之间。"
+msgstr ""
+
+#: includes/class-domain-checker.php:125
+msgid "域名标签仅允许字母、数字与连字符，且不能以连字符起止。"
+msgstr ""
+
+#: includes/class-domain-checker.php:131
+msgid "禁止绑定保留或内网专用域名后缀。"
+msgstr ""
+
+#: includes/class-domain-checker.php:137
+msgid "顶级域名格式无效。"
+msgstr ""
+
+#: includes/class-tools.php:150
+#, php-format
+msgid "站点 ID: %d"
+msgstr ""
+
+#: includes/class-tools.php:153
+msgid "编辑此站点"
+msgstr ""
+
+#: includes/class-tools.php:153
+msgid "当前站点 ID"
+msgstr ""
+
+#: includes/class-tools.php:168
+#: includes/trait-admin-console-tabs-core.php:115
+msgid "站点 ID"
+msgstr ""
+
+#: includes/class-tools.php:199
+#: includes/class-tools.php:212
+msgid "SSL"
+msgstr ""
+
+#: includes/class-tools.php:200
+#: includes/class-tools.php:213
+msgid "可达性"
+msgstr ""
+
+#: includes/class-tools.php:233
+msgid "SSL 已启用"
+msgstr ""
+
+#: includes/class-tools.php:235
+#: includes/trait-admin-dashboard-widget.php:98
+msgid "未启用 SSL"
+msgstr ""
+
+#: includes/class-tools.php:244
+msgid "主站可访问"
+msgstr ""
+
+#: includes/class-tools.php:297
+msgid "站点可访问"
+msgstr ""
+
+#: includes/class-tools.php:298
+msgid "站点不可访问"
+msgstr ""
+
+#: includes/class-url-rewriter.php:98
+msgid "目标协议仅支持保持原协议、HTTPS 或 HTTP。"
+msgstr ""
+
+#: includes/class-url-rewriter.php:104
+msgid "替换域名后缀时请同时填写原域名后缀和目标域名后缀。"
+msgstr ""
+
+#: includes/class-url-rewriter.php:117
+msgid "未指定有效的域名后缀变更或协议变更。"
+msgstr ""
+
+#: includes/class-url-rewriter.php:126
+#, php-format
+msgid "主站点 #%d 处于受保护锁定状态，禁止批量改写 URL。"
+msgstr ""
+
+#: includes/class-url-rewriter.php:134
+#, php-format
+msgid "站点 #%d 处于受保护锁定状态，禁止批量改写 URL。"
+msgstr ""
+
+#: includes/class-url-rewriter.php:383
+#, php-format
+msgid "更新站点 #%d 的数据库记录失败。"
+msgstr ""
+
+#: includes/functions-diagnostics.php:290
+msgid "Domain cannot be empty"
+msgstr ""
+
+#: includes/functions-diagnostics.php:299
+msgid "Domain name too long (max 253 characters)"
+msgstr ""
+
+#: includes/functions-diagnostics.php:303
+msgid "Domain contains invalid characters"
+msgstr ""
+
+#: includes/functions-diagnostics.php:307
+msgid "Domain cannot start or end with a dot"
+msgstr ""
+
+#: includes/functions-diagnostics.php:311
+msgid "Domain cannot contain consecutive dots"
+msgstr ""
+
+#: includes/functions-diagnostics.php:317
+msgid "Domain must have at least two parts (e.g., domain.com)"
+msgstr ""
+
+#: includes/functions-diagnostics.php:322
+#, php-format
+msgid "Domain part %d is empty"
+msgstr ""
+
+#: includes/functions-diagnostics.php:327
+#, php-format
+msgid "Domain part \"%s\" too long (max 63 characters)"
+msgstr ""
+
+#: includes/functions-diagnostics.php:331
+#, php-format
+msgid "Domain part \"%s\" cannot start or end with hyphen"
+msgstr ""
+
+#: includes/functions-diagnostics.php:335
+#, php-format
+msgid "Domain part \"%s\" contains invalid characters"
+msgstr ""
+
+#: includes/functions-diagnostics.php:342
+msgid "Invalid top-level domain (TLD)"
+msgstr ""
+
+#: includes/functions.php:147
+#, php-format
+msgid "中文域名请先转换为 <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">Punycode ↗</a> 格式。"
+msgstr ""
+
+#: includes/functions.php:226
+msgid "新增"
+msgstr ""
+
+#: includes/functions.php:228
+msgid "更新"
+msgstr ""
+
+#: includes/functions.php:230
+msgid "删除"
+msgstr ""
+
+#: includes/functions.php:232
+msgid "导入"
+msgstr ""
+
+#: includes/functions.php:307
+msgid "wp-config.php 未硬编码（推荐），当前由域名映射动态接管"
+msgstr ""
+
+#: includes/functions.php:308
+msgid "wp-config.php 未硬编码（兼容多域名登录）"
+msgstr ""
+
+#: includes/functions.php:311
+msgid "wp-config.php 已定义 COOKIE_DOMAIN，可能导致独立域名登录 Cookie 异常，建议移除"
+msgstr ""
+
+#: includes/trait-abilities-confirm.php:67
+#, php-format
+msgid "站点 #%d 已启用受保护站点锁，拒绝执行写操作。"
+msgstr ""
+
+#: includes/trait-abilities-confirm.php:163
+msgid "请核对上述变更摘要；确认执行时请传入 confirm_token 并将 dry_run 设为 false（10 分钟内单次有效）。"
+msgstr ""
+
+#: includes/trait-abilities-confirm.php:178
+msgid "确认令牌格式无效，请重新生成执行计划。"
+msgstr ""
+
+#: includes/trait-abilities-confirm.php:183
+msgid "确认令牌签名校验失败，请重新生成执行计划。"
+msgstr ""
+
+#: includes/trait-abilities-confirm.php:188
+msgid "确认令牌载荷损坏，请重新生成执行计划。"
+msgstr ""
+
+#: includes/trait-abilities-confirm.php:195
+msgid "确认令牌已过期，请重新生成执行计划。"
+msgstr ""
+
+#: includes/trait-abilities-confirm.php:208
+msgid "确认令牌与当前工具、用户、站点或参数不一致。"
+msgstr ""
+
+#: includes/trait-abilities-confirm.php:213
+msgid "确认令牌已被使用或失效，禁止重复提交。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:38
+#, php-format
+msgid "站点 #%d 不存在。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:109
+msgid "必须提供待检查的 domain 参数。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:134
+msgid "必须提供有效的 blog_id 与 domain。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:144
+msgid "禁止直接为主站点绑定自定义映射域名。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:149
+#, php-format
+msgid "目标子站点 #%d 不存在或已被删除。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:170
+#, php-format
+msgid "域名 %1$s 已被站点 #%2$d 占用（来源：%3$s）。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:216
+msgid "写入域名映射表失败。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:252
+msgid "必须提供要解绑的 domain 参数。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:258
+#, php-format
+msgid "未找到已绑定的映射域名 %s。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:265
+#, php-format
+msgid "域名 %1$s 属于站点 #%2$d，与传入的 blog_id #%3$d 不一致。"
+msgstr ""
+
+#: includes/trait-abilities-handlers.php:314
+msgid "删除映射域名记录失败。"
+msgstr ""
+
+#: includes/trait-admin-actions.php:24
+#: includes/trait-tools-health-batch.php:78
+#: includes/trait-tools-health-batch.php:111
+#: includes/trait-tools-health-batch.php:161
+#: includes/trait-tools-health-batch.php:218
+#: includes/trait-tools-health-batch.php:250
+msgid "Security check failed."
+msgstr ""
+
+#: includes/trait-admin-actions.php:29
+#: includes/trait-admin-widget-ajax.php:88
+#: includes/trait-admin-widget-ajax.php:125
+msgid "Permission denied."
+msgstr ""
+
+#: includes/trait-admin-actions.php:45
+#: includes/trait-admin-actions.php:234
+msgid "Invalid action."
+msgstr ""
+
+#: includes/trait-admin-actions.php:52
+msgid "Invalid site ID."
+msgstr ""
+
+#: includes/trait-admin-actions.php:57
+msgid "Invalid domain format."
+msgstr ""
+
+#: includes/trait-admin-actions.php:62
+msgid "Site does not exist."
+msgstr ""
+
+#: includes/trait-admin-actions.php:74
+#, php-format
+msgid "Domain %s is already mapped to site ID %d."
+msgstr ""
+
+#: includes/trait-admin-actions.php:111
+msgid "Domain added successfully."
+msgstr ""
+
+#: includes/trait-admin-actions.php:113
+msgid "Failed to add domain."
+msgstr ""
+
+#: includes/trait-admin-actions.php:119
+msgid "Original domain not found or access denied."
+msgstr ""
+
+#: includes/trait-admin-actions.php:159
+msgid "Domain updated successfully."
+msgstr ""
+
+#: includes/trait-admin-actions.php:161
+msgid "No changes were made or update failed."
+msgstr ""
+
+#: includes/trait-admin-actions.php:166
+msgid "An error occurred while saving domain."
+msgstr ""
+
+#: includes/trait-admin-actions.php:179
+msgid "No valid domains provided for deletion."
+msgstr ""
+
+#: includes/trait-admin-actions.php:215
+msgid "Domain deleted successfully."
+msgid_plural "%d domains deleted successfully."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/trait-admin-actions.php:225
+msgid "No domains were deleted."
+msgstr ""
+
+#: includes/trait-admin-actions.php:229
+msgid "An error occurred while deleting domains."
+msgstr ""
+
+#: includes/trait-admin-actions.php:263
+msgid "You do not have sufficient permissions to manage domains on this site."
+msgstr ""
+
+#: includes/trait-admin-actions.php:310
+#, php-format
+msgid "Domain '%s' is already mapped to another site."
+msgstr ""
+
+#: includes/trait-admin-actions.php:362
+#: includes/trait-admin-actions.php:408
+msgid "Domain not found or does not belong to this site."
+msgstr ""
+
+#: includes/trait-admin-actions.php:412
+msgid "Cannot delete the primary domain. Please set another domain as primary first."
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:27
+msgid "映射列表"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:28
+msgid "操作日志"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:100
+msgid "请选择目标子站"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:110
+msgid "下拉展示前 50 个子站；超出数量可在下方直接填写站点 ID。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:111
+msgid "目标子站"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:115
+msgid "网络子站超过 50 个时，可直接输入目标站点 ID。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:119
+msgid "不含协议头的纯域名，支持多级子域与国际化域名。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:121
+msgid "设为站点主域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:121
+msgid "开启后将该域名设为主域，其余绑定域作为别名访问。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:125
+msgid "当前已开启「禁止自动跳转至主域」，所有绑定域名可并行访问。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:125
+msgid "绑定后请在 DNS 解析指南中完成 CNAME 或 A 记录指向。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:135
+#, php-format
+msgid "已绑定域名（共 %d 条）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:142
+msgid "域名关键字"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:143
+#: includes/trait-admin-console-tabs-tools.php:164
+msgid "按站点 ID 筛选"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:144
+msgid "主域角色"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:145
+msgid "全部角色"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:146
+msgid "仅主域"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:147
+msgid "仅别名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:150
+msgid "搜索"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:152
+msgid "重置"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:178
+#, php-format
+msgid "确认解除站点 #%1$d 的域名映射 %2$s？解除后原访问地址将停止解析到该子站。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:202
+msgid "未找到符合条件的域名映射"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:203
+msgid "可调整筛选关键字或重置条件后重新查询。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:203
+msgid "在上方选择目标子站并填写独立域名，提交后即可在此管理。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:206
+msgid "重置筛选"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:212
+#: includes/trait-admin-console-tabs-core.php:328
+#: includes/trait-admin-console-tabs-core.php:436
+#: includes/trait-admin-console-tabs-tools.php:105
+msgid "站点"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:215
+#: includes/trait-admin-dashboard-widget.php:153
+msgid "健康状态"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:230
+#: includes/trait-admin-console-tabs-core.php:343
+#: includes/trait-admin-console-tabs-dns-health.php:189
+msgid "上一页"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:232
+#: includes/trait-admin-console-tabs-core.php:345
+#: includes/trait-admin-console-tabs-dns-health.php:191
+#, php-format
+msgid "第 %1$d / %2$d 页（共 %3$d 条）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:234
+#: includes/trait-admin-console-tabs-core.php:347
+#: includes/trait-admin-console-tabs-dns-health.php:193
+msgid "下一页"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:249
+msgid "操作日志表尚未创建，请在「设置 → 环境自检」中修复数据表。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:251
+msgid "初始化表"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:277
+#, php-format
+msgid "域名变更操作日志（共 %d 条）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:284
+msgid "按动作筛选"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:286
+msgid "全部动作"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:292
+msgid "筛选"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:294
+msgid "清除"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:307
+#, php-format
+msgid "用户 #%d"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:321
+msgid "暂无操作日志记录"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:322
+msgid "新增、切换主域、解除映射或批量导入域名后，变更记录会自动归档至此。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:327
+msgid "动作"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:330
+msgid "操作人"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:331
+msgid "操作时间"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:370
+msgid "全网双域路由策略"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:375
+msgid "启用全网前后台双域分离路由"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:375
+msgid "开启后，公开访问走独立绑定域，后台管理统一走受信任后台主机。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:377
+msgid "默认后台主机模板"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:377
+msgid "支持填 original 沿用原始网络域、固定管理域名，或使用 {blog_id} / {subdomain} 变量。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:378
+msgid "前台域名拦截登录并跳转后台主机"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:378
+msgid "访问前台公开域名的登录页或后台路径时自动重定向至后台主机。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:379
+msgid "后台主机强制使用 HTTPS"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:380
+msgid "访问后台主机前台路径时跳转公开域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:384
+msgid "可选：为单个子站指定后台主机"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:391
+msgid "单站覆盖子站"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:394
+msgid "覆盖站点 ID"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:396
+msgid "单站独立后台主机"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:396
+msgid "为所选子站单独指定管理域名；留空提交或点击下方移除可恢复默认模板。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:400
+msgid "保存后立即作用于全网子站前后台访问路由"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:402
+msgid "保存策略"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:412
+#, php-format
+msgid "确认移除站点 #%1$d 的独立后台主机覆盖（%2$s）？移除后该站点将恢复沿用全网默认模板。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:413
+msgid "确认移除覆盖"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:413
+msgid "确认移除"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:418
+msgid "移除"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:422
+msgid "已配置"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:426
+msgid "已配置单站后台主机"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:430
+msgid "暂无单站覆盖记录"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:431
+msgid "未单独指定的子站将自动沿用上方全网后台主机模板。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:437
+msgid "独立后台主机"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:438
+#: includes/trait-admin-console-tabs-tools.php:105
+msgid "状态"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:458
+#: includes/trait-admin-console-tabs-ops.php:117
+#: includes/trait-admin-console-tabs-ops.php:194
+#: includes/trait-admin-console-tabs-ops.php:289
+msgid "已启用"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:458
+#: includes/trait-admin-console-tabs-ops.php:136
+msgid "已安装"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:458
+msgid "未安装"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:466
+#: includes/trait-admin-console-tabs-ops.php:120
+msgid "打开设置"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:470
+#: includes/trait-admin-console-tabs-ops.php:138
+msgid "立即启用"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:472
+msgid "安装插件"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:476
+msgid "分站独立备案"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:481
+msgid "文派备案"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-core.php:482
+msgid "子站绑定不同主体独立域名时，按子站分别配置 ICP 与公安网安备公示；后台管理统一走独立管理域，前后台合规互不干扰。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:27
+msgid "域名健康检查"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:78
+msgid "解析正常"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:78
+msgid "解析异常"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:87
+#, php-format
+msgid "临期 · 剩 %d 天"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:90
+#, php-format
+msgid "有效 · 剩 %d 天"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:102
+msgid "可达"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:103
+msgid "不可达"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:122
+msgid "检测"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:137
+msgid "确认停止当前正在运行的域名批量健康检查队列？"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:138
+msgid "确认停止检测"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:138
+msgid "确认停止"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:141
+msgid "批量检测进度"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:143
+msgid "停止检测"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:146
+#, php-format
+msgid "已检测 %1$d / %2$d 个域名（%3$d%%）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:148
+msgid "批量检测正在后台分批推进，页面会自动更新进度，可安全离开当前页。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:154
+msgid "继续检测"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:157
+msgid "批量检测"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:160
+msgid "域名健康检查明细"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:167
+msgid "暂无待检测域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:168
+msgid "在「域名」中绑定独立域名后，即可在此执行 DNS、SSL 与 HTTP 健康检查。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:173
+msgid "域名与站点"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:174
+msgid "DNS"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:175
+msgid "SSL 证书"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:176
+msgid "HTTP 状态"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:177
+msgid "最近检测"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:213
+msgid "自动巡检设置"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:218
+msgid "开启自动定时健康巡检"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:218
+msgid "按计划在后台分批检测全部映射域名的 DNS、SSL 与 HTTP 可达性。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:221
+msgid "每天一次（推荐）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:222
+msgid "每 12 小时一次"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:223
+msgid "每小时一次"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:225
+msgid "自动巡检周期"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:227
+msgid "每批检测数"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:227
+msgid "范围 3 至 20，适当控制单批域名数量可避免检测请求超时。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:230
+msgid "异常时发送邮件告警"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:230
+msgid "检测到解析失败、站点不可达或 SSL 证书临期时自动发送告警邮件。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:233
+msgid "告警通知邮箱"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:235
+msgid "SSL 临期提醒天数"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:235
+msgid "范围 1 至 90 天，证书剩余有效期低于此天数即触发告警。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:239
+msgid "保存后将自动同步更新定时巡检计划"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:241
+msgid "保存设置"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:261
+#, php-format
+msgid "尚未在「设置与自检」保存服务器指向，以下暂按自动探测到的服务器 IP（%s）生成 A 记录示例。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:262
+msgid "尚未配置服务器 CNAME 或 IP 地址，请先在「设置与自检」填写后再将解析指南发给子站管理员。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:267
+msgid "CNAME 方式（推荐）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:270
+msgid "复制目标"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:271
+msgid "配置 CNAME"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:274
+msgid "将独立域名的 CNAME 记录指向以下主机名；服务器迁移或更换 IP 时无需逐个修改子站解析。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:277
+#: includes/trait-admin-console-tabs-dns-health.php:305
+msgid "主机记录"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:277
+msgid "记录值（指向目标）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:284
+msgid "未设置服务器 CNAME 主机。建议在「设置与自检」填写统一的接入域名（如 cname.wenpai.org），便于后续接入 CDN 或更换源站 IP。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:290
+msgid "A 记录方式"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:290
+msgid "A 记录方式（自动探测服务器 IP）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:293
+msgid "复制 IP"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:294
+msgid "配置 IP"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:305
+msgid "记录值（服务器 IP）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:309
+msgid "未能自动探测到服务器公网 IP，请在「设置与自检」手工填写服务器 IP 地址。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:313
+msgid "常见解析注意事项"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:315
+msgid "DNS 记录修改后通常在 10 分钟至 48 小时内完成全球同步，请耐心等待本地递归 DNS 缓存刷新。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:316
+msgid "若需同时支持根域与 www 子域访问，请分别添加解析记录，或在解析商处开启根域别名转发。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:317
+msgid "接入 Cloudflare 或第三方 CDN 代理时，请确保源站已签发有效 HTTPS 证书并匹配对应的回源 SSL 模式，避免重定向循环。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:318
+msgid "多级子域与中文域名需在服务器站点配置中绑定对应域名并部署 SSL 证书。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-dns-health.php:319
+msgid "解析配置完成后，可切换至「域名健康检查」点击「检测」，核验 DNS 解析、SSL 到期时间与 HTTP 状态码。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:27
+msgid "基础设置"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:28
+msgid "环境自检"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:57
+msgid "基础映射设置"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:63
+#, php-format
+msgid "自动探测到当前服务器 IP：%s"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:64
+msgid "服务器 IP 地址"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:64
+msgid "多个 IP 以逗号分隔，用于生成 A 记录解析指南。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:65
+msgid "服务器 CNAME 域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:65
+msgid "优先级高于 IP，推荐填写统一接入域名用于 CNAME 解析指南。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:66
+msgid "重定向管理后台至原始网络域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:66
+msgid "保持后台登录走原始网络域名，避免多域 Cookie 冲突。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:77
+msgid "启用跨域名远程登录同步"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:79
+msgid "默认关闭，仅在确需跨站免登时开启；需先启用「重定向管理后台至原始网络域名」。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:82
+msgid "使用 HTTP 301 永久重定向至主域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:82
+msgid "更利于搜索引擎收录，开启后请注意浏览器本地缓存。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:83
+msgid "允许子站管理员自助绑定域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:83
+msgid "开启后子站管理员可在「工具 → 域名映射」管理本站点独立域名。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:84
+msgid "禁止自动跳转至主域"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:84
+msgid "允许同一子站绑定多个域名并行访问，不强制跳回主域。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:85
+msgid "在后台顶部工具栏显示站点 ID"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:85
+msgid "默认关闭，仅在后台管理界面对管理员可见。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:89
+msgid "所有配置即时同步至当前多站点网络"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:91
+msgid "保存配置"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:115
+msgid "品牌白标"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:124
+#: includes/trait-admin-console-tabs-ops.php:142
+msgid "文派叶子"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:125
+msgid "已接管全网插件白标品牌展示，并同步汇总域名映射诊断条目。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:143
+msgid "启用后自动接管全网插件白标品牌展示与站点健康诊断汇总。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:149
+msgid "全网白标品牌定制与统一站点诊断汇总"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:150
+msgid "启用文派叶子后，自动接管全网插件白标品牌展示与站点健康诊断汇总。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:162
+msgid "未能检测 COOKIE_DOMAIN 状态"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:167
+msgid "修复数据表"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:170
+#, php-format
+msgid "已定义（当前值：%s）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:171
+msgid "未定义，请在 wp-config.php 加入 define( 'SUNRISE', 'on' );"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:175
+msgid "未找到，请将插件目录中的 sunrise.php 复制到 wp-content/sunrise.php"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:178
+msgid "已成功加载"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:180
+msgid "未加载，请确认早期引导常量定义在加载核心配置之前"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:181
+msgid "未加载，尚未开启早期引导常量"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:185
+msgid "安装环境自检"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:193
+msgid "WordPress 多站点"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:194
+msgid "未启用（本插件仅用于多站点网络）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:198
+msgid "sunrise.php 文件"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:203
+msgid "早期引导常量"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:208
+msgid "sunrise.php 加载状态"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:213
+msgid "跨域名登录配置"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:218
+msgid "定时巡检机制"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:219
+msgid "由系统外部定时任务接管"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:219
+msgid "使用站点内置定时任务"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:223
+#: includes/trait-admin-console-tabs-ops.php:287
+msgid "域名映射表"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:224
+#: includes/trait-admin-console-tabs-ops.php:229
+#: includes/trait-admin-console-tabs-ops.php:234
+msgid "已创建"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:224
+#: includes/trait-admin-console-tabs-ops.php:229
+#: includes/trait-admin-console-tabs-ops.php:234
+#: includes/trait-admin-console-tabs-ops.php:287
+msgid "未创建"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:228
+msgid "登录令牌表"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:233
+msgid "操作日志表"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:244
+msgid "域名生态协同插件"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:247
+msgid "独立域名与双域路由分站备案公示隔离，按子站域名独立展示 ICP 与公安网安备信息。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:248
+msgid "全网白标品牌接管、统一站点诊断汇总与国内网络加速服务。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:249
+msgid "对接 5 项域名远程运维能力，支持跨站域名绑定、健康巡检与批量改写自动化。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:259
+msgid "告警发信生态伙伴"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:260
+msgid "按需接入事务邮件服务，保障证书临期与域名异常告警稳定送达。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:263
+msgid "为 SSL 证书到期预警与域名可达性异常告警提供高送达率 SMTP 发信通道。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:278
+msgid "帮助与诊断"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:285
+msgid "插件版本"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:288
+msgid "自动健康巡检"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:288
+msgid "已开启"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:288
+msgid "未开启"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:289
+msgid "远程登录同步"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:289
+msgid "未开启（推荐）"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:301
+msgid "域名绑定使用文档 ↗"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:301
+msgid "查阅 sunrise.php 部署、DNS 解析、双域路由与批量改写指引"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:302
+msgid "社区交流与支持 ↗"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:302
+msgid "遇到解析、证书或兼容问题时获取协助"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:306
+msgid "常见问题"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:308
+msgid "为什么未配置 sunrise.php 仍能打开设置页？"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:308
+msgid "未启用 sunrise.php 时仍可打开后台查看环境自检并预先配置参数；将插件目录中的 sunrise.php 复制到 wp-content/ 并在 wp-config.php 加入 define( 'SUNRISE', 'on' ); 后，域名映射即刻生效。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:309
+msgid "什么是前后台双域路由？"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:309
+msgid "可将公开访问域名与后台管理域名分离，阻止公开域名直接暴露 wp-login.php，统一走受信任 HTTPS 管理域，并可与文派备案配合实现分站独立备案公示隔离。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:310
+msgid "如何使用 CSV 批量导入与健康巡检？"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:310
+msgid "在「改写与导入导出 → CSV 导入导出」可导出全网映射或上传标准三列 CSV；在「DNS 与健康 → 域名健康检查」可执行批量检测并配置定时巡检与邮件告警。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-ops.php:315
+msgid "运行诊断摘要"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:27
+msgid "批量 URL 改写"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:28
+msgid "CSV 导入导出"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:46
+msgid "批量域名后缀替换"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:52
+msgid "原域名后缀"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:54
+msgid "目标域名后缀"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:56
+msgid "保持原协议"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:60
+msgid "目标协议"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:61
+msgid "包含子域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:61
+msgid "同时匹配以原域名后缀结尾的全部子站子域名。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:62
+msgid "同步改写已映射域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:62
+msgid "同步替换已绑定域名表中匹配后缀的独立域名。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:66
+msgid "建议先预览差异，正式执行前系统会自动生成回滚快照"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:73
+msgid "预览变更"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:80
+msgid "执行替换"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:82
+msgid "即将对匹配子站执行批量 URL 改写并写入回滚快照，请先确认已完成差异预览。是否继续执行？"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:83
+msgid "确认执行批量改写"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:85
+msgid "确认执行"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:100
+msgid "冲突跳过"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:100
+msgid "待更新"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:103
+msgid "最近一次差异预览结果"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:105
+msgid "原域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:105
+msgid "新域名"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:115
+#, php-format
+msgid "确认将网络域名配置回滚至快照 %s？"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:116
+msgid "确认快照回滚"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:116
+msgid "确认回滚"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:121
+msgid "回滚快照"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:129
+msgid "改写快照历史"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:133
+msgid "暂无改写快照"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:134
+msgid "执行批量域名改写后，系统会自动保留快照，可随时恢复快照。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:139
+msgid "快照编号"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:140
+msgid "涉及站点数"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:141
+msgid "创建时间"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:159
+msgid "导出域名映射 CSV"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:164
+msgid "留空导出全网映射"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:164
+msgid "留空导出全网所有映射记录，填具体站点 ID 仅导出该子站映射。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:165
+msgid "包含表头列"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:165
+msgid "首行输出标准三列字段名：blog_id、domain、active。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:169
+msgid "导出标准 UTF-8 CSV，可用于离线备份或跨环境迁移"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:171
+msgid "导出 CSV"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:177
+msgid "上传导入 CSV 文件"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:183
+msgid "选择 CSV 文件"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:183
+msgid "最大 5MB，支持 UTF-8 与 UTF-8 BOM 编码。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:184
+msgid "首行为列标题"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:185
+msgid "更新已存在的域名映射"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:186
+msgid "校验站点 ID 是否存在"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:190
+msgid "按行校验域名格式并实时输出导入明细"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:192
+msgid "导入 CSV"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:216
+msgid "目标 WordPress 多站点子站 ID（正整数，必填）。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:217
+msgid "不含 http:// 或 https:// 的纯域名，支持多级子域与 IDN（必填）。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:218
+msgid "填 1 设为该站点主域名，填 0 作为附加别名域（必填）。"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:223
+#: includes/trait-admin-console-tabs-tools.php:228
+msgid "标准 CSV 列格式说明"
+msgstr ""
+
+#: includes/trait-admin-console-tabs-tools.php:224
+msgid "三列结构：blog_id, domain, active"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:96
+msgid "SSL 有效"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:106
+msgid "当前站点使用默认网络地址，尚未绑定独立域名。"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:114
+msgid "域名统计"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:118
+msgid "已绑定"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:133
+msgid "全部绑定域名"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:156
+msgid "刷新"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:171
+msgid "DNS 解析指引"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:174
+#, php-format
+msgid "请将域名 CNAME 指向：%s"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:176
+#, php-format
+msgid "请将域名 A 记录指向：%s"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:189
+msgid "近期变更"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:194
+msgid "未知用户"
+msgstr ""
+
+#. translators: 1: user name, 2: human time diff
+#: includes/trait-admin-dashboard-widget.php:203
+#, php-format
+msgid "%1$s · %2$s前"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:217
+msgid "管理域名"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:221
+msgid "检查健康"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:234
+msgid "健康检查请求失败，请稍后重试。"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:273
+msgid "健康检查已完成。"
+msgstr ""
+
+#: includes/trait-admin-dashboard-widget.php:315
+msgid "显示域名健康状态"
+msgstr ""
+
+#: includes/trait-admin-pages.php:33
+msgid "文派多站点域名绑定需要在 WordPress 多站点网络环境下运行。"
+msgstr ""
+
+#: includes/trait-admin-pages.php:60
+msgid "网络管理员尚未完成 sunrise.php 配置，域名映射将在启用后生效。"
+msgstr ""
+
+#: includes/trait-admin-pages.php:64
+msgid "网络管理员尚未设置服务器 IP 或 CNAME 指向，请先在网络「域名映射 → 设置与自检」完成配置。"
+msgstr ""
+
+#: includes/trait-admin-widget-ajax.php:23
+msgid "No domains to check."
+msgstr ""
+
+#: includes/trait-admin-widget-ajax.php:36
+msgid "Not accessible"
+msgstr ""
+
+#: includes/trait-admin-widget-ajax.php:41
+msgid "SSL issue"
+msgstr ""
+
+#: includes/trait-admin-widget-ajax.php:46
+msgid "DNS issue"
+msgstr ""
+
+#: includes/trait-admin-widget-ajax.php:58
+msgid "All domains are healthy!"
+msgstr ""
+
+#: includes/trait-admin-widget-ajax.php:75
+#, php-format
+msgid "Last checked: %s ago"
+msgstr ""
+
+#: includes/trait-admin-widget-ajax.php:132
+msgid "No domains found."
+msgstr ""
+
+#: includes/trait-admin-widget-ajax.php:152
+msgid "Health check completed."
+msgstr ""
+
+#: includes/trait-core-remote-login.php:277
+#: includes/trait-core-remote-login.php:323
+msgid "Unknown login key"
+msgstr ""
+
+#: includes/trait-core-remote-login.php:291
+msgid "Login key expired"
+msgstr ""
+
+#: includes/trait-core-remote-login.php:320
+msgid "Incorrect or out of date login key"
+msgstr ""
+
+#: includes/trait-core-remote-login.php:329
+#: includes/trait-core-remote-login.php:360
+msgid "Unknown logout key"
+msgstr ""
+
+#: includes/trait-core-remote-login.php:343
+msgid "Logout key expired"
+msgstr ""
+
+#: includes/trait-tools-health-batch.php:83
+#: includes/trait-tools-health-batch.php:116
+#: includes/trait-tools-health-batch.php:156
+#: includes/trait-tools-health-batch.php:213
+#: includes/trait-tools-health-batch.php:245
+msgid "You do not have sufficient permissions to perform this action."
+msgstr ""
+
+#: includes/trait-tools-health-batch.php:167
+msgid "No domain specified."
+msgstr ""
+
+#: includes/trait-tools-health-batch.php:184
+msgid "Main site is always accessible"
+msgstr ""
+
+#: includes/trait-tools-health-batch.php:228
+msgid "No health check in progress."
+msgstr ""
+
+#: includes/trait-tools-health-batch.php:262
+msgid "Health check stopped successfully."
+msgstr ""
+
+#: includes/trait-tools-health-batch.php:383
+msgid "Health check completed successfully."
+msgstr ""
+
+#: includes/trait-tools-health-batch.php:467
+#, php-format
+msgid "Processed %d of %d domains (%d%% complete)"
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:53
+msgid "DNS check not performed"
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:79
+msgid "Domain resolves to a private or reserved IP address and was blocked."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:88
+msgid "Domain CNAME record is correctly configured."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:89
+msgid "Domain A record is correctly pointing to server IP."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:91
+msgid "Domain is not pointing to the correct server."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:93
+msgid "Cannot verify DNS configuration."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:96
+msgid "Domain does not resolve to an IP address."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:182
+#, php-format
+msgid "[%s] Domain Mapping Health Alert"
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:185
+#, php-format
+msgid "Domain health issues were detected on %s."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:186
+msgid "The following domains have issues:"
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:189
+#, php-format
+msgid "Domain: %s"
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:193
+#, php-format
+msgid "DNS Issue: %s"
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:198
+msgid "SSL Certificate is invalid or missing."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:206
+#, php-format
+msgid "SSL Certificate expires on %s (within %d days)."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:215
+msgid "Site is not accessible."
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:217
+#, php-format
+msgid "HTTP Response Code: %d"
+msgstr ""
+
+#: includes/trait-tools-health-probes.php:226
+#, php-format
+msgid "To view and manage these issues, please visit: %s"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:28
+msgid "您没有导出域名数据的权限。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:33
+#: includes/trait-tools-import-export.php:93
+msgid "安全校验未通过，请刷新页面后重试。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:88
+msgid "您没有导入域名数据的权限。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:98
+msgid "未选择文件或文件上传失败。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:103
+msgid "文件大小超过 5MB 上限。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:113
+#, php-format
+msgid "仅支持上传 CSV 文件，当前文件扩展名为：%s。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:170
+#, php-format
+msgid "文件内容不是有效的 CSV 格式（类型：%s）。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:184
+msgid "无法读取上传的 CSV 文件。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:209
+msgid "CSV 文件为空或无法解析表头。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:231
+#, php-format
+msgid "第 %1$d 行：列数不足，至少需要 3 列，当前仅 %2$d 列。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:247
+#, php-format
+msgid "第 %1$d 行：域名 %2$s 在本次导入中重复，已跳过。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:261
+#, php-format
+msgid "第 %1$d 行：站点 ID（%2$d）无效。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:272
+#, php-format
+msgid "第 %1$d 行：站点 #%2$d 不存在。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:283
+#, php-format
+msgid "第 %1$d 行：域名格式无效（%2$s）。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:297
+#, php-format
+msgid "第 %1$d 行：域名 %2$s 已绑定至站点 #%3$d。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:303
+#, php-format
+msgid "第 %1$d 行：站点 #%3$d 已存在域名 %2$s，已跳过。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:313
+#, php-format
+msgid "第 %1$d 行：已更新站点 #%3$d 的域名 %2$s。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:319
+#, php-format
+msgid "第 %1$d 行：更新站点 #%3$d 的域名 %2$s 失败。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:331
+#, php-format
+msgid "第 %1$d 行：已为站点 #%3$d 新增域名 %2$s。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:337
+#, php-format
+msgid "第 %1$d 行：为站点 #%3$d 新增域名 %2$s 失败。"
+msgstr ""
+
+#: includes/trait-tools-import-export.php:358
+#, php-format
+msgid "导入完成：成功 %1$d 条，跳过 %2$d 条，失败 %3$d 条。"
+msgstr ""
+
+#: includes/trait-url-rewriter-snapshots.php:51
+msgid "找不到指定的回滚快照。"
+msgstr ""
