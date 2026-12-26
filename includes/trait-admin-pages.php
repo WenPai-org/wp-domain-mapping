@@ -33,6 +33,47 @@ trait WP_Domain_Mapping_Admin_Pages_Trait {
 		echo '<div class="notice notice-error"><p>' . esc_html__( '文派多站点域名绑定需要在 WordPress 多站点网络环境下运行。', 'wp-domain-mapping' ) . '</p></div>';
 	}
 
+	/**
+	 * Resolves the current multisite installation path (prefers $current_site->path, falls back to PATH_CURRENT_SITE).
+	 *
+	 * @return string
+	 */
+	public function get_current_site_path(): string {
+		global $current_site;
+		if ( isset( $current_site ) && is_object( $current_site ) && isset( $current_site->path ) && is_string( $current_site->path ) && '' !== trim( $current_site->path ) ) {
+			return trim( $current_site->path );
+		}
+		if ( defined( 'PATH_CURRENT_SITE' ) && is_string( constant( 'PATH_CURRENT_SITE' ) ) && '' !== trim( (string) constant( 'PATH_CURRENT_SITE' ) ) ) {
+			return trim( (string) constant( 'PATH_CURRENT_SITE' ) );
+		}
+		return '/';
+	}
+
+	/**
+	 * Checks whether WordPress Multisite is installed in a non-root subdirectory path.
+	 *
+	 * @return bool
+	 */
+	public function is_non_root_install(): bool {
+		return '/' !== $this->get_current_site_path();
+	}
+
+	/**
+	 * Non-blocking warning shown when WordPress is installed in a subdirectory path instead of "/".
+	 *
+	 * Replaces legacy wp_die() crash so WP Admin remains accessible while skipping incompatible actions.
+	 */
+	public function render_root_path_warning(): void {
+		$path = $this->get_current_site_path();
+		echo '<div class="notice notice-warning"><p>' . esc_html(
+			sprintf(
+				/* translators: %s: current WordPress installation path (PATH_CURRENT_SITE) */
+				__( '域名绑定需要 WordPress 安装在网站根目录（/）下才可生效，当前安装路径为「%s」。已暂停不兼容的子站绑定操作，请将站点迁至根目录后使用。', 'wp-domain-mapping' ),
+				$path
+			)
+		) . '</p></div>';
+	}
+
 	/** Renders the unified 4.0 console on the `domains` tab (legacy compatibility). */
 	public function render_domains_admin() {
 		WP_Domain_Mapping_Admin_Shell_Console::get_instance()->render_page( 'domains' );

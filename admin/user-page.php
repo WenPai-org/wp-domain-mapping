@@ -40,7 +40,7 @@ $ver     = defined( 'WP_DOMAIN_MAPPING_VERSION' ) ? (string) WP_DOMAIN_MAPPING_V
 $shell_args = array(
 	'slug'       => 'wp-domain-mapping',
 	'name'       => $display['name'],
-	'mark_html'  => class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' ) ? WP_Domain_Mapping_Admin_Shell_Console::brand_mark_svg() : '',
+	'mark_html'  => class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' ) ? WP_Domain_Mapping_Admin_Shell_Console::resolve_brand_mark_html( $display ) : '',
 	'home_url'   => $page_url,
 	'whitelabel' => $hide_wl,
 	'version'    => $hide_wl ? $ver : 'WP Domain Mapping ' . $ver,
@@ -68,7 +68,8 @@ if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 	echo $nonce_field; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	echo '<input type="hidden" name="action" value="add">';
 	echo '<div class="dm-switch-list">';
-	$dom_input = '<input name="domain" id="domain" type="text" class="dm-row-input" value="" placeholder="shop.wenpai.org" pattern="' . esc_attr( $idn_pattern ) . '" required>';
+	// wenpai-lint-disable-next-line copy-hard-bans -- Neutral RFC 2606 domain placeholder on white-label/subsite screen (avoids leaking wenpai.org).
+	$dom_input = '<input name="domain" id="domain" type="text" class="dm-row-input" value="" placeholder="shop.example.com" pattern="' . esc_attr( $idn_pattern ) . '" required>';
 	Wenpai_Admin_UI::row( array(
 		'title'        => __( '独立域名', 'wp-domain-mapping' ),
 		'title_id'     => 'dm-user-domain-label',
@@ -100,28 +101,45 @@ if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 
 	$rows = array();
 	foreach ( $domains as $domain ) {
-		$host       = (string) ( $domain->domain ?? '' );
-		$is_primary = ! empty( $domain->active );
-		$dom_link   = method_exists( 'Wenpai_Admin_UI', 'external_link_html' )
+		$host        = (string) ( $domain->domain ?? '' );
+		$is_primary  = ! empty( $domain->active );
+		$health      = function_exists( 'dm_get_health_result' ) ? dm_get_health_result( $host ) : null;
+		$dns_ready   = is_array( $health ) && isset( $health['dns_status'] ) && 'success' === $health['dns_status'];
+		$status_html = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+			? WP_Domain_Mapping_Admin_Shell_Console::format_user_domain_health_html( $health, $host )
+			: '<span class="dm-status-muted">' . esc_html__( '未检测', 'wp-domain-mapping' ) . '</span>';
+		$dom_link    = method_exists( 'Wenpai_Admin_UI', 'external_link_html' )
 			? Wenpai_Admin_UI::external_link_html( $protocol . $host, $host )
-			: '<a href="' . esc_url( $protocol . $host ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $host ) . ' ↗</a>';
+			: '<a href="' . esc_url( $protocol . $host ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $host ) . '</a>';
 
-		$acts = '<div class="dm-row-actions">';
+		$acts  = '<div class="dm-row-actions">';
+		$acts .= '<button type="button" class="btn btn-ghost dm-user-check-dns-btn" data-domain="' . esc_attr( $host ) . '">' . esc_html__( '检测解析', 'wp-domain-mapping' ) . '</button>';
 		if ( ! $is_primary ) {
-			$pri_url = wp_nonce_url(
+			$pri_url  = wp_nonce_url(
 				add_query_arg( array( 'page' => 'domainmapping', 'action' => 'primary', 'domain' => $host ), admin_url( 'tools.php' ) ),
 				'domain_mapping'
 			);
-			$del_url = wp_nonce_url(
+			$del_url  = wp_nonce_url(
 				add_query_arg( array( 'page' => 'domainmapping', 'action' => 'delete', 'domain' => $host ), admin_url( 'tools.php' ) ),
 				'delete' . $host
 			);
-			$del_cf = Wenpai_Admin_UI::confirm_attrs(
+			$pri_msg  = $dns_ready
+				? sprintf( __( '确认将 %s 设为当前站点主域名？切换后站点访问地址将变更为该域名。', 'wp-domain-mapping' ), $host )
+				: sprintf( __( '请先确认 %s 的 DNS 解析已生效。若在解析完成前设为主域，可能导致站点与后台暂时无法访问，建议先点击「检测解析」核验后再切换。确认继续？', 'wp-domain-mapping' ), $host );
+			$pri_cf   = Wenpai_Admin_UI::confirm_attrs(
+				$pri_msg,
+				array(
+					'title'    => __( '确认设为主域名', 'wp-domain-mapping' ),
+					'danger'   => ! $dns_ready,
+					'ok_label' => __( '确认设为主域', 'wp-domain-mapping' ),
+				)
+			);
+			$del_cf   = Wenpai_Admin_UI::confirm_attrs(
 				sprintf( __( '确认解除域名映射 %s？', 'wp-domain-mapping' ), $host ),
 				array( 'title' => __( '确认解除映射', 'wp-domain-mapping' ), 'danger' => true, 'ok_label' => __( '确认解除', 'wp-domain-mapping' ) )
 			);
-			$acts .= '<a href="' . esc_url( $pri_url ) . '" class="btn btn-ghost">' . esc_html__( '设为主域', 'wp-domain-mapping' ) . '</a>';
-			$acts .= '<a href="' . esc_url( $del_url ) . '" class="btn btn-ghost"' . $del_cf . '>' . esc_html__( '解除映射', 'wp-domain-mapping' ) . '</a>';
+			$acts    .= '<a href="' . esc_url( $pri_url ) . '" class="btn btn-ghost"' . $pri_cf . '>' . esc_html__( '设为主域', 'wp-domain-mapping' ) . '</a>';
+			$acts    .= '<a href="' . esc_url( $del_url ) . '" class="btn btn-ghost"' . $del_cf . '>' . esc_html__( '解除映射', 'wp-domain-mapping' ) . '</a>';
 		} else {
 			$acts .= '<span class="dm-status-muted">' . esc_html__( '当前主域', 'wp-domain-mapping' ) . '</span>';
 		}
@@ -130,6 +148,7 @@ if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 		$rows[] = array(
 			'domain'  => array( 'html' => $dom_link ),
 			'primary' => array( 'html' => Wenpai_Admin_UI::pill_html( array( 'text' => $is_primary ? __( '主域', 'wp-domain-mapping' ) : __( '别名', 'wp-domain-mapping' ), 'state' => $is_primary ? 'ok' : '' ) ) ),
+			'status'  => array( 'html' => $status_html ),
 			'actions' => array( 'html' => $acts ),
 		);
 	}
@@ -139,6 +158,7 @@ if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 		'columns' => array(
 			'domain'  => __( '绑定域名', 'wp-domain-mapping' ),
 			'primary' => __( '角色', 'wp-domain-mapping' ),
+			'status'  => __( 'DNS / HTTPS 状态', 'wp-domain-mapping' ),
 			'actions' => __( '操作', 'wp-domain-mapping' ),
 		),
 		'rows'    => $rows,
@@ -164,7 +184,7 @@ if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 		}
 		if ( '' !== $ipaddress ) {
 			$ip_copy    = '<div class="dm-copy-cell"><code>' . esc_html( $ipaddress ) . '</code><button type="button" class="btn btn-ghost dm-copy-btn" data-copy="' . esc_attr( $ipaddress ) . '">' . esc_html__( '复制', 'wp-domain-mapping' ) . '</button></div>';
-			$dns_rows[] = array( 'type' => 'A 记录', 'value' => array( 'html' => $ip_copy ) );
+			$dns_rows[] = array( 'type' => __( 'A 记录', 'wp-domain-mapping' ), 'value' => array( 'html' => $ip_copy ) );
 		}
 		Wenpai_Admin_UI::table( array(
 			'columns' => array( 'type' => __( '记录类型', 'wp-domain-mapping' ), 'value' => __( '指向目标', 'wp-domain-mapping' ) ),

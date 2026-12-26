@@ -102,6 +102,7 @@ class WP_Domain_Mapping_Admin {
         // 添加仪表盘小工具的AJAX处理
         add_action( 'wp_ajax_dm_refresh_widget_status', array( $this, 'ajax_refresh_widget_status' ) );
         add_action( 'wp_ajax_dm_quick_health_check', array( $this, 'ajax_quick_health_check' ) );
+        add_action( 'wp_ajax_dm_user_check_domain_health', array( $this, 'ajax_user_check_domain_health' ) );
 
         // Handle user domain mapping actions
         if ( isset( $_GET['page'] ) && 'domainmapping' === $_GET['page'] ) {
@@ -123,8 +124,10 @@ class WP_Domain_Mapping_Admin {
             return false;
         }
 
-        if ( isset($current_site->path) && $current_site->path != "/" ) {
-            wp_die( esc_html__( "The domain mapping plugin only works if WordPress is installed in the root directory of your webserver. It is currently installed in '%s'.", 'wp-domain-mapping' ) );
+        if ( $this->is_non_root_install() ) {
+            add_action( 'network_admin_notices', array( $this, 'render_root_path_warning' ) );
+            add_action( 'admin_notices', array( $this, 'render_root_path_warning' ) );
+            return false;
         }
 
         if ( get_site_option( 'dm_user_settings' ) && $current_site->blog_id != $wpdb->blogid && ! $this->sunrise_warning( false ) ) {
@@ -145,6 +148,9 @@ class WP_Domain_Mapping_Admin {
      * Add network admin menu pages
      */
     public function add_network_admin_pages() {
+        if ( $this->is_non_root_install() ) {
+            add_action( 'network_admin_notices', array( $this, 'render_root_path_warning' ) );
+        }
         $hub_parent      = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpmultisite_hub_parent_slug', '' ) : '';
         $settings_parent = '' !== $hub_parent ? $hub_parent : 'settings.php';
         $page_title      = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
@@ -249,11 +255,12 @@ class WP_Domain_Mapping_Admin {
             'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
             'nonce'    => wp_create_nonce( 'domain_mapping' ),
             'nonces'   => array(
-                'domainMapping' => wp_create_nonce( 'domain_mapping' ),
-                'healthCheck'   => wp_create_nonce( 'dm_check_domain_health' ),
-                'healthBatch'   => wp_create_nonce( 'dm_check_domain_health_batch' ),
-                'healthStop'    => wp_create_nonce( 'dm_stop_health_check' ),
-                'importCsv'     => wp_create_nonce( 'domain_mapping_import' ),
+                'domainMapping'   => wp_create_nonce( 'domain_mapping' ),
+                'healthCheck'     => wp_create_nonce( 'dm_check_domain_health' ),
+                'userHealthCheck' => wp_create_nonce( 'dm_user_check_domain_health' ),
+                'healthBatch'     => wp_create_nonce( 'dm_check_domain_health_batch' ),
+                'healthStop'      => wp_create_nonce( 'dm_stop_health_check' ),
+                'importCsv'       => wp_create_nonce( 'domain_mapping_import' ),
             ),
             'messages' => array(
                 'domainRequired' => __( '请输入独立域名。', 'wp-domain-mapping' ),
@@ -268,6 +275,8 @@ class WP_Domain_Mapping_Admin {
                 'copyFailed'     => __( '复制失败，请手动选中复制。', 'wp-domain-mapping' ),
                 'importing'      => __( '正在上传并导入 CSV...', 'wp-domain-mapping' ),
                 'importError'    => __( 'CSV 导入请求失败，请检查文件格式与网络。', 'wp-domain-mapping' ),
+                'dnsCheckDone'   => __( '已完成 DNS 与 HTTPS 解析检测。', 'wp-domain-mapping' ),
+                'dnsCheckFailed' => __( '解析检测失败，请稍后重试。', 'wp-domain-mapping' ),
             ),
         ));
     }

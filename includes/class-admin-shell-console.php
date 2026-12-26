@@ -102,14 +102,13 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 	public function resolve_display(): array {
 		$default_name = __( '文派多站点域名绑定', 'wp-domain-mapping' );
 		$commercial   = false;
-		if ( function_exists( 'apply_filters' ) ) {
-			$brand_ctx = apply_filters( 'wpmultisite_brand_context', array() );
-			if ( is_array( $brand_ctx ) && ! empty( $brand_ctx['commercial'] ) ) {
-				$commercial   = true;
-				$default_name = __( '薇晓朵站群域名绑定', 'wp-domain-mapping' ); // wenpai-lint-disable-line copy-hard-bans -- Weixiaoduo commercial edition terminology
-			}
+		$brand_ctx    = function_exists( 'apply_filters' ) ? apply_filters( 'wpmultisite_brand_context', array() ) : array();
+		$brand_ctx    = is_array( $brand_ctx ) ? $brand_ctx : array();
+		if ( ! empty( $brand_ctx['commercial'] ) ) {
+			$commercial   = true;
+			$default_name = __( '薇晓朵站群域名', 'wp-domain-mapping' ); // wenpai-lint-disable-line copy-hard-bans -- Weixiaoduo commercial edition terminology
 		}
-		$defaults = array( 'name' => $default_name, 'hide_vendor_links' => false );
+		$defaults = array( 'name' => $default_name, 'hide_vendor_links' => false, 'logo_url' => '' );
 		$filtered = function_exists( 'apply_filters' ) ? apply_filters( 'wenpai_plugin_display', $defaults, 'wp-domain-mapping' ) : $defaults;
 		$filtered = is_array( $filtered ) ? $filtered : $defaults;
 		$display  = array_merge( $defaults, $filtered );
@@ -130,9 +129,17 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			|| ! empty( $display['hide_links'] )
 			|| ! empty( $display['whitelabel'] )
 			|| ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) )
-			|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
+			|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) )
+			|| ( function_exists( 'apply_filters' ) && (bool) apply_filters( 'wenpai_whitelabel_hide_branding', false ) );
 
-		return array( 'name' => $name, 'hide_vendor_links' => $hide_wl, 'commercial' => $commercial );
+		$logo_url = self::resolve_whitelabel_logo_url( $display, $brand_ctx );
+
+		return array(
+			'name'              => $name,
+			'hide_vendor_links' => $hide_wl,
+			'commercial'        => $commercial,
+			'logo_url'          => $logo_url,
+		);
 	}
 
 	/** Contributes summary diagnostics for WenPai Leaf (`wenpai_site_diagnostics`). */
@@ -232,10 +239,10 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		$shell_args = array(
 			'slug'           => 'wp-domain-mapping',
 			'name'           => $display['name'],
-			'mark_html'      => self::brand_mark_svg(),
+			'mark_html'      => self::resolve_brand_mark_html( $display ),
 			'current'        => 'help' === $tab ? '' : $tab,
 			'tabs'           => array(
-				array( 'id' => 'overview', 'label' => __( '概览', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'overview' ) ), 'icon_html' => $ico( 'home' ) ),
+				array( 'id' => 'overview', 'label' => __( '概览', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'overview' ) ), 'icon_html' => $ico( 'overview' ) ),
 				array( 'id' => 'domains', 'label' => __( '域名', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'domains' ) ), 'icon_html' => $ico( 'link' ) ),
 				array( 'id' => 'dns-health', 'label' => __( '健康检查', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dns-health' ) ), 'icon_html' => $ico( 'shield-check' ) ),
 				array( 'id' => 'dual-host', 'label' => __( '双域路由', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dual-host' ) ), 'icon_html' => $ico( 'server' ) ),

@@ -254,6 +254,10 @@ trait WP_Domain_Mapping_Admin_Actions_Trait {
     public function handle_user_domain_actions() {
         global $wpdb, $parent_file;
 
+        if ( $this->is_non_root_install() ) {
+            return;
+        }
+
         $has_post_action = ! empty( $_POST['action'] );
         $has_get_action  = isset( $_GET['action'] );
 

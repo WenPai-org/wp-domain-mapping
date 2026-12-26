@@ -154,6 +154,87 @@ trait WP_Domain_Mapping_Admin_Widget_Ajax_Trait {
     }
 
     /**
+     * Executes a single-domain DNS & HTTPS health check scoped strictly to a subsite's own mapped domains.
+     *
+     * @param string $raw_domain Domain requested by subsite admin.
+     * @param int    $blog_id    Current blog ID (enforces anti-IDOR ownership check).
+     * @return array<string, mixed>|WP_Error
+     */
+    public function run_user_domain_health_check( string $raw_domain, int $blog_id ) {
+        if ( $this->is_non_root_install() ) {
+            return new WP_Error( 'dm_non_root_install', __( '当前多站点未安装在根目录，无法执行域名解析检测。', 'wp-domain-mapping' ), array( 'status' => 400 ) );
+        }
+        if ( '' === trim( $raw_domain ) ) {
+            return new WP_Error( 'dm_missing_domain', __( '未指定待检测的域名。', 'wp-domain-mapping' ), array( 'status' => 400 ) );
+        }
+        $validation = WP_Domain_Mapping_Checker::validate_bindable_host( $raw_domain );
+        if ( empty( $validation['valid'] ) ) {
+            $err_msg = ! empty( $validation['errors'] ) && is_array( $validation['errors'] ) ? implode( ' ', $validation['errors'] ) : __( '域名格式无效。', 'wp-domain-mapping' );
+            return new WP_Error( 'dm_invalid_domain', $err_msg, array( 'status' => 400 ) );
+        }
+        $domain = (string) $validation['domain'];
+        $info   = dm_get_domain_by_name( $domain );
+        if ( ! is_object( $info ) || (int) $info->blog_id !== $blog_id ) {
+            return new WP_Error( 'dm_domain_not_owned', __( '只能检测当前站点已绑定的域名。', 'wp-domain-mapping' ), array( 'status' => 403 ) );
+        }
+
+        $result = WP_Domain_Mapping_Tools::get_instance()->check_domain_health( $domain );
+        dm_save_health_result( $domain, $result );
+
+        $cls       = WP_Domain_Mapping_Admin_Console_Visuals::classify_health_result( $result );
+        $dns_ok    = ! empty( $cls['dns_ok'] );
+        $ssl_ok    = ! empty( $cls['ssl_ok'] );
+        $acc_ok    = ! empty( $cls['acc_ok'] );
+        $dns_label = $dns_ok ? __( 'DNS 正常', 'wp-domain-mapping' ) : __( 'DNS 异常', 'wp-domain-mapping' );
+        $ssl_label = $ssl_ok ? __( 'HTTPS 有效', 'wp-domain-mapping' ) : __( 'HTTPS 未就绪', 'wp-domain-mapping' );
+        $tone      = ( $dns_ok && $ssl_ok && $acc_ok ) ? 'ok' : ( $dns_ok ? 'warn' : 'bad' );
+
+        return array(
+            'domain'     => $domain,
+            'dns_ok'     => $dns_ok,
+            'ssl_ok'     => $ssl_ok,
+            'accessible' => $acc_ok,
+            'dns_label'  => $dns_label,
+            'ssl_label'  => $ssl_label,
+            'tone'       => $tone,
+            'last_check' => (string) ( $result['last_check'] ?? '' ),
+            'message'    => sprintf(
+                /* translators: 1: domain, 2: DNS label, 3: HTTPS label */
+                __( '%1$s 检测完成：%2$s · %3$s', 'wp-domain-mapping' ),
+                $domain,
+                $dns_label,
+                $ssl_label
+            ),
+        );
+    }
+
+    /**
+     * Subsite AJAX handler for on-demand single-domain DNS & HTTPS verification on Tools -> Domain Mapping.
+     */
+    public function ajax_user_check_domain_health(): void {
+        $nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( (string) wp_unslash( $_POST['nonce'] ) ) : '';
+        if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'dm_user_check_domain_health' ) ) {
+            wp_send_json_error( __( '安全校验失败，请刷新页面后重试。', 'wp-domain-mapping' ), 403 );
+            return;
+        }
+        if ( ! $this->can_manage_user_domains() && ! current_user_can( 'manage_network_options' ) ) {
+            wp_send_json_error( __( '您没有权限执行当前站点的域名检测。', 'wp-domain-mapping' ), 403 );
+            return;
+        }
+
+        $raw_domain = isset( $_POST['domain'] ) ? sanitize_text_field( (string) wp_unslash( $_POST['domain'] ) ) : '';
+        $res        = $this->run_user_domain_health_check( $raw_domain, (int) get_current_blog_id() );
+        if ( is_wp_error( $res ) ) {
+            $data   = $res->get_error_data();
+            $status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 400;
+            wp_send_json_error( $res->get_error_message(), $status );
+            return;
+        }
+
+        wp_send_json_success( $res );
+    }
+
+    /**
      * 检查域名SSL状态
      */
     private function check_domain_ssl( $domain ) {

@@ -260,6 +260,21 @@
   --dm-vc-track-strong: var(--wenpai-track-off);
 }
 
+/* White-label custom logo image & neutral initial monogram inside top-bar .wenpai-mark. */
+.wenpai-app[data-wenpai-product="wp-domain-mapping"] .wenpai-mark .dm-wl-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: inherit;
+}
+
+.wenpai-app[data-wenpai-product="wp-domain-mapping"] .wenpai-mark .dm-wl-monogram {
+  font-size: var(--wenpai-text-body);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
 /* Tab 1 (Overview): Domain Mapping & SSL Health Posture Card. */
 .wenpai-app .dm-vc-overview-hero {
   display: grid;

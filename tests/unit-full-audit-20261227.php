@@ -309,7 +309,7 @@ $GLOBALS["wpdm_test_state"]["filters"]["wenpai_plugin_display"]     = array();
 $GLOBALS["wpdm_test_state"]["filters"]["wpmultisite_brand_context"] = array();
 add_filter( "wpmultisite_brand_context", static fn(): array => array( "commercial" => true ), 10, 1 );
 $disp_comm = $console->resolve_display();
-$assert( "薇晓朵站群域名绑定" === $disp_comm["name"] && true === $disp_comm["commercial"], "resolve_display() switches to 薇晓朵站群域名绑定 in commercial edition" );
+$assert( "薇晓朵站群域名" === $disp_comm["name"] && true === $disp_comm["commercial"], "resolve_display() switches to 薇晓朵站群域名 in commercial edition" );
 
 add_filter( "wenpai_plugin_display", static fn(): array => array( "brand" => "自有品牌域名", "hide_links" => true ), 20, 2 );
 $disp_brand_only = $console->resolve_display();

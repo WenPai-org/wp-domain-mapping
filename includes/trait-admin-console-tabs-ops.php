@@ -300,8 +300,8 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 			'slug'        => 'wp-domain-mapping',
 			'whitelabel'  => $hide_wl,
 			'quick_links' => array(
-				array( 'title' => __( '域名绑定使用文档 ↗', 'wp-domain-mapping' ), 'desc' => __( '查阅 sunrise.php 部署、DNS 解析、双域路由与批量改写指引', 'wp-domain-mapping' ), 'href' => 'https://wpcy.com/document', 'target' => '_blank', 'official' => true ),
-				array( 'title' => __( '社区交流与支持 ↗', 'wp-domain-mapping' ), 'desc' => __( '遇到解析、证书或兼容问题时获取协助', 'wp-domain-mapping' ), 'href' => 'https://meta.cyberforums.com/c/wenpai-org/2', 'target' => '_blank', 'official' => true ),
+				array( 'title' => __( '域名绑定使用文档', 'wp-domain-mapping' ), 'desc' => __( '查阅 sunrise.php 部署、DNS 解析、双域路由与批量改写指引', 'wp-domain-mapping' ), 'href' => 'https://wpcy.com/document', 'target' => '_blank', 'official' => true ),
+				array( 'title' => __( '社区交流与支持', 'wp-domain-mapping' ), 'desc' => __( '遇到解析、证书或兼容问题时获取协助', 'wp-domain-mapping' ), 'href' => 'https://meta.cyberforums.com/c/wenpai-org/2', 'target' => '_blank', 'official' => true ),
 			),
 			'groups'      => array(
 				array(

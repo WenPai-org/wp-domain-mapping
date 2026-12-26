@@ -160,6 +160,46 @@
       });
     });
 
+    // Subsite self-service single-domain DNS & HTTPS verification (in-place DOM update).
+    $(document).on('click', '.dm-user-check-dns-btn', function (e) {
+      e.preventDefault();
+      var $btn = $(this);
+      var $row = $btn.closest('tr');
+      var $box = $btn.closest('.card, .wenpai-app');
+      var domain = String($btn.data('domain') || '');
+      if (!domain) {
+        return;
+      }
+      var origLabel = $btn.text();
+      $btn.prop('disabled', true).text(msgs.checking || '检测中...');
+      $.post(ajaxUrl, {
+        action: 'dm_user_check_domain_health',
+        domain: domain,
+        nonce: nonces.userHealthCheck || nonce
+      }).done(function (res) {
+        if (res && res.success && res.data) {
+          var d = res.data;
+          var tone = d.tone === 'ok' ? 'dm-status-ok' : (d.tone === 'warn' ? 'dm-status-warn' : 'dm-status-bad');
+          var summaryText = String(d.dns_label || '') + ' · ' + String(d.ssl_label || '');
+          var $cell = $row.find('[data-dm-user-health-cell]');
+          if ($cell.length) {
+            $cell.empty().append($('<span></span>').addClass(tone).text(summaryText));
+            if (d.last_check) {
+              $cell.append($('<span class="dm-site-meta"></span>').text(String(d.last_check)));
+            }
+          }
+          showInlineNotice($box, String(d.message || msgs.dnsCheckDone || '已完成检测。'), d.tone === 'bad' ? 'warn' : 'ok');
+        } else {
+          var errText = (res && typeof res.data === 'string') ? res.data : (msgs.dnsCheckFailed || '解析检测失败，请稍后重试。');
+          showInlineNotice($box, errText, 'bad');
+        }
+      }).fail(function () {
+        showInlineNotice($box, msgs.dnsCheckFailed || '解析检测失败，请稍后重试。', 'bad');
+      }).always(function () {
+        $btn.prop('disabled', false).text(origLabel);
+      });
+    });
+
     // Live batch health check polling when progress card is active.
     var $progressBox = $('[data-dm-health-running="1"]');
     var pollTimer = null;

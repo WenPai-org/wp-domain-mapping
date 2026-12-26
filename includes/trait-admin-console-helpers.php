@@ -203,6 +203,87 @@ trait WP_Domain_Mapping_Admin_Console_Helpers_Trait {
 		$this->flash_notice = array( 'level' => 'ok', 'text' => __( '服务器配置与域名映射选项已保存。', 'wp-domain-mapping' ) );
 	}
 
+	/** Resolves sanitized white-label logo URL from display filter, brand context, or dashboard settings. */
+	public static function resolve_whitelabel_logo_url( array $display, array $brand_ctx = array() ): string {
+		$candidates = array(
+			$display['logo_url'] ?? '',
+			$brand_ctx['logo_url'] ?? '',
+		);
+		$dash = function_exists( 'get_site_option' )
+			? get_site_option( 'wpmu_dashboard_settings', array() )
+			: ( function_exists( 'get_option' ) ? get_option( 'wpmu_dashboard_settings', array() ) : array() );
+		if ( is_array( $dash ) && isset( $dash['whitelabel']['logo_url'] ) ) {
+			$candidates[] = $dash['whitelabel']['logo_url'];
+		}
+		foreach ( $candidates as $raw ) {
+			if ( ! is_scalar( $raw ) ) {
+				continue;
+			}
+			$url = trim( (string) $raw );
+			if ( '' !== $url && 1 === preg_match( '#^https?://#i', $url ) ) {
+				return function_exists( 'esc_url_raw' ) ? (string) esc_url_raw( $url ) : $url;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Resolves top-bar brand mark HTML with strict white-label hygiene.
+	 *
+	 * Never outputs the WenPai SVG when white-label is active: renders custom `logo_url`
+	 * image if configured or a neutral initial monogram derived from the brand name.
+	 *
+	 * @param array<string, mixed> $display Resolved display identity from resolve_display().
+	 * @return string
+	 */
+	public static function resolve_brand_mark_html( array $display ): string {
+		if ( empty( $display['hide_vendor_links'] ) ) {
+			return self::brand_mark_svg();
+		}
+		$logo_url = isset( $display['logo_url'] ) && is_string( $display['logo_url'] ) ? trim( $display['logo_url'] ) : '';
+		if ( '' !== $logo_url && 1 === preg_match( '#^https?://#i', $logo_url ) ) {
+			return '<img class="dm-wl-logo" data-wenpai-art="1" src="' . esc_url( $logo_url ) . '" alt="" width="24" height="24" decoding="async">';
+		}
+		$name    = isset( $display['name'] ) && is_string( $display['name'] ) ? trim( $display['name'] ) : '';
+		$initial = '' !== $name
+			? ( function_exists( 'mb_substr' ) ? mb_substr( $name, 0, 1, 'UTF-8' ) : substr( $name, 0, 1 ) )
+			: 'D';
+		if ( 1 === strlen( $initial ) ) {
+			$initial = strtoupper( $initial );
+		}
+		return '<span class="dm-wl-monogram" aria-hidden="true">' . esc_html( $initial ) . '</span>';
+	}
+
+	/**
+	 * Formats cached DNS & HTTPS status HTML for a mapped domain on the subsite self-service page.
+	 *
+	 * @param array<string, mixed>|null $health Cached result from dm_get_health_result().
+	 * @param string                    $host   Mapped domain name.
+	 * @return string
+	 */
+	public static function format_user_domain_health_html( $health, string $host ): string {
+		$attr = ' data-dm-user-health-cell="' . esc_attr( $host ) . '"';
+		if ( ! is_array( $health ) ) {
+			return '<div class="dm-user-health-cell"' . $attr . '><span class="dm-status-muted">' . esc_html__( '未检测', 'wp-domain-mapping' ) . '</span></div>';
+		}
+
+		$cls       = WP_Domain_Mapping_Admin_Console_Visuals::classify_health_result( $health );
+		$dns_ok    = ! empty( $cls['dns_ok'] );
+		$ssl_ok    = ! empty( $cls['ssl_ok'] );
+		$acc_ok    = ! empty( $cls['acc_ok'] );
+		$dns_label = $dns_ok ? __( 'DNS 正常', 'wp-domain-mapping' ) : __( 'DNS 异常', 'wp-domain-mapping' );
+		$ssl_label = $ssl_ok ? __( 'HTTPS 有效', 'wp-domain-mapping' ) : __( 'HTTPS 未就绪', 'wp-domain-mapping' );
+		$tone_cls  = ( $dns_ok && $ssl_ok && $acc_ok ) ? 'dm-status-ok' : ( $dns_ok ? 'dm-status-warn' : 'dm-status-bad' );
+		$checked   = isset( $health['last_check'] ) && is_string( $health['last_check'] ) ? trim( $health['last_check'] ) : '';
+
+		$html  = '<div class="dm-user-health-cell"' . $attr . '>';
+		$html .= '<span class="' . esc_attr( $tone_cls ) . '">' . esc_html( $dns_label . ' · ' . $ssl_label ) . '</span>';
+		if ( '' !== $checked ) {
+			$html .= '<span class="dm-site-meta">' . esc_html( $checked ) . '</span>';
+		}
+		return $html . '</div>';
+	}
+
 	/** Unified official WPMultisite circular brand mark (shared across Network & Subsite screens). */
 	public static function brand_mark_svg(): string {
 		$icons_class = '\\WPMU_Dashboard\\Icons\\GutenbergIcons';
