@@ -173,6 +173,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 				'meta' => __( '在「域名」中绑定独立域名后，即可在此执行 DNS、SSL 与 HTTP 健康检查。', 'wp-domain-mapping' ),
 			) );
 		} else {
+			echo '<div class="wenpai-table-wrap">';
 			Wenpai_Admin_UI::table( array(
 				'columns' => array(
 					'domain'  => __( '域名与站点', 'wp-domain-mapping' ),
@@ -184,6 +185,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 				),
 				'rows'    => $rows,
 			) );
+			echo '</div>';
 		}
 
 		$total_pages = $total > 0 ? (int) ceil( $total / $per_page ) : 1;
@@ -278,6 +280,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		if ( '' !== $dm_cname ) {
 			echo '<p class="dm-hint">' . esc_html__( '将独立域名的 CNAME 记录指向以下主机名；服务器迁移或更换 IP 时无需逐个修改子站解析。', 'wp-domain-mapping' ) . '</p>';
 			$cname_copy = '<div class="dm-copy-cell"><code>' . esc_html( $dm_cname ) . '</code><button type="button" class="btn btn-ghost dm-copy-btn" data-copy="' . esc_attr( $dm_cname ) . '">' . esc_html__( '复制', 'wp-domain-mapping' ) . '</button></div>';
+			echo '<div class="wenpai-table-wrap">';
 			Wenpai_Admin_UI::table( array(
 				'columns' => array( 'type' => __( '记录类型', 'wp-domain-mapping' ), 'host' => __( '主机记录', 'wp-domain-mapping' ), 'value' => __( '记录值（指向目标）', 'wp-domain-mapping' ), 'ttl' => array( 'label' => 'TTL', 'num' => true ) ),
 				'rows'    => array(
@@ -285,6 +288,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 					array( 'type' => 'CNAME', 'host' => 'www', 'value' => array( 'html' => $cname_copy ), 'ttl' => '3600' ),
 				),
 			) );
+			echo '</div>';
 		} else {
 			echo '<p class="dm-hint">' . esc_html__( '未设置服务器 CNAME 主机。建议在「设置」填写统一的接入域名（如 cname.wenpai.org），便于后续接入 CDN 或更换源站 IP。', 'wp-domain-mapping' ) . '</p>';
 		}
@@ -306,10 +310,12 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 			}
 			$www_copy = '<div class="dm-copy-cell"><code>' . esc_html( $primary_ip ) . '</code><button type="button" class="btn btn-ghost dm-copy-btn" data-copy="' . esc_attr( $primary_ip ) . '">' . esc_html__( '复制', 'wp-domain-mapping' ) . '</button></div>';
 			$a_rows[] = array( 'type' => 'A', 'host' => 'www', 'value' => array( 'html' => $www_copy ), 'ttl' => '3600' );
+			echo '<div class="wenpai-table-wrap">';
 			Wenpai_Admin_UI::table( array(
 				'columns' => array( 'type' => __( '记录类型', 'wp-domain-mapping' ), 'host' => __( '主机记录', 'wp-domain-mapping' ), 'value' => __( '记录值（服务器 IP）', 'wp-domain-mapping' ), 'ttl' => array( 'label' => 'TTL', 'num' => true ) ),
 				'rows'    => $a_rows,
 			) );
+			echo '</div>';
 		} else {
 			echo '<p class="dm-hint">' . esc_html__( '未能自动探测到服务器公网 IP，请在「设置」手工填写服务器 IP 地址。', 'wp-domain-mapping' ) . '</p>';
 		}

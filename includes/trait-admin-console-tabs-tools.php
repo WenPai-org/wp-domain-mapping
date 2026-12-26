@@ -126,10 +126,12 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 			}
 			if ( ! empty( $plan_rows ) ) {
 				Wenpai_Admin_UI::card_open( array( 'title' => $is_executed ? __( '最近一次批量替换结果', 'wp-domain-mapping' ) : __( '最近一次差异预览结果', 'wp-domain-mapping' ), 'tile' => false ) );
+				echo '<div class="wenpai-table-wrap">';
 				Wenpai_Admin_UI::table( array(
 					'columns' => array( 'blog_id' => array( 'label' => __( '站点', 'wp-domain-mapping' ), 'num' => true ), 'from' => __( '原域名', 'wp-domain-mapping' ), 'to' => __( '新域名', 'wp-domain-mapping' ), 'status' => __( '状态', 'wp-domain-mapping' ) ),
 					'rows'    => $plan_rows,
 				) );
+				echo '</div>';
 				Wenpai_Admin_UI::card_close();
 			}
 		}
@@ -160,6 +162,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 				'meta' => __( '执行批量域名改写后，系统会自动保留快照，可随时恢复快照。', 'wp-domain-mapping' ),
 			) );
 		} else {
+			echo '<div class="wenpai-table-wrap">';
 			Wenpai_Admin_UI::table( array(
 				'columns' => array(
 					'id'      => __( '快照编号', 'wp-domain-mapping' ),
@@ -169,6 +172,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 				),
 				'rows'    => $snap_rows,
 			) );
+			echo '</div>';
 		}
 		Wenpai_Admin_UI::card_close();
 		echo '</div>';
@@ -227,7 +231,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 		echo '<div class="dm-import-results" hidden><div class="dm-import-summary"></div><div class="dm-import-details"></div></div>';
 		Wenpai_Admin_UI::card_close();
 
-		$ref_html = Wenpai_Admin_UI::table_html( array(
+		$ref_html = '<div class="wenpai-table-wrap">' . Wenpai_Admin_UI::table_html( array(
 			'columns' => array(
 				'blog_id' => 'blog_id',
 				'domain'  => 'domain',
@@ -237,7 +241,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 				array( 'blog_id' => '2', 'domain' => 'shop.wenpai.org', 'active' => '1' ),
 				array( 'blog_id' => '3', 'domain' => 'blog.wenpai.org', 'active' => '0' ),
 			),
-		) );
+		) ) . '</div>';
 		$ref_html .= '<ul class="dm-tips-list">'
 			. '<li><code>blog_id</code>：' . esc_html__( '目标 WordPress 多站点子站 ID（正整数，必填）。', 'wp-domain-mapping' ) . '</li>'
 			. '<li><code>domain</code>：' . esc_html__( '不含 http:// 或 https:// 的纯域名，支持多级子域与 IDN（必填）。', 'wp-domain-mapping' ) . '</li>'

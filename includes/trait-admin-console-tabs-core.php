@@ -154,7 +154,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			echo '<div class="dm-filter-actions">';
 			echo '<button type="submit" class="btn btn-secondary">' . esc_html__( '搜索', 'wp-domain-mapping' ) . '</button>';
 			if ( $has_filters ) {
-				echo '<a class="btn btn-ghost" href="' . esc_url( $post_url ) . '">' . esc_html__( '重置', 'wp-domain-mapping' ) . '</a>';
+				echo '<a class="btn btn-ghost" href="' . esc_url( $post_url ) . '">' . esc_html__( '重置筛选', 'wp-domain-mapping' ) . '</a>';
 			}
 			echo '</div></div></form>';
 		}
@@ -212,7 +212,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			}
 			Wenpai_Admin_UI::empty_state( $empty_args );
 		} else {
-			Wenpai_Admin_UI::table( array(
+			echo '<div class="wenpai-table-wrap">' . Wenpai_Admin_UI::table_html( array(
 				'columns' => array(
 					'blog_id' => __( '站点', 'wp-domain-mapping' ),
 					'domain'  => __( '绑定域名', 'wp-domain-mapping' ),
@@ -221,7 +221,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 					'actions' => __( '操作', 'wp-domain-mapping' ),
 				),
 				'rows'    => $table_rows,
-			) );
+			) ) . '</div>';
 		}
 
 		$total_pages = $total > 0 ? (int) ceil( $total / $per_page ) : 1;
@@ -328,7 +328,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 				'meta' => __( '新增、切换主域、解除映射或批量导入域名后，变更记录会自动归档至此。', 'wp-domain-mapping' ),
 			) );
 		} else {
-			Wenpai_Admin_UI::table( array(
+			echo '<div class="wenpai-table-wrap">' . Wenpai_Admin_UI::table_html( array(
 				'columns' => array(
 					'action' => __( '动作', 'wp-domain-mapping' ),
 					'site'   => __( '站点', 'wp-domain-mapping' ),
@@ -337,7 +337,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 					'time'   => array( 'label' => __( '操作时间', 'wp-domain-mapping' ), 'num' => true ),
 				),
 				'rows'    => $log_rows,
-			) );
+			) ) . '</div>';
 		}
 
 		$total_pages = $total > 0 ? (int) ceil( $total / $per_page ) : 1;
@@ -438,7 +438,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 				'meta' => __( '未单独指定的子站将自动沿用上方全网后台主机模板。', 'wp-domain-mapping' ),
 			) );
 		} else {
-			Wenpai_Admin_UI::table( array(
+			echo '<div class="wenpai-table-wrap">' . Wenpai_Admin_UI::table_html( array(
 				'columns' => array(
 					'blog_id' => array( 'label' => __( '站点', 'wp-domain-mapping' ), 'num' => true ),
 					'host'    => __( '独立后台主机', 'wp-domain-mapping' ),
@@ -446,7 +446,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 					'actions' => __( '操作', 'wp-domain-mapping' ),
 				),
 				'rows'    => $host_rows,
-			) );
+			) ) . '</div>';
 		}
 		Wenpai_Admin_UI::card_close();
 

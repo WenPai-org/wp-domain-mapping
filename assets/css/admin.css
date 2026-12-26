@@ -469,3 +469,30 @@
 .wenpai-app[data-wenpai-product="wp-domain-mapping"] .dm-vc-runway-fill.is-bad {
   background: var(--dm-vc-bad);
 }
+
+/* Mobile 390px overflow guard: keep wide tables scrollable inside cards. */
+.wenpai-app[data-wenpai-product="wp-domain-mapping"] .card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.wenpai-app[data-wenpai-product="wp-domain-mapping"] .wenpai-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wenpai-app[data-wenpai-product="wp-domain-mapping"] .dm-copy-cell {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.wenpai-app[data-wenpai-product="wp-domain-mapping"] .dm-copy-cell code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 782px) {
+  .wenpai-app[data-wenpai-product="wp-domain-mapping"] .dm-filter-actions {
+    flex-wrap: wrap;
+  }
+}

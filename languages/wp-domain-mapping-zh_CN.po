@@ -208,7 +208,7 @@ msgstr "检查"
 
 #: admin/pages.php:777
 msgid "Check All Domains Now"
-msgstr "立即检查所有域名"
+msgstr "开始检查所有域名"
 
 #: includes/class-admin.php:386
 msgid "Check Health"
@@ -216,7 +216,7 @@ msgstr "健康检查"
 
 #: admin/pages.php:881 admin/pages.php:980 admin/pages.php:985
 msgid "Check Now"
-msgstr "立即检查"
+msgstr "开始检查"
 
 #: admin/pages.php:963 includes/class-admin.php:753
 msgid "Checking..."
@@ -1142,7 +1142,7 @@ msgstr ""
 #: includes/class-tools.php:1166
 #, php-format
 msgid "Row %d: Added domain %s for blog ID %d."
-msgstr "第 %d 行：已添加站点 ID %d 的域名 %s。"
+msgstr "第 %1$d 行：已为站点 ID %3$d 添加域名 %2$s。"
 
 #: includes/class-tools.php:1135
 #, php-format
@@ -1162,12 +1162,12 @@ msgstr "第 %d 行：域名 %s 已映射到站点 ID %d。"
 #: includes/class-tools.php:1173
 #, php-format
 msgid "Row %d: Failed to add domain %s for blog ID %d."
-msgstr "第 %d 行：无法为站点 ID %d 添加域名 %s。"
+msgstr "第 %1$d 行：无法为站点 ID %3$d 添加域名 %2$s。"
 
 #: includes/class-tools.php:1153
 #, php-format
 msgid "Row %d: Failed to update domain %s for blog ID %d."
-msgstr "第 %d 行：无法更新站点 ID %d 的域名 %s。"
+msgstr "第 %1$d 行：无法更新站点 ID %3$d 的域名 %2$s。"
 
 #: includes/class-tools.php:1092
 msgid "Row %d: Invalid blog ID: %d"
@@ -1189,7 +1189,7 @@ msgstr "第 %d 行：站点 ID %d 不存在。"
 #: includes/class-tools.php:1146
 #, php-format
 msgid "Row %d: Updated domain %s for blog ID %d."
-msgstr "第 %d 行：已更新站点 ID %d 的域名 %s。"
+msgstr "第 %1$d 行：已更新站点 ID %3$d 的域名 %2$s。"
 
 #: admin/pages.php:951
 msgid "Save Changes"
