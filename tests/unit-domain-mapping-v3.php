@@ -383,6 +383,8 @@ $assert( 2 === WPBEE_Connect_Confirm::$calls && ! is_wp_error( $delegated_exec )
 WP_Domain_Mapping_Abilities::set_clock( null );
 WP_Domain_Mapping_Checker::reset_resolvers();
 
+require __DIR__ . '/test-v3-cross-domain-sso.php';
+
 if ( $failed > 0 ) {
 	fwrite( STDERR, "\nFAILED: {$failed} / " . ( $passed + $failed ) . " assertions\n" );
 	exit( 1 );

@@ -443,6 +443,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		}
 		Wenpai_Admin_UI::card_close();
 
+		$this->render_cross_domain_sso_card( $post_url, $nonce );
 		$this->render_wpicp_collab_card( $hide_wl );
 		echo '</div>';
 	}

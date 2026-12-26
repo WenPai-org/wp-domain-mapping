@@ -37,6 +37,8 @@ $wpdm_site_options = array(
 	'dm_hash',
 	'dm_show_toolbar_site_id',
 	'dm_dual_host_policy',
+	'dm_sso_settings',
+	'dm_sso_signing_key',
 	'dm_site_admin_hosts',
 	'dm_url_rewrite_snapshots',
 	'dm_abilities_confirm_secret',
@@ -73,7 +75,7 @@ if ( function_exists( 'delete_option' ) ) {
 
 global $wpdb;
 if ( is_object( $wpdb ) && method_exists( $wpdb, 'prepare' ) && method_exists( $wpdb, 'query' ) ) {
-	$wpdm_prefixes = array( 'dm_confirm_', 'dm_cookie_domain_check_', 'dm_widget_last_health_check_' );
+	$wpdm_prefixes = array( 'dm_confirm_', 'dm_sso_tok_', 'dm_sso_rl_', 'dm_cookie_domain_check_', 'dm_widget_last_health_check_' );
 	foreach ( $wpdm_prefixes as $wpdm_pref ) {
 		$like = method_exists( $wpdb, 'esc_like' ) ? $wpdb->esc_like( $wpdm_pref ) : $wpdm_pref;
 		if ( ! empty( $wpdb->sitemeta ) ) {
