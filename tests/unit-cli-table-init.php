@@ -163,6 +163,7 @@ $assert = static function ( bool $cond, string $label ) use ( &$passed, &$failed
 echo "1. Missing table graceful degradation (zero DB errors, cached table check)\n";
 $GLOBALS['wpdm_test_state']['current_user_id']        = 0;
 $GLOBALS['wpdm_test_state']['caps']['manage_network'] = false;
+$GLOBALS['wpdm_test_state']['caps']['manage_network_options'] = false;
 WP_Domain_Mapping_Core::reset_schema_state();
 
 $hosts = array();

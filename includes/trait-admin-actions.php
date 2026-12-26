@@ -25,7 +25,7 @@ trait WP_Domain_Mapping_Admin_Actions_Trait {
         }
 
         // Check permissions
-        if ( ! current_user_can( 'manage_network' ) ) {
+        if ( ! current_user_can( 'manage_network_options' ) ) {
             wp_send_json_error( __( 'Permission denied.', 'wp-domain-mapping' ) );
         }
 
@@ -191,7 +191,7 @@ trait WP_Domain_Mapping_Admin_Actions_Trait {
                         }
 
                         // Check if user has permission to delete this domain
-                        if ( ! current_user_can( 'manage_network' ) ) {
+                        if ( ! current_user_can( 'manage_network_options' ) ) {
                             continue; // Skip if no permission
                         }
 

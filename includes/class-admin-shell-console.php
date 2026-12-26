@@ -20,6 +20,7 @@ require_once __DIR__ . '/trait-admin-console-tabs-dns-health.php';
 require_once __DIR__ . '/trait-admin-console-tabs-tools.php';
 require_once __DIR__ . '/trait-admin-console-tabs-ops.php';
 require_once __DIR__ . '/trait-admin-console-sso-card.php';
+require_once __DIR__ . '/trait-admin-console-helpers.php';
 
 class WP_Domain_Mapping_Admin_Shell_Console {
 
@@ -28,6 +29,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 	use WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait;
 	use WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait;
 	use WP_Domain_Mapping_Admin_Console_SSO_Card_Trait;
+	use WP_Domain_Mapping_Admin_Console_Helpers_Trait;
 
 	const PAGE_SLUG    = 'domain-mapping';
 	const NONCE_ACTION = 'wpdm_console_action';
@@ -54,8 +56,13 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		}
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'admin_init', array( $this, 'maybe_redirect_legacy_pages' ) );
+			add_action( 'admin_init', array( $this, 'register_plugin_row_links' ) );
+			add_action( 'wp_insert_site', array( __CLASS__, 'invalidate_site_names_cache' ) );
+			add_action( 'wp_update_site', array( __CLASS__, 'invalidate_site_names_cache' ) );
+			add_action( 'wp_delete_site', array( __CLASS__, 'invalidate_site_names_cache' ) );
 		}
 	}
+
 
 	/** Builds canonical Network Admin console URL without hardcoding admin.php. */
 	public function page_url( array $args = array() ): string {
@@ -168,7 +175,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$err = isset( $_GET['error'] ) ? sanitize_key( (string) wp_unslash( $_GET['error'] ) ) : '';
 		if ( 'no_domains' === $err ) {
-			return array( 'level' => 'warn', 'text' => __( '当前暂无可供检测的映射域名或子站域名。', 'wp-domain-mapping' ) );
+			return array( 'level' => 'warn', 'text' => __( '当前没有可供检测的映射域名或子站域名。', 'wp-domain-mapping' ) );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$export = isset( $_GET['export'] ) ? sanitize_key( (string) wp_unslash( $_GET['export'] ) ) : '';
@@ -301,7 +308,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 				'redirect_public_from_admin_host' => ! empty( $_POST['redirect_public_from_admin_host'] ),
 			) );
 			if ( is_wp_error( $res ) ) {
-				$this->flash_notice = array( 'level' => 'bad', 'text' => $res->get_error_message() );
+				$this->flash_notice = array( 'level' => 'bad', 'text' => $this->format_safe_error_notice( $res, __( '操作未能完成，请检查填写内容后重试。', 'wp-domain-mapping' ) ) );
 				return;
 			}
 			$site_bid = absint( $_POST['site_blog_id'] ?? 0 );
@@ -311,7 +318,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			if ( $site_bid > 0 ) {
 				$sres = WP_Domain_Mapping_Dual_Host::set_site_admin_host( $site_bid, sanitize_text_field( (string) wp_unslash( $_POST['site_admin_host'] ?? '' ) ) );
 				if ( is_wp_error( $sres ) ) {
-					$this->flash_notice = array( 'level' => 'bad', 'text' => $sres->get_error_message() );
+					$this->flash_notice = array( 'level' => 'bad', 'text' => $this->format_safe_error_notice( $sres, __( '保存单站后台主机失败，请检查主机格式后重试。', 'wp-domain-mapping' ) ) );
 					return;
 				}
 			}
@@ -321,7 +328,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			if ( $site_bid > 0 ) {
 				$sres = WP_Domain_Mapping_Dual_Host::set_site_admin_host( $site_bid, '' );
 				$this->flash_notice = is_wp_error( $sres )
-					? array( 'level' => 'bad', 'text' => $sres->get_error_message() )
+					? array( 'level' => 'bad', 'text' => $this->format_safe_error_notice( $sres, __( '移除单站后台主机覆盖失败，请稍后重试。', 'wp-domain-mapping' ) ) )
 					: array( 'level' => 'ok', 'text' => sprintf( __( '已移除站点 #%d 的独立后台主机覆盖。', 'wp-domain-mapping' ), $site_bid ) );
 			}
 		} elseif ( 'batch_rewrite' === $action ) {
@@ -335,7 +342,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 				'dry_run'                => $dry,
 			) );
 			if ( is_wp_error( $res ) ) {
-				$this->flash_notice = array( 'level' => 'bad', 'text' => $res->get_error_message() );
+				$this->flash_notice = array( 'level' => 'bad', 'text' => $this->format_safe_error_notice( $res, __( '操作未能完成，请检查填写内容后重试。', 'wp-domain-mapping' ) ) );
 				return;
 			}
 			$this->last_rewrite_result = $res;
@@ -349,7 +356,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 			$sid = sanitize_text_field( (string) wp_unslash( $_POST['snapshot_id'] ?? '' ) );
 			$res = WP_Domain_Mapping_URL_Rewriter::restore_snapshot( $sid );
 			$this->flash_notice = is_wp_error( $res )
-				? array( 'level' => 'bad', 'text' => $res->get_error_message() )
+				? array( 'level' => 'bad', 'text' => $this->format_safe_error_notice( $res, __( '回滚改写快照失败，请稍后重试。', 'wp-domain-mapping' ) ) )
 				: array( 'level' => 'ok', 'text' => sprintf( __( '已从快照 %1$s 还原 %2$d 个站点。', 'wp-domain-mapping' ), $sid, (int) ( $res['restored_count'] ?? 0 ) ) );
 		} elseif ( 'init_tables' === $action ) {
 			$ok     = WP_Domain_Mapping_Core::get_instance()->create_tables( true );
@@ -485,14 +492,5 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		if ( class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			Wenpai_Admin_Shell::page_head( $title, $lede );
 		}
-	}
-
-	/** Unified official WPMultisite circular brand mark (shared across Network & Subsite screens). */
-	public static function brand_mark_svg(): string {
-		$icons_class = '\\WPMU_Dashboard\\Icons\\GutenbergIcons';
-		if ( class_exists( $icons_class ) && is_callable( array( $icons_class, 'brand_mark_svg' ) ) ) {
-			return (string) call_user_func( array( $icons_class, 'brand_mark_svg' ), 18 );
-		}
-		return '<svg class="wpmud-brand-mark" width="18" height="18" viewBox="46 46 244 246" fill="currentColor" aria-hidden="true" focusable="false"><path d="M55.5 163c4.5-1.3 29.5 0.9 30.9-0.6c1.3-1.3 0.5-3 0.8-4.6c1.4-7.1 4.1-16.8 7.8-23.1c15.5-26.3 40-44 71.5-44c4.7 0 12.9-0.1 17.3 1.5c6.6 2.6 22.9 5.6 27.9 10.8c2.9 2.9 7.5 5.4 10.5 8.5c6.9 7.1 12.4 14.3 17.5 22.5c5 7.9 6.9 20.2 7.6 29.6c0 1.1 0.7 1.9 0.8 2.9c0.3 4.5-0.4 8.5-0.9 12.8c-2.7 27.4-14.7 46.9-37.6 62.3c-8.2 5.6-21.8 9.6-31.6 10.5c-4.3 0.3-23.3-1.2-25.5-0.1c-2.1 1-13 26.1-15.3 30c-0.3 0.6-0.1 1.4 0 2c20.1 0.2 40.7 1.5 60.3-3c9.6-2.2 18.8-6.3 27.3-11.1c22.2-12.7 38-32.9 47.3-56.5c2.5-6.4 4.9-13.1 6.2-19.9l1-12.5c1.3-13.1-0.3-26.2-3.3-39.1l-2.8-11.3l-3-6.5l-4.5-9.5l-9.8-14c-4.9-6.6-11-12.4-17.5-17.5c-5.5-4.4-11.5-8.8-17.8-12.2c-3.8-2.1-7.7-3.2-11.8-4.6c-5.9-2-11.4-3.6-17.6-4.8c-6.3-1.3-12.6-2.6-19.1-2.9c-27-1.4-56 8-76.8 25.5c-12.8 10.8-24.1 24.3-30.9 39.8c-0.9 2-1.4 4-2.1 6.1c-0.6 1.6-1.6 3.1-2.1 4.7l-1.6 6.7c-1.3 4.9-3 9.9-3.5 15.1c-0.2 2.2-0.7 4.5 0.4 6.5Z"/><path d="M123.5 282.8c9.1-17.5 16.7-35.9 26.2-53.1c3.7-6.5 6.4-14 10.1-20.6c0.6-0.9 0.4-1.2 0-2.1c-6.2 0-13.3 0.7-19.3-0.3c0-2.3 1.8-5.3 2.5-7.6c1.8-5.7 11.5-33.2 10.8-36.6c-4 0-29.8-0.9-31.4 0.3c-1.2 0.9-14.3 52.6-16.6 58.9c-0.9 2.3-2.7 6.4-1.5 8.5c3.1 0 20.7-0.8 22.3 0.2c0.5 0.3 0.7 0.5 0.6 1c-0.6 2.8-0.1 5.4-0.4 8.1c-0.1 0.9-0.8 1.3-0.9 2.2c-0.2 5.2-3.9 40-2.4 41Z"/></svg>';
 	}
 }

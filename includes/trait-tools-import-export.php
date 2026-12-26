@@ -24,7 +24,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
         }
 
         // Check permissions
-        if ( ! current_user_can( 'manage_network' ) ) {
+        if ( ! current_user_can( 'manage_network_options' ) ) {
             wp_die( __( '您没有导出域名数据的权限。', 'wp-domain-mapping' ) );
         }
 
@@ -84,7 +84,7 @@ trait WP_Domain_Mapping_Tools_Import_Export_Trait {
      */
     public function ajax_import_csv() {
         // Check permissions
-        if ( ! current_user_can( 'manage_network' ) ) {
+        if ( ! current_user_can( 'manage_network_options' ) ) {
             wp_send_json_error( __( '您没有导入域名数据的权限。', 'wp-domain-mapping' ) );
         }
 

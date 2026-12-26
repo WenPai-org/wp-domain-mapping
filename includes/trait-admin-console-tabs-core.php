@@ -98,11 +98,12 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		$site_sel_name = $many_sites ? 'site_select' : 'blog_id';
 		$site_select   = '<select id="dm-add-site" name="' . esc_attr( $site_sel_name ) . '" class="dm-row-input dm-site-select"' . ( $many_sites ? '' : ' required' ) . '>';
 		$site_select  .= '<option value="">' . esc_html__( '请选择目标子站', 'wp-domain-mapping' ) . '</option>';
+		$site_names_map = $this->get_cached_site_names( array_merge( array_map( static fn( $s ) => (int) ( $s->blog_id ?? 0 ), $sites_list ), array_map( static fn( $r ) => (int) ( $r->blog_id ?? 0 ), $rows_data ) ) );
 		foreach ( $sites_list as $site_obj ) {
 			$sid          = (int) ( $site_obj->blog_id ?? 0 );
 			$sdom         = (string) ( $site_obj->domain ?? '' );
 			$spath        = (string) ( $site_obj->path ?? '/' );
-			$sname        = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $sid, 'blogname', '' ) : '';
+			$sname        = (string) ( $site_names_map[ $sid ] ?? '' );
 			$label        = '#' . $sid . ' ' . ( '' !== $sname ? $sname . ' (' . $sdom . $spath . ')' : $sdom . $spath );
 			$site_select .= '<option value="' . esc_attr( (string) $sid ) . '"' . selected( $filter_blog, $sid, false ) . '>' . esc_html( $label ) . '</option>';
 		}
@@ -159,7 +160,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			$bid        = (int) $item->blog_id;
 			$dom        = (string) $item->domain;
 			$is_primary = ! empty( $item->active );
-			$sname      = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $bid, 'blogname', '' ) : '';
+			$sname      = (string) ( $site_names_map[ $bid ] ?? '' );
 			$site_cell  = '' !== $sname ? '#' . $bid . ' ' . $sname : '#' . $bid;
 			$health     = dm_get_health_result( $dom );
 			$h_pill     = is_array( $health )
@@ -296,13 +297,14 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			echo '</div></form>';
 		}
 
-		$log_rows = array();
+		$log_site_names = $this->get_cached_site_names( array_map( static fn( $e ) => (int) ( $e->blog_id ?? 0 ), $logs ) );
+		$log_rows       = array();
 		foreach ( $logs as $entry ) {
 			$act   = (string) ( $entry->action ?? '' );
 			$tone  = 'delete' === $act ? 'bad' : ( 'add' === $act || 'import' === $act ? 'ok' : '' );
 			$bid   = (int) ( $entry->blog_id ?? 0 );
 			$uid   = (int) ( $entry->user_id ?? 0 );
-			$sname = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $bid, 'blogname', '' ) : '';
+			$sname = (string) ( $log_site_names[ $bid ] ?? '' );
 			$user  = ( $uid > 0 && function_exists( 'get_userdata' ) ) ? get_userdata( $uid ) : false;
 			$uname = ( $user && ! empty( $user->user_login ) ) ? (string) $user->user_login : sprintf( __( '用户 #%d', 'wp-domain-mapping' ), $uid );
 
@@ -318,7 +320,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		if ( empty( $log_rows ) ) {
 			Wenpai_Admin_UI::empty_state( array(
 				'icon' => 'inbox',
-				'text' => __( '暂无操作日志记录', 'wp-domain-mapping' ),
+				'text' => __( '还没有操作日志记录', 'wp-domain-mapping' ),
 				'meta' => __( '新增、切换主域、解除映射或批量导入域名后，变更记录会自动归档至此。', 'wp-domain-mapping' ),
 			) );
 		} else {
@@ -382,9 +384,10 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		$dh_sel_name = $many_sites ? 'site_select' : 'site_blog_id';
 		$dh_select   = '<select id="dm-dh-site" name="' . esc_attr( $dh_sel_name ) . '" class="dm-row-input dm-site-select">';
 		$dh_select  .= '<option value="">' . esc_html__( '可选：为单个子站指定后台主机', 'wp-domain-mapping' ) . '</option>';
+		$dh_site_names = $this->get_cached_site_names( array_map( static fn( $s ) => (int) ( $s->blog_id ?? 0 ), $sites_list ) );
 		foreach ( $sites_list as $site_obj ) {
 			$sid        = (int) ( $site_obj->blog_id ?? 0 );
-			$sname      = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $sid, 'blogname', '' ) : '';
+			$sname      = (string) ( $dh_site_names[ $sid ] ?? '' );
 			$dh_select .= '<option value="' . esc_attr( (string) $sid ) . '">' . esc_html( '#' . $sid . ( '' !== $sname ? ' ' . $sname : '' ) ) . '</option>';
 		}
 		$dh_select .= '</select>';
@@ -397,7 +400,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		echo '</div></div>';
 		Wenpai_Admin_UI::card_foot( array(
 			'start'   => true,
-			'meta'    => __( '保存后立即作用于全网子站前后台访问路由', 'wp-domain-mapping' ),
+			'meta'    => __( '保存后作用于全网子站前后台访问路由', 'wp-domain-mapping' ),
 			'actions' => array(
 				array( 'type' => 'submit', 'variant' => 'primary', 'label' => __( '保存策略', 'wp-domain-mapping' ) ),
 			),
@@ -427,7 +430,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		if ( empty( $host_rows ) ) {
 			Wenpai_Admin_UI::empty_state( array(
 				'icon' => 'server',
-				'text' => __( '暂无单站覆盖记录', 'wp-domain-mapping' ),
+				'text' => __( '还没有单站覆盖记录', 'wp-domain-mapping' ),
 				'meta' => __( '未单独指定的子站将自动沿用上方全网后台主机模板。', 'wp-domain-mapping' ),
 			) );
 		} else {
@@ -468,7 +471,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 			}
 		} elseif ( $wpicp_installed && function_exists( 'wp_nonce_url' ) && function_exists( 'network_admin_url' ) ) {
 			$act_url     = wp_nonce_url( network_admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $wpicp_file ) ), 'activate-plugin_' . $wpicp_file );
-			$right_html .= Wenpai_Admin_UI::button_html( array( 'href' => $act_url, 'variant' => 'ghost', 'size' => 'sm', 'label' => __( '立即启用', 'wp-domain-mapping' ) ) );
+			$right_html .= Wenpai_Admin_UI::button_html( array( 'href' => $act_url, 'variant' => 'ghost', 'size' => 'sm', 'label' => __( '启用插件', 'wp-domain-mapping' ) ) );
 		} elseif ( ! $hide_wl && function_exists( 'network_admin_url' ) ) {
 			$right_html .= Wenpai_Admin_UI::button_html( array( 'href' => network_admin_url( 'plugin-install.php?tab=wenpai' ), 'variant' => 'ghost', 'size' => 'sm', 'label' => __( '安装插件', 'wp-domain-mapping' ) ) );
 		}

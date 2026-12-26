@@ -306,7 +306,10 @@ class WP_Domain_Mapping_Tools {
     public function site_id_column_style() {
         $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
         if ( is_object( $screen ) && 'sites-network' === $screen->id ) {
-            echo '<style type="text/css">th#dm_site_id{width:4.5em}th#ssl_status{width:3.5em}th#reachable_status{width:5em}.dm-site-id-badge{display:inline-block;padding:0 5px;border-radius:3px;font-size:12px;border:1px solid currentColor;opacity:.85}.dm-icon-ok{color:var(--wenpai-ok,#00a32a)}.dm-icon-bad{color:var(--wenpai-bad,#d63638)}.dm-icon-muted{color:var(--wenpai-ico-muted,#8c8f94)}</style>';
+            if ( class_exists( 'Wenpai_Admin_Loader', false ) ) {
+                Wenpai_Admin_Loader::enqueue( array( 'full' => false ) );
+            }
+            echo '<style type="text/css">th#dm_site_id{width:4.5em}th#ssl_status{width:3.5em}th#reachable_status{width:5em}.dm-site-id-badge{display:inline-block;padding:0 5px;border-radius:3px;font-size:12px;border:1px solid currentColor;opacity:.85}.dm-icon-ok{color:var(--wenpai-ok)}.dm-icon-bad{color:var(--wenpai-bad)}.dm-icon-muted{color:var(--wenpai-ink-3)}</style>';
         }
     }
 

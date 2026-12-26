@@ -26,6 +26,9 @@ trait WP_Domain_Mapping_Admin_Dashboard_Widget_Trait {
 			return;
 		}
 
+		if ( class_exists( 'Wenpai_Admin_Loader', false ) ) {
+			Wenpai_Admin_Loader::enqueue( array( 'full' => false ) );
+		}
 		wp_add_dashboard_widget(
 			'dm_domain_status_widget',
 			__( '当前站点域名绑定', 'wp-domain-mapping' ),
@@ -44,40 +47,40 @@ trait WP_Domain_Mapping_Admin_Dashboard_Widget_Trait {
 		?>
 		<style>
 		.dm-dashboard-widget{padding:0;font-weight:400}
-		.dm-dashboard-widget>div{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #dcdcde}
+		.dm-dashboard-widget>div{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--wenpai-line)}
 		.dm-dashboard-widget>div:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
-		.dm-dashboard-widget h4{margin:0 0 8px;font-size:13px;font-weight:400;color:#1d2327;display:flex;align-items:center;justify-content:space-between}
+		.dm-dashboard-widget h4{margin:0 0 8px;font-size:13px;font-weight:400;color:var(--wenpai-ink);display:flex;align-items:center;justify-content:space-between}
 		.dm-domain-primary{font-size:14px;display:flex;align-items:center;gap:6px;margin:0}
 		.dm-domain-primary a{text-decoration:none}
-		.dm-no-primary{color:#646970;display:flex;align-items:center;gap:6px;margin:0}
+		.dm-no-primary{color:var(--wenpai-ink-3);display:flex;align-items:center;gap:6px;margin:0}
 		.dm-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-		.dm-stat{background:#f6f7f7;padding:10px 8px;border-radius:4px}
-		.dm-stat-value{display:block;font-size:20px;font-weight:400;font-variant-numeric:tabular-nums;color:#1d2327;line-height:1.2}
-		.dm-stat-label{display:block;font-size:12px;color:#646970;margin-top:4px}
+		.dm-stat{background:var(--wenpai-surface-soft);padding:10px 8px;border-radius:4px}
+		.dm-stat-value{display:block;font-size:20px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--wenpai-ink);line-height:1.2}
+		.dm-stat-label{display:block;font-size:12px;color:var(--wenpai-ink-3);margin-top:4px}
 		.dm-domains-list ul,.dm-activity-list{margin:0;padding:0;list-style:none}
 		.dm-domains-list li{padding:4px 0;display:flex;align-items:center;gap:6px}
 		.dm-domains-list a{text-decoration:none}
-		.dm-badge-primary{background:#f0f6fc;color:#2271b1;font-size:11px;padding:2px 6px;border-radius:3px;margin-left:auto}
+		.dm-badge-primary{background:var(--wenpai-accent-soft);color:var(--wenpai-accent);font-size:11px;padding:2px 6px;border-radius:3px;margin-left:auto}
 		.dm-health-status{position:relative}
 		.dm-refresh-health{padding:2px 4px;min-height:24px;line-height:1}
-		.dm-health-good,.dm-ssl-ok{color:#00a32a;display:inline-flex;align-items:center;gap:4px;margin:0}
-		.dm-ssl-bad{color:#d63638}
-		.dm-health-issues{background:#fcf0f1;border:1px solid #f0c4c6;border-radius:4px;padding:8px 10px}
+		.dm-health-good,.dm-ssl-ok{color:var(--wenpai-ok);display:inline-flex;align-items:center;gap:4px;margin:0}
+		.dm-ssl-bad{color:var(--wenpai-bad)}
+		.dm-health-issues{background:var(--wenpai-bad-soft);border:1px solid var(--wenpai-line);border-radius:4px;padding:8px 10px}
 		.dm-issue-item{margin-bottom:4px;font-size:12px}
 		.dm-issue-item:last-child{margin-bottom:0}
-		.dm-issue-list{color:#d63638}
-		.dm-last-check{margin:6px 0 0;font-size:12px;color:#646970}
-		.dm-activity-list li{padding:5px 0;border-bottom:1px solid #f0f0f1;font-size:12px}
+		.dm-issue-list{color:var(--wenpai-bad)}
+		.dm-last-check{margin:6px 0 0;font-size:12px;color:var(--wenpai-ink-3)}
+		.dm-activity-list li{padding:5px 0;border-bottom:1px solid var(--wenpai-line-soft);font-size:12px}
 		.dm-activity-list li:last-child{border-bottom:none;padding-bottom:0}
-		.dm-activity-action{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:400;margin-right:4px;background:#f0f0f1;color:#1d2327}
-		.dm-activity-domain{font-weight:400;color:#1d2327}
-		.dm-activity-meta{display:block;color:#646970;margin-top:2px}
+		.dm-activity-action{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:400;margin-right:4px;background:var(--wenpai-surface-soft);color:var(--wenpai-ink)}
+		.dm-activity-domain{font-weight:400;color:var(--wenpai-ink)}
+		.dm-activity-meta{display:block;color:var(--wenpai-ink-3);margin-top:2px}
 		.dm-quick-actions{display:flex;gap:8px}
 		.dm-quick-actions .button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 		.dm-loading{opacity:.6;pointer-events:none}
 		</style>
 
-		<div class="dm-dashboard-widget">
+		<div class="dm-dashboard-widget wenpai-embed">
 			<div class="dm-primary-domain">
 				<h4><?php esc_html_e( '主域名', 'wp-domain-mapping' ); ?></h4>
 				<?php

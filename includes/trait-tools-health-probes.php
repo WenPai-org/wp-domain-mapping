@@ -284,7 +284,7 @@ trait WP_Domain_Mapping_Tools_Health_Probes_Trait {
      * Test cron execution (only for debugging)
      */
     public function test_cron_execution() {
-        if ( ! isset( $_GET['dm_test_cron'] ) || ! current_user_can( 'manage_network' ) ) {
+        if ( ! isset( $_GET['dm_test_cron'] ) || ! current_user_can( 'manage_network_options' ) ) {
             return;
         }
 

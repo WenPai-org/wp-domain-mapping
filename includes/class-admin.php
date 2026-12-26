@@ -151,7 +151,7 @@ class WP_Domain_Mapping_Admin {
             $settings_parent,
             __( '文派多站点域名绑定', 'wp-domain-mapping' ),
             __( '域名', 'wp-domain-mapping' ),
-            'manage_network',
+            'manage_network_options',
             'domain-mapping',
             array( $this, 'render_admin_page' )
         );
@@ -164,7 +164,7 @@ class WP_Domain_Mapping_Admin {
             'domains'                 => 'render_domains_admin',
             'domain-mapping-v3-tools' => 'render_v3_redirect',
         ) as $legacy_slug => $cb ) {
-            $legacy_hook = add_submenu_page( null, __( '域名映射', 'wp-domain-mapping' ), '', 'manage_network', $legacy_slug, array( $this, $cb ) );
+            $legacy_hook = add_submenu_page( null, __( '域名映射', 'wp-domain-mapping' ), '', 'manage_network_options', $legacy_slug, array( $this, $cb ) );
             if ( is_string( $legacy_hook ) && '' !== $legacy_hook ) {
                 $this->page_hooks[] = $legacy_hook;
             }
@@ -207,6 +207,10 @@ class WP_Domain_Mapping_Admin {
     }
 
     public function enqueue_admin_assets( $hook ) {
+        if ( ( 'index.php' === $hook || 'sites.php' === $hook ) && class_exists( 'Wenpai_Admin_Loader', false ) ) {
+            Wenpai_Admin_Loader::enqueue( array( 'full' => false ) );
+            return;
+        }
         // Only load on our admin pages (supports native and Hub "主控" parent menus).
         if ( ! $this->is_plugin_admin_screen( $hook ) ) {
             return;

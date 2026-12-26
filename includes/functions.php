@@ -163,7 +163,7 @@ function dm_idn_warning() {
  * @return bool True if user is a site admin.
  */
 function dm_is_site_admin() {
-	return current_user_can( 'manage_network' );
+	return current_user_can( 'manage_network_options' ) || ( function_exists( 'is_super_admin' ) && is_super_admin() );
 }
 
 /**
@@ -244,9 +244,16 @@ function dm_detect_server_ip() {
 	$server_ip = isset( $_SERVER['SERVER_ADDR'] ) ? sanitize_text_field( (string) wp_unslash( $_SERVER['SERVER_ADDR'] ) ) : '';
 	if ( '' === $server_ip && ! empty( $_SERVER['SERVER_NAME'] ) && function_exists( 'gethostbyname' ) ) {
 		$server_name = sanitize_text_field( (string) wp_unslash( $_SERVER['SERVER_NAME'] ) );
-		$resolved    = gethostbyname( $server_name );
-		if ( $resolved !== $server_name ) {
-			$server_ip = $resolved;
+		$cache_key   = 'dm_detected_ip_' . md5( $server_name );
+		$cached_ip   = function_exists( 'get_site_transient' ) ? get_site_transient( $cache_key ) : false;
+		if ( is_string( $cached_ip ) ) {
+			$server_ip = $cached_ip;
+		} else {
+			$resolved  = gethostbyname( $server_name );
+			$server_ip = ( $resolved !== $server_name && false !== filter_var( $resolved, FILTER_VALIDATE_IP ) ) ? $resolved : '';
+			if ( function_exists( 'set_site_transient' ) ) {
+				set_site_transient( $cache_key, $server_ip, 3600 );
+			}
 		}
 	}
 	return ( '' !== $server_ip && false !== filter_var( $server_ip, FILTER_VALIDATE_IP ) ) ? $server_ip : '';
@@ -304,7 +311,7 @@ function dm_check_cookie_domain_status() {
 	if ( ! $result['wp_config_has_definition'] ) {
 		$result['is_optimal'] = true;
 		$result['message']    = ( $result['runtime_defined'] && $result['is_mapped_request'] )
-			? __( 'wp-config.php 未硬编码（推荐），当前由域名映射动态接管', 'wp-domain-mapping' )
+			? __( 'wp-config.php 未硬编码，当前由域名映射动态接管', 'wp-domain-mapping' )
 			: __( 'wp-config.php 未硬编码（兼容多域名登录）', 'wp-domain-mapping' );
 	} else {
 		$result['has_warning'] = true;

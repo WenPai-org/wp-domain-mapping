@@ -220,7 +220,7 @@ $_GET = array( 'page' => 'domain-mapping', 'tab' => 'dns-health', 'section' => '
 ob_start();
 $console->render_page( 'dns-health' );
 $html_dns = (string) ob_get_clean();
-$assert( false !== strpos( $html_dns, 'CNAME 方式（推荐）' ) && false !== strpos( $html_dns, 'edge.wpmultisite.cn' ), 'Tab 2 dns renders CNAME guide with configured dm_cname' );
+$assert( false !== strpos( $html_dns, 'CNAME 方式' ) && false !== strpos( $html_dns, 'edge.wpmultisite.cn' ), 'Tab 2 dns renders CNAME guide with configured dm_cname' );
 $assert( false !== strpos( $html_dns, '203.0.113.55' ) && false !== strpos( $html_dns, 'dm-copy-btn' ), 'Tab 2 dns auto-detects server IP and provides one-click copy buttons' );
 $assert( false !== strpos( $html_dns, '常见解析注意事项' ), 'Tab 2 dns renders Chinese DNS notes' );
 

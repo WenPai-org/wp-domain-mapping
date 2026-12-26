@@ -50,6 +50,7 @@ $assert( is_object( $GLOBALS['current_blog'] ) && 2 === (int) $GLOBALS['current_
 $assert( 'shop.oldbrand.net' === ( $GLOBALS['dm_domain']['original'] ?? '' ), 'sunrise.php records original blog domain in $GLOBALS[dm_domain]' );
 
 require_once dirname( __DIR__ ) . '/wp-domain-mapping.php';
+do_action( 'plugins_loaded' );
 
 $main_src = (string) file_get_contents( dirname( __DIR__ ) . '/wp-domain-mapping.php' );
 $assert( '3.0.0' === WP_DOMAIN_MAPPING_VERSION, 'WP_DOMAIN_MAPPING_VERSION updated to 3.0.0' );

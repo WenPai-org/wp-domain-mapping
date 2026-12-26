@@ -2,8 +2,9 @@
 /**
  * Allowlisted WenPai plugin package resolver and in-place WordPress installer.
  *
- * Queries `updates.wenpai.net/api/v1/plugins/{slug}` strictly on demand (with
- * transient caching and offline-mode guard) and installs verified HTTPS ZIP
+ * Queries `updates.wenpai.net/api/v1/catalog?slugs=...` (with clean fallback to
+ * per-slug `updates.wenpai.net/api/v1/plugins/{slug}`) strictly on demand, with
+ * transient caching and offline-mode guard, and installs verified HTTPS ZIP
  * packages through WordPress core `Plugin_Upgrader`.
  *
  * @package WenPai\PluginCore\Ecosystem
@@ -21,8 +22,10 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
  */
 final class PackageInstaller {
 
-	const BRIDGE_API_PREFIX = 'https://updates.wenpai.net/api/v1/plugins/';
-	const CATALOG_TRANSIENT = 'wenpai_wpb_catalog_v1';
+	const BRIDGE_CATALOG_URL = 'https://updates.wenpai.net/api/v1/catalog';
+	const BRIDGE_API_PREFIX  = 'https://updates.wenpai.net/api/v1/plugins/';
+	const CATALOG_TRANSIENT  = 'wenpai_wpb_catalog_v1';
+	const HTTP_USER_AGENT    = 'WenPai-Plugin-Core/0.4.5';
 
 	/**
 	 * Allowed HTTPS hosts for one-click package downloads.
@@ -152,8 +155,13 @@ final class PackageInstaller {
 		$resp = wp_remote_get(
 			self::BRIDGE_API_PREFIX . rawurlencode( $clean ),
 			array(
-				'timeout'   => 5,
-				'sslverify' => true,
+				'timeout'    => 5,
+				'sslverify'  => true,
+				'user-agent' => self::HTTP_USER_AGENT,
+				'headers'    => array(
+					'Accept'     => 'application/json',
+					'User-Agent' => self::HTTP_USER_AGENT,
+				),
 			)
 		);
 		if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
@@ -171,33 +179,113 @@ final class PackageInstaller {
 	}
 
 	/**
-	 * Fetches compact release metadata for all catalog slugs in parallel (cached 30 minutes).
+	 * Fetches compact release metadata for catalog slugs via single batch request (cached 30 minutes),
+	 * with clean fallback to per-slug `/api/v1/plugins/{slug}` queries.
 	 *
 	 * Only invoked when an administrator explicitly opens `plugin-install.php?tab=wenpai`.
 	 *
-	 * @param string[] $slugs Catalog slugs.
+	 * @param string[] $slugs         Catalog slugs.
+	 * @param bool     $force_refresh Bypass site transient cache when true.
 	 * @return array<string, array<string, mixed>>
 	 */
-	public static function fetch_catalog_metadata( array $slugs ): array {
+	public static function fetch_catalog_metadata( array $slugs, bool $force_refresh = false ): array {
 		if ( self::is_offline_mode() || empty( $slugs ) ) {
 			return array();
 		}
-		if ( function_exists( 'get_site_transient' ) ) {
+
+		$clean_slugs = array();
+		foreach ( $slugs as $slug ) {
+			$clean = self::clean_slug( (string) $slug );
+			if ( '' !== $clean && ! in_array( $clean, $clean_slugs, true ) ) {
+				$clean_slugs[] = $clean;
+			}
+		}
+		if ( empty( $clean_slugs ) ) {
+			return array();
+		}
+
+		if ( ! $force_refresh && function_exists( 'get_site_transient' ) ) {
 			$cached = get_site_transient( self::CATALOG_TRANSIENT );
 			if ( is_array( $cached ) ) {
 				return $cached;
 			}
 		}
 
+		$result = self::fetch_catalog_batch( $clean_slugs );
+		if ( null === $result ) {
+			$result = self::fetch_catalog_per_slug( $clean_slugs );
+		}
+
+		if ( function_exists( 'set_site_transient' ) ) {
+			set_site_transient( self::CATALOG_TRANSIENT, $result, ! empty( $result ) ? 1800 : 300 );
+		}
+		return $result;
+	}
+
+	/**
+	 * Queries the single-request batch catalog endpoint `/api/v1/catalog?slugs=...`.
+	 *
+	 * Returns null on transport/HTTP/schema failure so callers can fall back to per-slug lookups.
+	 *
+	 * @param string[] $clean_slugs Pre-sanitized non-empty unique plugin slugs.
+	 * @return array<string, array<string, mixed>>|null
+	 */
+	private static function fetch_catalog_batch( array $clean_slugs ): ?array {
+		if ( ! function_exists( 'wp_remote_get' ) ) {
+			return null;
+		}
+		$url  = self::BRIDGE_CATALOG_URL . '?slugs=' . rawurlencode( implode( ',', $clean_slugs ) );
+		$resp = wp_remote_get(
+			$url,
+			array(
+				'timeout'    => 5,
+				'sslverify'  => true,
+				'user-agent' => self::HTTP_USER_AGENT,
+				'headers'    => array(
+					'Accept'     => 'application/json',
+					'User-Agent' => self::HTTP_USER_AGENT,
+				),
+			)
+		);
+		if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
+			return null;
+		}
+		$decoded = json_decode( (string) wp_remote_retrieve_body( $resp ), true );
+		if ( ! is_array( $decoded ) || ! isset( $decoded['plugins'] ) || ! is_array( $decoded['plugins'] ) ) {
+			return null;
+		}
+		$map = array();
+		foreach ( $decoded['plugins'] as $item ) {
+			if ( ! is_array( $item ) || empty( $item['slug'] ) ) {
+				continue;
+			}
+			$item_slug = self::clean_slug( (string) $item['slug'] );
+			if ( '' === $item_slug ) {
+				continue;
+			}
+			$map[ $item_slug ] = self::compact_release_entry( $item );
+		}
+		return $map;
+	}
+
+	/**
+	 * Fallback per-slug fetcher querying `/api/v1/plugins/{slug}` in parallel when available.
+	 *
+	 * @param string[] $clean_slugs Pre-sanitized non-empty unique plugin slugs.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function fetch_catalog_per_slug( array $clean_slugs ): array {
 		$result = array();
-		if ( class_exists( '\\WpOrg\\Requests\\Requests' ) ) {
+		if ( class_exists( '\WpOrg\Requests\Requests' ) ) {
 			$requests = array();
-			foreach ( $slugs as $slug ) {
-				$clean              = self::clean_slug( (string) $slug );
+			foreach ( $clean_slugs as $clean ) {
 				$requests[ $clean ] = array(
 					'url'     => self::BRIDGE_API_PREFIX . rawurlencode( $clean ),
 					'type'    => 'GET',
-					'headers' => array( 'Accept' => 'application/json' ),
+					'headers' => array(
+						'Accept'     => 'application/json',
+						'User-Agent' => self::HTTP_USER_AGENT,
+					),
 				);
 			}
 			try {
@@ -220,11 +308,33 @@ final class PackageInstaller {
 			} catch ( \Throwable $e ) {
 				$result = array();
 			}
+			return $result;
 		}
 
-		if ( function_exists( 'set_site_transient' ) ) {
-			set_site_transient( self::CATALOG_TRANSIENT, $result, ! empty( $result ) ? 1800 : 300 );
+		if ( function_exists( 'wp_remote_get' ) ) {
+			foreach ( $clean_slugs as $clean ) {
+				$resp = wp_remote_get(
+					self::BRIDGE_API_PREFIX . rawurlencode( $clean ),
+					array(
+						'timeout'    => 3.5,
+						'sslverify'  => true,
+						'user-agent' => self::HTTP_USER_AGENT,
+						'headers'    => array(
+							'Accept'     => 'application/json',
+							'User-Agent' => self::HTTP_USER_AGENT,
+						),
+					)
+				);
+				if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
+					continue;
+				}
+				$decoded = json_decode( (string) wp_remote_retrieve_body( $resp ), true );
+				if ( is_array( $decoded ) ) {
+					$result[ $clean ] = self::compact_release_entry( $decoded );
+				}
+			}
 		}
+
 		return $result;
 	}
 
@@ -260,13 +370,13 @@ final class PackageInstaller {
 			);
 		}
 
-		if ( ! class_exists( '\\Plugin_Upgrader', false ) && defined( 'ABSPATH' ) ) {
+		if ( ! class_exists( '\Plugin_Upgrader', false ) && defined( 'ABSPATH' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/misc.php';
 			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
-		if ( ! class_exists( '\\Plugin_Upgrader', false ) || ! class_exists( '\\Automatic_Upgrader_Skin', false ) ) {
+		if ( ! class_exists( '\Plugin_Upgrader', false ) || ! class_exists( '\Automatic_Upgrader_Skin', false ) ) {
 			return array(
 				'ok'      => false,
 				'message' => 'WordPress 安装器当前不可用。',
@@ -297,6 +407,30 @@ final class PackageInstaller {
 	}
 
 	/**
+	 * Sanitizes remote plugin banners, preserving only valid HTTPS `low` and `high` URLs.
+	 *
+	 * @param mixed $raw Raw banners value from remote bridge payload.
+	 * @return array<string, string>
+	 */
+	public static function sanitize_banners( $raw ): array {
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$banners = array();
+		foreach ( array( 'low', 'high' ) as $k ) {
+			if ( empty( $raw[ $k ] ) || ! is_string( $raw[ $k ] ) ) {
+				continue;
+			}
+			$url   = trim( $raw[ $k ] );
+			$parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( $url ) : parse_url( $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Offline unit test fallback.
+			if ( is_array( $parts ) && 'https' === strtolower( (string) ( $parts['scheme'] ?? '' ) ) && ! empty( $parts['host'] ) ) {
+				$banners[ $k ] = $url;
+			}
+		}
+		return $banners;
+	}
+
+	/**
 	 * Extracts only the fields needed for native WordPress plugin cards.
 	 *
 	 * @param array<string, mixed> $decoded Decoded remote bridge payload.
@@ -312,6 +446,10 @@ final class PackageInstaller {
 				}
 			}
 		}
+		$author_profile = ! empty( $decoded['author_profile'] )
+			? (string) $decoded['author_profile']
+			: ( ! empty( $decoded['author_uri'] ) ? (string) $decoded['author_uri'] : '' );
+
 		return array(
 			'version'        => isset( $decoded['version'] ) ? (string) $decoded['version'] : '',
 			'download_link'  => self::is_allowed_package_url( $dl ) ? $dl : '',
@@ -320,8 +458,9 @@ final class PackageInstaller {
 			'tested'         => isset( $decoded['tested'] ) ? (string) $decoded['tested'] : '',
 			'requires_php'   => isset( $decoded['requires_php'] ) ? (string) $decoded['requires_php'] : '',
 			'author'         => isset( $decoded['author'] ) ? (string) $decoded['author'] : '',
-			'author_profile' => isset( $decoded['author_profile'] ) ? (string) $decoded['author_profile'] : '',
+			'author_profile' => $author_profile,
 			'icons'          => $icons,
+			'banners'        => self::sanitize_banners( $decoded['banners'] ?? array() ),
 		);
 	}
 }

@@ -47,9 +47,6 @@ require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-domain-checker.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-dual-host.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-v3-cross-domain-sso.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-url-rewriter.php';
-require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-admin-shell-console.php';
-require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-v3-network-admin.php';
-require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-abilities.php';
 // Dual-kernel WenPai Admin UI & Plugin Core.
 if ( file_exists( WP_DOMAIN_MAPPING_DIR_PATH . 'lib/wenpai-admin-ui/php/load.php' ) ) {
 	require_once WP_DOMAIN_MAPPING_DIR_PATH . 'lib/wenpai-admin-ui/php/load.php';
@@ -57,6 +54,9 @@ if ( file_exists( WP_DOMAIN_MAPPING_DIR_PATH . 'lib/wenpai-admin-ui/php/load.php
 if ( file_exists( WP_DOMAIN_MAPPING_DIR_PATH . 'lib/wenpai-admin-ui/core/load.php' ) ) {
 	require_once WP_DOMAIN_MAPPING_DIR_PATH . 'lib/wenpai-admin-ui/core/load.php';
 }
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-admin-shell-console.php';
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-v3-network-admin.php';
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-abilities.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-dashboard-widgets.php';
 
 
@@ -211,4 +211,10 @@ class WP_Domain_Mapping {
 function wp_domain_mapping_init() {
 	return WP_Domain_Mapping::get_instance();
 }
-wp_domain_mapping_init();
+if ( function_exists( 'did_action' ) && did_action( 'plugins_loaded' ) ) {
+	wp_domain_mapping_init();
+} elseif ( function_exists( 'add_action' ) ) {
+	add_action( 'plugins_loaded', 'wp_domain_mapping_init', 10 );
+} else {
+	wp_domain_mapping_init();
+}

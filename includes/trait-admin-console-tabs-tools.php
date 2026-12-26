@@ -130,7 +130,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait {
 		if ( empty( $snap_rows ) ) {
 			Wenpai_Admin_UI::empty_state( array(
 				'icon' => 'refresh',
-				'text' => __( '暂无改写快照', 'wp-domain-mapping' ),
+				'text' => __( '还没有改写快照', 'wp-domain-mapping' ),
 				'meta' => __( '执行批量域名改写后，系统会自动保留快照，可随时恢复快照。', 'wp-domain-mapping' ),
 			) );
 		} else {

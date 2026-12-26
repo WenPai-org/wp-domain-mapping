@@ -160,7 +160,7 @@ if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
 		$dns_rows = array();
 		if ( '' !== $cname ) {
 			$cname_copy = '<div class="dm-copy-cell"><code>' . esc_html( $cname ) . '</code><button type="button" class="btn btn-ghost dm-copy-btn" data-copy="' . esc_attr( $cname ) . '">' . esc_html__( '复制', 'wp-domain-mapping' ) . '</button></div>';
-			$dns_rows[] = array( 'type' => 'CNAME（推荐）', 'value' => array( 'html' => $cname_copy ) );
+			$dns_rows[] = array( 'type' => 'CNAME', 'value' => array( 'html' => $cname_copy ) );
 		}
 		if ( '' !== $ipaddress ) {
 			$ip_copy    = '<div class="dm-copy-cell"><code>' . esc_html( $ipaddress ) . '</code><button type="button" class="btn btn-ghost dm-copy-btn" data-copy="' . esc_attr( $ipaddress ) . '">' . esc_html__( '复制', 'wp-domain-mapping' ) . '</button></div>';

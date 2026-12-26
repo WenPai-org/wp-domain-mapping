@@ -59,12 +59,17 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 			);
 		}
 
-		$progress = get_site_option( 'dm_health_check_progress', false );
-		$rows     = array();
+		$health_bids = array();
+		foreach ( $domains as $item ) {
+			$health_bids[] = (int) ( $item->blog_id ?? 0 );
+		}
+		$health_site_names = $this->get_cached_site_names( $health_bids );
+		$progress          = get_site_option( 'dm_health_check_progress', false );
+		$rows              = array();
 		foreach ( $domains as $item ) {
 			$bid   = (int) $item->blog_id;
 			$dom   = (string) $item->domain;
-			$sname = function_exists( 'get_blog_option' ) ? (string) get_blog_option( $bid, 'blogname', '' ) : '';
+			$sname = (string) ( $health_site_names[ $bid ] ?? '' );
 			$res   = dm_get_health_result( $dom );
 
 			if ( ! is_array( $res ) ) {
@@ -164,7 +169,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		if ( empty( $rows ) ) {
 			Wenpai_Admin_UI::empty_state( array(
 				'icon' => 'shield-check',
-				'text' => __( '暂无待检测域名', 'wp-domain-mapping' ),
+				'text' => __( '还没有待检测域名', 'wp-domain-mapping' ),
 				'meta' => __( '在「域名」中绑定独立域名后，即可在此执行 DNS、SSL 与 HTTP 健康检查。', 'wp-domain-mapping' ),
 			) );
 		} else {
@@ -218,7 +223,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		echo $this->switch_row_html( 'dm-hc-enabled', 'health_check_enabled', __( '开启自动定时健康巡检', 'wp-domain-mapping' ), $enabled, __( '按计划在后台分批检测全部映射域名的 DNS、SSL 与 HTTP 可达性。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<div class="dm-when-group" data-wenpai-when="#dm-hc-enabled"' . ( $enabled ? '' : ' hidden inert' ) . '>';
 		$interval_sel = '<select id="dm-hc-interval" name="health_check_interval" class="dm-row-input">'
-			. '<option value="daily"' . selected( $interval, 'daily', false ) . '>' . esc_html__( '每天一次（推荐）', 'wp-domain-mapping' ) . '</option>'
+			. '<option value="daily"' . selected( $interval, 'daily', false ) . '>' . esc_html__( '每天一次', 'wp-domain-mapping' ) . '</option>'
 			. '<option value="twicedaily"' . selected( $interval, 'twicedaily', false ) . '>' . esc_html__( '每 12 小时一次', 'wp-domain-mapping' ) . '</option>'
 			. '<option value="hourly"' . selected( $interval, 'hourly', false ) . '>' . esc_html__( '每小时一次', 'wp-domain-mapping' ) . '</option>'
 			. '</select>';
@@ -264,7 +269,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait {
 		}
 
 		Wenpai_Admin_UI::card_open( array(
-			'title'             => __( 'CNAME 方式（推荐）', 'wp-domain-mapping' ),
+			'title'             => __( 'CNAME 方式', 'wp-domain-mapping' ),
 			'tile'              => false,
 			'head_control_html' => '' !== $dm_cname
 				? '<button type="button" class="btn btn-ghost dm-copy-btn" data-copy="' . esc_attr( $dm_cname ) . '">' . esc_html__( '复制目标', 'wp-domain-mapping' ) . '</button>'

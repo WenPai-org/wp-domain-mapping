@@ -40,7 +40,10 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Help_Telemetry', false ) ) {
 				: 'wenpai_telemetry_opt_in';
 			$endpoint_label = isset( $telemetry['endpoint_label'] ) && '' !== trim( (string) $telemetry['endpoint_label'] )
 				? trim( (string) $telemetry['endpoint_label'] )
-				: 'updates.wenpai.net';
+				: '';
+			if ( '' !== $endpoint_label && preg_match( '/\b(?:updates|license)\.wenpai\.net\b/i', $endpoint_label ) ) {
+				$endpoint_label = '';
+			}
 
 			$slug_part = '' !== $caller_slug ? sanitize_key( $caller_slug ) : sanitize_key( $option_name );
 			$input_id  = isset( $telemetry['id'] ) && '' !== trim( (string) $telemetry['id'] )
@@ -49,15 +52,21 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Help_Telemetry', false ) ) {
 			$title_id  = $input_id . '-title';
 			$desc_id   = $input_id . '-desc';
 
-			$title = isset( $telemetry['title'] ) && '' !== trim( (string) $telemetry['title'] )
+			$title        = isset( $telemetry['title'] ) && '' !== trim( (string) $telemetry['title'] )
 				? (string) $telemetry['title']
 				: '匿名使用情况统计';
-			$desc  = isset( $telemetry['desc'] ) && '' !== trim( (string) $telemetry['desc'] )
+			$default_desc = '匿名统计版本与功能开关，不采集域名、邮箱、文章或密钥。';
+			$raw_desc     = isset( $telemetry['desc'] ) && '' !== trim( (string) $telemetry['desc'] )
 				? (string) $telemetry['desc']
-				: sprintf(
-					'默认关闭，不采集域名、邮箱、文章或密钥，仅每周发送版本与功能开关统计（接收端：%s）。',
-					$endpoint_label
-				);
+				: $default_desc;
+			$desc         = (string) preg_replace(
+				'/（\s*接收端\s*[：:]\s*(?:https?:\/\/)?(?:updates|license)\.wenpai\.net[^）]*）/u',
+				'',
+				$raw_desc
+			);
+			if ( '' === trim( $desc ) || preg_match( '/\b(?:updates|license)\.wenpai\.net\b/i', $desc ) ) {
+				$desc = $default_desc;
+			}
 
 			$nonce       = isset( $telemetry['nonce'] ) ? trim( (string) $telemetry['nonce'] ) : '';
 			$nonce_name  = isset( $telemetry['nonce_name'] ) && '' !== trim( (string) $telemetry['nonce_name'] )
@@ -68,7 +77,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Help_Telemetry', false ) ) {
 			$disabled    = ! empty( $telemetry['disabled'] );
 
 			$switch  = '<span class="wenpai-switch">';
-			$switch .= '<input type="hidden" name="' . esc_attr( $option_name ) . '" value="0" />';
+			$switch .= '<input type="hidden" name="' . esc_attr( $option_name ) . '" value="0"' . ( $disabled ? ' disabled="disabled"' : '' ) . ' />';
 			$switch .= '<input type="checkbox" role="switch" class="wenpai-switch__input"'
 				. ' id="' . esc_attr( $input_id ) . '"'
 				. ' name="' . esc_attr( $option_name ) . '"'
@@ -85,7 +94,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Help_Telemetry', false ) ) {
 			$switch .= '<span class="wenpai-switch__track" aria-hidden="true"></span>';
 			$switch .= '<span class="wenpai-switch__state" aria-hidden="true">'
 				. '<span class="wenpai-switch__on">已开启</span>'
-				. '<span class="wenpai-switch__off">已关闭</span>'
+				. '<span class="wenpai-switch__off">未开启</span>'
 				. '</span>';
 			$switch .= '</span>';
 
@@ -94,7 +103,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Help_Telemetry', false ) ) {
 			if ( '' !== $safe_url ) {
 				$save_label = isset( $telemetry['save_label'] ) && '' !== trim( (string) $telemetry['save_label'] )
 					? (string) $telemetry['save_label']
-					: '保存';
+					: '保存设置';
 				$form       = '<form method="post" action="' . $safe_url . '" class="wenpai-help-telemetry-form">';
 				if ( '' !== $ajax_action ) {
 					$form .= '<input type="hidden" name="action" value="' . esc_attr( $ajax_action ) . '" />';

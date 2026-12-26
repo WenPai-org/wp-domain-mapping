@@ -54,7 +54,7 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'rest_get_status' ),
 				'permission_callback' => static function (): bool {
-					return function_exists( 'current_user_can' ) && current_user_can( 'manage_network' );
+					return function_exists( 'current_user_can' ) && current_user_can( 'manage_network_options' );
 				},
 			)
 		);
@@ -148,7 +148,7 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 			$rl = self::check_rate_limit( self::get_client_ip(), 'sso_query' );
 			if ( is_wp_error( $rl ) ) {
 				if ( function_exists( 'wp_die' ) ) {
-					wp_die( esc_html( $rl->get_error_message() ), '', array( 'response' => 429 ) );
+					wp_die( esc_html__( '单点登录请求过于频繁，请稍后重试。', 'wp-domain-mapping' ), '', array( 'response' => 429 ) );
 				}
 				return;
 			}
@@ -254,6 +254,6 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 	/** Resolves client IP for rate limiting. */
 	private static function get_client_ip(): string {
 		$raw = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( (string) wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		return '' !== $raw ? $raw : '127.0.0.1';
+		return '' !== $raw ? $raw : 'unknown';
 	}
 }

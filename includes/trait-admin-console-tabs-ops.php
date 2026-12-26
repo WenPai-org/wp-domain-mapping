@@ -135,7 +135,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 				: $plugins_url;
 			$right_html  = Wenpai_Admin_UI::pill_html( array( 'text' => __( '已安装', 'wp-domain-mapping' ), 'state' => 'warn' ) );
 			if ( '' !== $act_url ) {
-				$right_html .= Wenpai_Admin_UI::button_html( array( 'label' => __( '立即启用', 'wp-domain-mapping' ), 'variant' => 'ghost', 'size' => 'sm', 'href' => $act_url ) );
+				$right_html .= Wenpai_Admin_UI::button_html( array( 'label' => __( '启用插件', 'wp-domain-mapping' ), 'variant' => 'ghost', 'size' => 'sm', 'href' => $act_url ) );
 			}
 			Wenpai_Admin_UI::row( array(
 				'icon'       => $wpcy_icon,
@@ -148,6 +148,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 				'requires_plugin' => 'wp-china-yes',
 				'feature_title'   => __( '全网白标品牌定制与统一站点诊断汇总', 'wp-domain-mapping' ),
 				'feature_desc'    => __( '启用文派叶子后，自动接管全网插件白标品牌展示与站点健康诊断汇总。', 'wp-domain-mapping' ),
+				'active_desc'     => __( '已接管全网插件白标品牌展示，并同步汇总域名映射诊断条目。', 'wp-domain-mapping' ),
 				'whitelabel'      => $hide_wl,
 			) );
 		}
@@ -286,7 +287,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 			array( 'label' => 'sunrise.php', 'value' => ! empty( $sunrise['ready'] ) ? __( '已就绪', 'wp-domain-mapping' ) : __( '待配置', 'wp-domain-mapping' ) ),
 			array( 'label' => __( '域名映射表', 'wp-domain-mapping' ), 'value' => dm_table_exists( 'domains' ) ? __( '正常', 'wp-domain-mapping' ) : __( '未创建', 'wp-domain-mapping' ) ),
 			array( 'label' => __( '自动健康巡检', 'wp-domain-mapping' ), 'value' => get_site_option( 'dm_health_check_enabled', true ) ? __( '已开启', 'wp-domain-mapping' ) : __( '未开启', 'wp-domain-mapping' ) ),
-			array( 'label' => __( '远程登录同步', 'wp-domain-mapping' ), 'value' => ( 1 === (int) get_site_option( 'dm_remote_login', 0 ) ) ? __( '已启用', 'wp-domain-mapping' ) : __( '未开启（推荐）', 'wp-domain-mapping' ) ),
+			array( 'label' => __( '远程登录同步', 'wp-domain-mapping' ), 'value' => ( 1 === (int) get_site_option( 'dm_remote_login', 0 ) ) ? __( '已启用', 'wp-domain-mapping' ) : __( '未开启', 'wp-domain-mapping' ) ),
 		);
 		$copy_lines = array( 'WP Domain Mapping ' . $ver );
 		foreach ( $diag_items as $di ) {
@@ -304,7 +305,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 			'groups'      => array(
 				array(
 					'title' => __( '常见问题', 'wp-domain-mapping' ),
-					'items' => array(
+					'steps' => array(
 						array( 'title' => __( '为什么未配置 sunrise.php 仍能打开设置页？', 'wp-domain-mapping' ), 'body' => __( "未启用 sunrise.php 时仍可打开后台查看环境自检并预先配置参数；将插件目录中的 sunrise.php 复制到 wp-content/ 并在 wp-config.php 加入 define( 'SUNRISE', 'on' ); 后，域名映射即刻生效。", 'wp-domain-mapping' ) ),
 						array( 'title' => __( '什么是前后台双域路由？', 'wp-domain-mapping' ), 'body' => __( '可将公开访问域名与后台管理域名分离，阻止公开域名直接暴露 wp-login.php，统一走受信任 HTTPS 管理域，并可与文派备案配合实现分站独立备案公示隔离。', 'wp-domain-mapping' ) ),
 						array( 'title' => __( '如何使用 CSV 批量导入与健康巡检？', 'wp-domain-mapping' ), 'body' => __( '在「改写与导入导出 → CSV 导入导出」可导出全网映射或上传标准三列 CSV；在「DNS 与健康 → 域名健康检查」可执行批量检测并配置定时巡检与邮件告警。', 'wp-domain-mapping' ) ),

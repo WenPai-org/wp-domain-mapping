@@ -248,9 +248,11 @@ $assert( ! $flush_found, 'Zero global wp_cache_flush() calls remain in includes/
 $admin                                           = WP_Domain_Mapping_Admin::get_instance();
 $GLOBALS['wpdm_test_state']['current_blog_id']   = 2;
 $GLOBALS['wpdm_test_state']['caps']['manage_network'] = false;
+$GLOBALS['wpdm_test_state']['caps']['manage_network_options'] = false;
 $assert( 2 === $admin->resolve_quick_health_blog_id( 3 ), 'Non-super-admin quick health check is locked to current blog #2 even when requesting blog #3' );
 
 $GLOBALS['wpdm_test_state']['caps']['manage_network'] = true;
+$GLOBALS['wpdm_test_state']['caps']['manage_network_options'] = true;
 $assert( 3 === $admin->resolve_quick_health_blog_id( 3 ), 'Super admin can still run quick health check for requested blog #3' );
 
 /* ==========================================================================

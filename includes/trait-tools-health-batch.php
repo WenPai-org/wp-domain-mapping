@@ -79,7 +79,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
             }
 
             // Check permissions
-            if ( ! current_user_can( 'manage_network' ) ) {
+            if ( ! current_user_can( 'manage_network_options' ) ) {
                 wp_die( __( 'You do not have sufficient permissions to perform this action.', 'wp-domain-mapping' ) );
             }
 
@@ -112,7 +112,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
             }
 
             // Check permissions
-            if ( ! current_user_can( 'manage_network' ) ) {
+            if ( ! current_user_can( 'manage_network_options' ) ) {
                 wp_die( __( 'You do not have sufficient permissions to perform this action.', 'wp-domain-mapping' ) );
             }
 
@@ -152,7 +152,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
      */
     public function ajax_check_domain_health() {
         // Check permissions
-        if ( ! current_user_can( 'manage_network' ) ) {
+        if ( ! current_user_can( 'manage_network_options' ) ) {
             wp_send_json_error( __( 'You do not have sufficient permissions to perform this action.', 'wp-domain-mapping' ) );
         }
 
@@ -209,7 +209,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
      */
     public function ajax_check_domain_health_batch() {
         // Check permissions
-        if ( ! current_user_can( 'manage_network' ) ) {
+        if ( ! current_user_can( 'manage_network_options' ) ) {
             wp_send_json_error( __( 'You do not have sufficient permissions to perform this action.', 'wp-domain-mapping' ) );
         }
 
@@ -241,7 +241,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
      */
     public function ajax_stop_health_check() {
         // Check permissions
-        if ( ! current_user_can( 'manage_network' ) ) {
+        if ( ! current_user_can( 'manage_network_options' ) ) {
             wp_send_json_error( __( 'You do not have sufficient permissions to perform this action.', 'wp-domain-mapping' ) );
         }
 

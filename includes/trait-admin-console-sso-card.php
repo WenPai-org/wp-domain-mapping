@@ -47,7 +47,7 @@ trait WP_Domain_Mapping_Admin_Console_SSO_Card_Trait {
 			'dm-sso-ttl',
 			__( '令牌有效期', 'wp-domain-mapping' ),
 			$ttl_input,
-			__( '单次跨站令牌的有效秒数，范围 60 至 300 秒，过期或消费一次后立即失效。', 'wp-domain-mapping' )
+			__( '单次跨站令牌的有效秒数，范围 60 至 300 秒，过期或消费一次后自动失效。', 'wp-domain-mapping' )
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		echo $this->switch_row_html(
@@ -55,7 +55,7 @@ trait WP_Domain_Mapping_Admin_Console_SSO_Card_Trait {
 			'sso_sync_logout',
 			__( '跨站同步退出', 'wp-domain-mapping' ),
 			! empty( $sso['sync_logout'] ),
-			__( '退出任一站点时立即吊销该账号全部会话令牌，使所有独立域名同步退出登录。', 'wp-domain-mapping' )
+			__( '退出任一站点时同步吊销该账号全部会话令牌，使所有独立域名同步退出登录。', 'wp-domain-mapping' )
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
 		echo $this->switch_row_html(
@@ -131,7 +131,7 @@ trait WP_Domain_Mapping_Admin_Console_SSO_Card_Trait {
 			'rate_limit_per_min'   => isset( $_POST['sso_rate_limit_per_min'] ) ? (int) $_POST['sso_rate_limit_per_min'] : 30,
 		) );
 		$this->flash_notice = is_wp_error( $res )
-			? array( 'level' => 'bad', 'text' => $res->get_error_message() )
+			? array( 'level' => 'bad', 'text' => $this->format_safe_error_notice( $res, __( '保存跨站单点登录配置失败，请检查填写内容后重试。', 'wp-domain-mapping' ) ) )
 			: array( 'level' => 'ok', 'text' => __( '跨站单点登录配置已保存。', 'wp-domain-mapping' ) );
 	}
 }

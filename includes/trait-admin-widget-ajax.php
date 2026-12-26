@@ -109,7 +109,7 @@ trait WP_Domain_Mapping_Admin_Widget_Ajax_Trait {
      */
     public function resolve_quick_health_blog_id( $requested_blog_id = null ) {
         $current_blog_id = (int) get_current_blog_id();
-        if ( current_user_can( 'manage_network' ) && null !== $requested_blog_id ) {
+        if ( current_user_can( 'manage_network_options' ) && null !== $requested_blog_id ) {
             $candidate = absint( $requested_blog_id );
             if ( $candidate > 0 ) {
                 return $candidate;
