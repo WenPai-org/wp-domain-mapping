@@ -120,8 +120,9 @@ class WP_Domain_Mapping_Dual_Host {
 		$blog_id    = max( 1, (int) $blog_id );
 		$admin_host = trim( (string) $admin_host );
 
-		$map = function_exists( 'get_site_option' ) ? get_site_option( self::SITE_ADMIN_HOSTS_OPTION, array() ) : array();
-		$map = is_array( $map ) ? $map : array();
+		$map      = function_exists( 'get_site_option' ) ? get_site_option( self::SITE_ADMIN_HOSTS_OPTION, array() ) : array();
+		$map      = is_array( $map ) ? $map : array();
+		$old_host = isset( $map[ $blog_id ] ) ? strtolower( trim( (string) $map[ $blog_id ] ) ) : '';
 
 		if ( '' === $admin_host ) {
 			unset( $map[ $blog_id ] );
@@ -129,7 +130,7 @@ class WP_Domain_Mapping_Dual_Host {
 			if ( function_exists( 'delete_blog_option' ) ) {
 				delete_blog_option( $blog_id, self::BLOG_ADMIN_HOST_OPTION );
 			}
-			dm_clear_domain_cache( $blog_id );
+			dm_clear_domain_cache( $blog_id, '' !== $old_host ? array( $old_host ) : array() );
 			return '';
 		}
 
@@ -148,7 +149,7 @@ class WP_Domain_Mapping_Dual_Host {
 		if ( function_exists( 'update_blog_option' ) ) {
 			update_blog_option( $blog_id, self::BLOG_ADMIN_HOST_OPTION, $normalized );
 		}
-		dm_clear_domain_cache( $blog_id );
+		dm_clear_domain_cache( $blog_id, array_values( array_filter( array( $old_host, $normalized ) ) ) );
 
 		return $normalized;
 	}
@@ -315,7 +316,7 @@ class WP_Domain_Mapping_Dual_Host {
 
 		if ( '' !== $query ) {
 			parse_str( $query, $qvars );
-			if ( isset( $qvars['dm'] ) || isset( $qvars['rest_route'] ) || ( isset( $qvars['preview'] ) && 'true' === (string) $qvars['preview'] ) || isset( $qvars['customize_changeset_uuid'] ) ) {
+			if ( isset( $qvars['dm'] ) || isset( $qvars['wpdm_sso'] ) || isset( $qvars['wpdm_sso_init'] ) || isset( $qvars['rest_route'] ) || ( isset( $qvars['preview'] ) && 'true' === (string) $qvars['preview'] ) || isset( $qvars['customize_changeset_uuid'] ) ) {
 				return 'exempt';
 			}
 		}

@@ -76,10 +76,17 @@ trait WP_Domain_Mapping_URL_Rewriter_Snapshots_Trait {
 
 			self::write_blog_url_options( $blog_id, (string) $item['home'], (string) $item['siteurl'] );
 
-			if ( isset( $item['mapped_domains'] ) && is_array( $item['mapped_domains'] ) && is_object( $wpdb ) ) {
+			$stale_domains = array( (string) $item['domain'] );
+			if ( isset( $item['mapped_domains'] ) && is_array( $item['mapped_domains'] ) && is_object( $wpdb ) && ( ! function_exists( 'dm_table_exists' ) || dm_table_exists( 'domains' ) ) ) {
+				foreach ( (array) dm_get_domains_by_blog_id( $blog_id ) as $cur_row ) {
+					if ( is_object( $cur_row ) && ! empty( $cur_row->domain ) ) {
+						$stale_domains[] = (string) $cur_row->domain;
+					}
+				}
 				$wpdb->delete( $tables['domains'], array( 'blog_id' => $blog_id ), array( '%d' ) );
 				foreach ( $item['mapped_domains'] as $mrow ) {
 					if ( ! empty( $mrow['domain'] ) ) {
+						$stale_domains[] = (string) $mrow['domain'];
 						$wpdb->insert(
 							$tables['domains'],
 							array(
@@ -93,7 +100,7 @@ trait WP_Domain_Mapping_URL_Rewriter_Snapshots_Trait {
 				}
 			}
 
-			self::flush_site_caches( $blog_id );
+			self::flush_site_caches( $blog_id, $stale_domains );
 			dm_log_action( 'rollback_rewrite', (string) $item['domain'], $blog_id );
 			$restored++;
 		}
@@ -274,11 +281,11 @@ trait WP_Domain_Mapping_URL_Rewriter_Snapshots_Trait {
 	 * @param int $blog_id Blog ID.
 	 * @return void
 	 */
-	private static function flush_site_caches( $blog_id ) {
+	private static function flush_site_caches( $blog_id, array $extra_domains = array() ) {
 		if ( function_exists( 'clean_blog_cache' ) ) {
 			clean_blog_cache( $blog_id );
 		}
-		dm_clear_domain_cache( $blog_id );
+		dm_clear_domain_cache( $blog_id, $extra_domains );
 	}
 
 	/**

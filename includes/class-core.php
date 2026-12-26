@@ -19,32 +19,16 @@ class WP_Domain_Mapping_Core {
 
 	use WP_Domain_Mapping_Core_Remote_Login_Trait;
 
-	/**
-	 * Class instance.
-	 *
-	 * @var WP_Domain_Mapping_Core|null
-	 */
+	/** @var WP_Domain_Mapping_Core|null */
 	private static $instance = null;
 
-	/**
-	 * Whether tables have been verified/created in the current request.
-	 *
-	 * @var bool
-	 */
+	/** @var bool Whether tables have been verified/created in current request. */
 	private static $tables_created = false;
 
-	/**
-	 * Database table names.
-	 *
-	 * @var array<string, string>
-	 */
+	/** @var array<string, string> */
 	private $tables = array();
 
-	/**
-	 * Get class instance.
-	 *
-	 * @return WP_Domain_Mapping_Core
-	 */
+	/** Get class instance. */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -281,14 +265,17 @@ class WP_Domain_Mapping_Core {
 		$url      = $this->domain_mapping_siteurl( false );
 
 		if ( $url && $url != untrailingslashit( $protocol . $current_blog->domain . $current_blog->path ) ) {
-			$redirect = get_site_option( 'dm_301_redirect' ) ? '301' : '302';
+			$redirect    = get_site_option( 'dm_301_redirect' ) ? 301 : 302;
+			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? str_replace( array( "\r", "\n", "\0" ), '', (string) $_SERVER['REQUEST_URI'] ) : '/';
+			$request_uri = '/' . ltrim( $request_uri, "/\\ \t" );
+			$blog_path   = isset( $current_blog->path ) ? (string) $current_blog->path : '/';
 
-			if ( ( defined( 'VHOST' ) && 'yes' != constant( 'VHOST' ) ) ||
-				( defined( 'SUBDOMAIN_INSTALL' ) && false == constant( 'SUBDOMAIN_INSTALL' ) ) ) {
-				$_SERVER['REQUEST_URI'] = str_replace( $current_blog->path, '/', $_SERVER['REQUEST_URI'] );
+			if ( '/' !== $blog_path && 0 === strpos( $request_uri, $blog_path ) && ( ( defined( 'VHOST' ) && 'yes' != constant( 'VHOST' ) ) ||
+				( defined( 'SUBDOMAIN_INSTALL' ) && false == constant( 'SUBDOMAIN_INSTALL' ) ) ) ) {
+				$request_uri = '/' . ltrim( substr( $request_uri, strlen( $blog_path ) ), '/' );
 			}
 
-			wp_redirect( $url . $_SERVER['REQUEST_URI'], $redirect );
+			wp_redirect( untrailingslashit( (string) $url ) . $request_uri, $redirect );
 			exit;
 		}
 	}
@@ -299,24 +286,31 @@ class WP_Domain_Mapping_Core {
 	 * @return void
 	 */
 	public function redirect_admin() {
-		if ( false !== strpos( $_SERVER['REQUEST_URI'], 'wp-admin/admin-ajax.php' ) ) {
+		if ( empty( $_SERVER['REQUEST_URI'] ) || empty( $_SERVER['HTTP_HOST'] ) ) {
 			return;
 		}
+		$raw_uri = str_replace( array( "\r", "\n", "\0" ), '', (string) $_SERVER['REQUEST_URI'] );
+		if ( false !== strpos( $raw_uri, 'wp-admin/admin-ajax.php' ) ) {
+			return;
+		}
+		$req_host = strtolower( rtrim( (string) preg_replace( '/:\d+$/', '', trim( (string) $_SERVER['HTTP_HOST'] ) ), '.' ) );
+		$safe_uri = '/' . ltrim( $raw_uri, "/\\ \t" );
 
 		if ( get_site_option( 'dm_redirect_admin' ) ) {
-			$url = $this->get_original_url( 'siteurl' );
-
-			if ( false === strpos( $url, $_SERVER['HTTP_HOST'] ) ) {
-				wp_redirect( untrailingslashit( $url ) . $_SERVER['REQUEST_URI'] );
+			$url         = (string) $this->get_original_url( 'siteurl' );
+			$target_host = strtolower( rtrim( (string) wp_parse_url( $url, PHP_URL_HOST ), '.' ) );
+			if ( '' !== $target_host && $target_host !== $req_host ) {
+				wp_redirect( untrailingslashit( $url ) . $safe_uri );
 				exit;
 			}
 		} else {
 			global $current_blog;
 			$url         = $this->domain_mapping_siteurl( false );
-			$request_uri = str_replace( $current_blog->path, '/', $_SERVER['REQUEST_URI'] );
-
-			if ( false === strpos( $url, $_SERVER['HTTP_HOST'] ) ) {
-				wp_redirect( str_replace( '//wp-admin', '/wp-admin', trailingslashit( $url ) . $request_uri ) );
+			$target_host = is_string( $url ) ? strtolower( rtrim( (string) wp_parse_url( $url, PHP_URL_HOST ), '.' ) ) : '';
+			$blog_path   = ( is_object( $current_blog ) && isset( $current_blog->path ) ) ? (string) $current_blog->path : '/';
+			$admin_uri   = ( '/' !== $blog_path && 0 === strpos( $safe_uri, $blog_path ) ) ? '/' . ltrim( substr( $safe_uri, strlen( $blog_path ) ), '/' ) : $safe_uri;
+			if ( '' !== $target_host && $target_host !== $req_host ) {
+				wp_redirect( untrailingslashit( (string) $url ) . $admin_uri );
 				exit;
 			}
 		}
@@ -348,11 +342,12 @@ class WP_Domain_Mapping_Core {
 
 		if ( 1 == get_site_option( 'dm_no_primary_domain' ) ) {
 			if ( isset( $_SERVER['HTTP_HOST'] ) ) {
-				$domain = $wpdb->get_var(
+				$req_host = strtolower( rtrim( (string) preg_replace( '/:\d+$/', '', trim( (string) $_SERVER['HTTP_HOST'] ) ), '.' ) );
+				$domain   = $wpdb->get_var(
 					$wpdb->prepare(
 						"SELECT domain FROM {$this->tables['domains']} WHERE blog_id = %d AND domain = %s LIMIT 1",
 						$wpdb->blogid,
-						$_SERVER['HTTP_HOST']
+						$req_host
 					)
 				);
 
@@ -400,24 +395,20 @@ class WP_Domain_Mapping_Core {
 	 */
 	public function get_original_url( $url_type, $blog_id = 0 ) {
 		global $wpdb;
-		$id = $blog_id ? $blog_id : $wpdb->blogid;
+		$id  = $blog_id ? $blog_id : $wpdb->blogid;
+		$key = $id . '|' . (string) $url_type;
 		static $orig_urls = array();
-
-		if ( ! isset( $orig_urls[ $id ] ) ) {
+		if ( ! isset( $orig_urls[ $key ] ) ) {
 			if ( defined( 'DOMAIN_MAPPING' ) ) {
 				remove_filter( 'pre_option_' . $url_type, array( $this, 'domain_mapping_siteurl' ) );
 			}
-
-			$orig_url         = 0 == $blog_id ? get_option( $url_type ) : get_blog_option( $blog_id, $url_type );
-			$orig_url         = is_ssl() ? str_replace( 'http://', 'https://', $orig_url ) : str_replace( 'https://', 'http://', $orig_url );
-			$orig_urls[ $id ] = $orig_url;
-
+			$orig_url          = 0 == $blog_id ? (string) get_option( $url_type ) : (string) get_blog_option( $blog_id, $url_type );
+			$orig_urls[ $key ] = is_ssl() ? str_replace( 'http://', 'https://', $orig_url ) : str_replace( 'https://', 'http://', $orig_url );
 			if ( defined( 'DOMAIN_MAPPING' ) ) {
 				add_filter( 'pre_option_' . $url_type, array( $this, 'domain_mapping_siteurl' ) );
 			}
 		}
-
-		return $orig_urls[ $id ];
+		return $orig_urls[ $key ];
 	}
 
 	/**
@@ -468,7 +459,8 @@ class WP_Domain_Mapping_Core {
 	 * @return string The mapped URL.
 	 */
 	public function domain_mapping_plugins_uri( $full_url, $path = null, $plugin = null ) {
-		return get_option( 'siteurl' ) . substr( $full_url, stripos( $full_url, PLUGINDIR ) - 1 );
+		$pos = defined( 'PLUGINDIR' ) ? stripos( (string) $full_url, PLUGINDIR ) : false;
+		return ( false !== $pos && $pos > 0 ) ? get_option( 'siteurl' ) . substr( (string) $full_url, $pos - 1 ) : $full_url;
 	}
 
 	/**

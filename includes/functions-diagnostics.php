@@ -337,8 +337,10 @@ function dm_validate_domain_with_errors( $domain ) {
 	}
 
 	if ( count( $parts ) >= 2 ) {
-		$tld = end( $parts );
-		if ( strlen( $tld ) < 2 || ! preg_match( '/^[a-zA-Z]+$/', $tld ) ) {
+		$tld       = (string) end( $parts );
+		$valid_tld = ( strlen( $tld ) >= 2 && preg_match( '/^[a-zA-Z]{2,63}$/', $tld ) )
+			|| ( 0 === stripos( $tld, 'xn--' ) && strlen( $tld ) >= 6 && preg_match( '/^xn--[a-zA-Z0-9-]{2,59}$/', $tld ) );
+		if ( ! $valid_tld ) {
 			$errors[] = __( 'Invalid top-level domain (TLD)', 'wp-domain-mapping' );
 		}
 	}

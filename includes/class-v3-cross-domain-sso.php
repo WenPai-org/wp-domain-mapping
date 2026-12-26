@@ -158,6 +158,9 @@ class WPDM_V3_Cross_Domain_SSO {
 		if ( function_exists( 'update_site_option' ) ) {
 			update_site_option( self::OPTION_KEY, $clean );
 		}
+		if ( function_exists( 'wp_cache_delete' ) ) {
+			wp_cache_delete( 'dm_sso_cookie_cfg', 'domain_mapping' );
+		}
 		return $clean;
 	}
 
@@ -165,6 +168,20 @@ class WPDM_V3_Cross_Domain_SSO {
 	public static function is_enabled(): bool {
 		$settings = self::get_settings();
 		return ! empty( $settings['enabled'] );
+	}
+
+	/** Resolves shared cookie domain (`.root`) only when enabled and host matches root on a dot boundary. */
+	public static function resolve_cookie_domain( string $host, ?array $settings = null ): string {
+		$cfg  = null !== $settings ? self::sanitize_settings( $settings ) : self::get_settings();
+		$root = (string) ( $cfg['shared_cookie_domain'] ?? '' );
+		$host = strtolower( rtrim( trim( $host ), '.' ) );
+		if ( empty( $cfg['enabled'] ) || '' === $root || '' === $host ) {
+			return '';
+		}
+		if ( $host === $root || ( strlen( $host ) > strlen( $root ) + 1 && '.' . $root === substr( $host, -( strlen( $root ) + 1 ) ) ) ) {
+			return '.' . $root;
+		}
+		return '';
 	}
 
 	/** Derives per-network HMAC signing secret from wp_salt('auth') + network key. */
@@ -378,8 +395,14 @@ class WPDM_V3_Cross_Domain_SSO {
 		$rec_blog_id  = (int) ( $record['target_blog_id'] ?? 0 );
 		$rec_user_id  = (int) ( $record['user_id'] ?? 0 );
 		$rec_redirect = (string) ( $record['redirect_to'] ?? '' );
-		if ( $rec_user_id <= 0 || $rec_blog_id !== $token_blog_id || ! self::is_allowed_redirect_url( $rec_redirect, $rec_blog_id ) ) {
+		if ( $rec_user_id <= 0 || $rec_blog_id !== $token_blog_id || ! self::is_allowed_blog( $rec_blog_id ) || ! self::is_allowed_redirect_url( $rec_redirect, $rec_blog_id ) ) {
 			return new WP_Error( 'dm_sso_invalid_token', __( '单点登录令牌载荷无效。', 'wp-domain-mapping' ), array( 'status' => 403 ) );
+		}
+		if ( function_exists( 'get_userdata' ) ) {
+			$user_obj = get_userdata( $rec_user_id );
+			if ( ! $user_obj || ( function_exists( 'is_user_spammy' ) && is_user_spammy( $user_obj ) ) ) {
+				return new WP_Error( 'dm_sso_invalid_user', __( '目标账号不存在或状态异常。', 'wp-domain-mapping' ), array( 'status' => 403 ) );
+			}
 		}
 
 		return array(
@@ -428,8 +451,11 @@ class WPDM_V3_Cross_Domain_SSO {
 		if ( '' === $base ) {
 			return '';
 		}
-		return function_exists( 'add_query_arg' )
-			? (string) add_query_arg( self::QUERY_TOKEN, $signed_token, $base )
-			: $base . ( false === strpos( $base, '?' ) ? '?' : '&' ) . self::QUERY_TOKEN . '=' . rawurlencode( $signed_token );
+		if ( function_exists( 'add_query_arg' ) ) {
+			return (string) add_query_arg( self::QUERY_TOKEN, $signed_token, $base );
+		}
+		$parts = explode( '#', $base, 2 );
+		$frag  = isset( $parts[1] ) ? '#' . $parts[1] : '';
+		return $parts[0] . ( false === strpos( $parts[0], '?' ) ? '?' : '&' ) . self::QUERY_TOKEN . '=' . rawurlencode( $signed_token ) . $frag;
 	}
 }

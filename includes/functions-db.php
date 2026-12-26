@@ -249,10 +249,12 @@ function dm_add_domain( $blog_id, $domain, $active = 0 ) {
 		}
 	}
 
-	$tables = dm_get_table_names();
-	$domain = dm_clean_domain( $domain );
+	$tables  = dm_get_table_names();
+	$blog_id = absint( $blog_id );
+	$active  = ! empty( $active ) ? 1 : 0;
+	$domain  = dm_clean_domain( $domain );
 
-	if ( ! dm_validate_domain( $domain ) ) {
+	if ( $blog_id <= 0 || ! dm_validate_domain( $domain ) ) {
 		return false;
 	}
 
@@ -282,7 +284,7 @@ function dm_add_domain( $blog_id, $domain, $active = 0 ) {
 
 	if ( $result ) {
 		dm_log_action( 'add', $domain, $blog_id );
-		dm_clear_domain_cache( $blog_id );
+		dm_clear_domain_cache( $blog_id, array( $domain ) );
 		return $wpdb->insert_id;
 	}
 
@@ -305,19 +307,29 @@ function dm_update_domain( $domain, $blog_id, $active, $new_domain = null ) {
 		return false;
 	}
 
-	$tables = dm_get_table_names();
+	$tables  = dm_get_table_names();
+	$blog_id = absint( $blog_id );
+	$active  = ! empty( $active ) ? 1 : 0;
+	$domain  = dm_clean_domain( $domain );
+	if ( $blog_id <= 0 || '' === $domain ) {
+		return false;
+	}
 
-	if ( $new_domain && $new_domain !== $domain ) {
+	$old_info    = dm_get_domain_by_name( $domain );
+	$old_blog_id = ( is_object( $old_info ) && ! empty( $old_info->blog_id ) ) ? (int) $old_info->blog_id : 0;
+
+	if ( $new_domain && dm_clean_domain( $new_domain ) !== $domain ) {
 		$new_domain = dm_clean_domain( $new_domain );
 
 		if ( ! dm_validate_domain( $new_domain ) ) {
 			return false;
 		}
 
-		$existing = dm_domain_exists_for_another_blog( $new_domain, $blog_id );
-		if ( $existing ) {
+		if ( dm_get_domain_by_name( $new_domain ) ) {
 			return false;
 		}
+	} else {
+		$new_domain = null;
 	}
 
 	if ( $active ) {
@@ -336,7 +348,7 @@ function dm_update_domain( $domain, $blog_id, $active, $new_domain = null ) {
 	);
 	$data_format = array( '%d', '%d' );
 
-	if ( $new_domain && $new_domain !== $domain ) {
+	if ( $new_domain ) {
 		$data['domain'] = $new_domain;
 		$data_format[]  = '%s';
 	}
@@ -350,8 +362,13 @@ function dm_update_domain( $domain, $blog_id, $active, $new_domain = null ) {
 	);
 
 	if ( false !== $result ) {
-		dm_log_action( 'edit', $new_domain ? $new_domain : $domain, $blog_id );
-		dm_clear_domain_cache( $blog_id );
+		$target_domain = $new_domain ? $new_domain : $domain;
+		$stale_domains = $new_domain ? array( $domain, $new_domain ) : array( $domain );
+		dm_log_action( 'edit', $target_domain, $blog_id );
+		dm_clear_domain_cache( $blog_id, $stale_domains );
+		if ( $old_blog_id > 0 && $old_blog_id !== $blog_id ) {
+			dm_clear_domain_cache( $old_blog_id, $stale_domains );
+		}
 		return true;
 	}
 
@@ -385,8 +402,8 @@ function dm_delete_domain( $domain ) {
 	);
 
 	if ( $result ) {
-		dm_log_action( 'delete', $domain, $domain_info->blog_id );
-		dm_clear_domain_cache( $domain_info->blog_id );
+		dm_log_action( 'delete', $domain, (int) $domain_info->blog_id );
+		dm_clear_domain_cache( (int) $domain_info->blog_id, array( $domain ) );
 		return true;
 	}
 

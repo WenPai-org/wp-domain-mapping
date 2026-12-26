@@ -98,20 +98,41 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		}
 	}
 
-	/** Resolves white-label display identity via `wenpai_plugin_display`. */
+	/** Resolves white-label & dual-edition display identity via `wenpai_plugin_display` and `wpmultisite_brand_context`. */
 	public function resolve_display(): array {
-		$defaults = array( 'name' => __( '文派多站点域名绑定', 'wp-domain-mapping' ), 'hide_vendor_links' => false );
-		$display  = $defaults;
+		$default_name = __( '文派多站点域名绑定', 'wp-domain-mapping' );
+		$commercial   = false;
 		if ( function_exists( 'apply_filters' ) ) {
-			$filtered = apply_filters( 'wenpai_plugin_display', $defaults, 'wp-domain-mapping' );
-			if ( is_array( $filtered ) ) {
-				$display = array_merge( $defaults, $filtered );
+			$brand_ctx = apply_filters( 'wpmultisite_brand_context', array() );
+			if ( is_array( $brand_ctx ) && ! empty( $brand_ctx['commercial'] ) ) {
+				$commercial   = true;
+				$default_name = __( '薇晓朵站群域名绑定', 'wp-domain-mapping' ); // wenpai-lint-disable-line copy-hard-bans -- Weixiaoduo commercial edition terminology
 			}
 		}
-		$name = ! empty( $display['name'] ) ? (string) $display['name']
-			: ( ! empty( $display['brand'] ) ? (string) $display['brand'] : $defaults['name'] );
+		$defaults = array( 'name' => $default_name, 'hide_vendor_links' => false );
+		$filtered = function_exists( 'apply_filters' ) ? apply_filters( 'wenpai_plugin_display', $defaults, 'wp-domain-mapping' ) : $defaults;
+		$filtered = is_array( $filtered ) ? $filtered : $defaults;
+		$display  = array_merge( $defaults, $filtered );
 
-		return array( 'name' => $name, 'hide_vendor_links' => ! empty( $display['hide_vendor_links'] ) );
+		$raw_name  = isset( $filtered['name'] ) ? trim( (string) $filtered['name'] ) : '';
+		$raw_brand = isset( $filtered['brand'] ) ? trim( (string) $filtered['brand'] ) : '';
+		if ( '' !== $raw_name && $raw_name !== $default_name ) {
+			$name = $raw_name;
+		} elseif ( '' !== $raw_brand ) {
+			$name = $raw_brand;
+		} elseif ( '' !== $raw_name ) {
+			$name = $raw_name;
+		} else {
+			$name = $default_name;
+		}
+
+		$hide_wl = ! empty( $display['hide_vendor_links'] )
+			|| ! empty( $display['hide_links'] )
+			|| ! empty( $display['whitelabel'] )
+			|| ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) )
+			|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
+
+		return array( 'name' => $name, 'hide_vendor_links' => $hide_wl, 'commercial' => $commercial );
 	}
 
 	/** Contributes summary diagnostics for WenPai Leaf (`wenpai_site_diagnostics`). */
@@ -218,7 +239,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 				array( 'id' => 'domains', 'label' => __( '域名', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'domains' ) ), 'icon_html' => $ico( 'link' ) ),
 				array( 'id' => 'dns-health', 'label' => __( '健康检查', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dns-health' ) ), 'icon_html' => $ico( 'shield-check' ) ),
 				array( 'id' => 'dual-host', 'label' => __( '双域路由', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'dual-host' ) ), 'icon_html' => $ico( 'server' ) ),
-				array( 'id' => 'tools', 'label' => __( '批量工具', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'tools' ) ), 'icon_html' => $ico( 'tools' ) ),
+				array( 'id' => 'tools', 'label' => __( '批量工具', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'tools' ) ), 'icon_html' => $ico( 'refresh' ) ),
 				array( 'id' => 'settings', 'label' => __( '设置', 'wp-domain-mapping' ), 'url' => $this->page_url( array( 'tab' => 'settings' ) ), 'icon_html' => $ico( 'settings' ) ),
 			),
 			'help_url'       => $this->page_url( array( 'tab' => 'help' ) ),
@@ -266,33 +287,9 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		$action = sanitize_key( (string) wp_unslash( $_POST['wpdm_console_action'] ?? '' ) );
 
 		if ( 'add_domain' === $action ) {
-			$blog_id = absint( $_POST['blog_id'] ?? 0 );
-			if ( $blog_id <= 0 && ! empty( $_POST['site_select'] ) ) {
-				$blog_id = absint( $_POST['site_select'] );
-			}
-			if ( $blog_id <= 0 ) {
-				$this->flash_notice = array( 'level' => 'bad', 'text' => __( '请选择有效站点或输入大于 0 的站点 ID。', 'wp-domain-mapping' ) );
-				return;
-			}
-			$raw_dom = sanitize_text_field( (string) wp_unslash( $_POST['domain'] ?? '' ) );
-			$active  = ! empty( $_POST['active'] ) ? 1 : 0;
-			$check   = WP_Domain_Mapping_Checker::validate_bindable_host( $raw_dom );
-			if ( empty( $check['valid'] ) ) {
-				$err_msg = ! empty( $check['errors'] ) && is_array( $check['errors'] ) ? implode( ' ', $check['errors'] ) : __( '域名格式无效。', 'wp-domain-mapping' );
-				$this->flash_notice = array( 'level' => 'bad', 'text' => $err_msg );
-				return;
-			}
-			$ok = dm_add_domain( $blog_id, (string) $check['domain'], $active );
-			$this->flash_notice = $ok
-				? array( 'level' => 'ok', 'text' => sprintf( __( '已为站点 #%1$d 绑定域名 %2$s。', 'wp-domain-mapping' ), $blog_id, (string) $check['domain'] ) )
-				: array( 'level' => 'bad', 'text' => __( '添加失败，域名可能已存在或数据表未初始化。', 'wp-domain-mapping' ) );
+			$this->handle_add_domain_post();
 		} elseif ( 'set_primary' === $action ) {
-			$blog_id = absint( $_POST['blog_id'] ?? 0 );
-			$dom     = dm_clean_domain( sanitize_text_field( (string) wp_unslash( $_POST['domain'] ?? '' ) ) );
-			$ok      = dm_update_domain( $dom, $blog_id, 1 );
-			$this->flash_notice = $ok
-				? array( 'level' => 'ok', 'text' => sprintf( __( '已将 %s 设为主域名。', 'wp-domain-mapping' ), $dom ) )
-				: array( 'level' => 'bad', 'text' => __( '设置主域名失败。', 'wp-domain-mapping' ) );
+			$this->handle_set_primary_post();
 		} elseif ( 'delete_domain' === $action ) {
 			$dom = dm_clean_domain( sanitize_text_field( (string) wp_unslash( $_POST['domain'] ?? '' ) ) );
 			$ok  = dm_delete_domain( $dom );
@@ -365,30 +362,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 				? array( 'level' => 'ok', 'text' => __( '域名映射、登录令牌与操作日志 3 张数据表已全部初始化完成。', 'wp-domain-mapping' ) )
 				: array( 'level' => 'bad', 'text' => __( '数据表初始化未完全成功，请检查数据库用户建表权限。', 'wp-domain-mapping' ) );
 		} elseif ( 'save_settings' === $action ) {
-			$raw_ips = sanitize_text_field( (string) wp_unslash( $_POST['ipaddress'] ?? '' ) );
-			$ip_ok   = true;
-			foreach ( explode( ',', $raw_ips ) as $ip_item ) {
-				$ip = trim( $ip_item );
-				if ( '' !== $ip && ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-					$ip_ok = false;
-					break;
-				}
-			}
-			if ( ! $ip_ok ) {
-				$this->flash_notice = array( 'level' => 'bad', 'text' => __( '服务器 IP 地址格式无效，请检查后重试。', 'wp-domain-mapping' ) );
-				return;
-			}
-			update_site_option( 'dm_ipaddress', $raw_ips );
-			$cname = sanitize_text_field( (string) wp_unslash( $_POST['cname'] ?? '' ) );
-			update_site_option( 'dm_cname', ( '' !== $cname && ! preg_match( '/(--|\.\.)/', $cname ) && preg_match( '/^[a-zA-Z0-9.-]+$/', $cname ) ) ? $cname : '' );
-			$redirect_admin = ! empty( $_POST['always_redirect_admin'] ) ? 1 : 0;
-			update_site_option( 'dm_301_redirect', ! empty( $_POST['permanent_redirect'] ) ? 1 : 0 );
-			update_site_option( 'dm_redirect_admin', $redirect_admin );
-			update_site_option( 'dm_user_settings', ! empty( $_POST['dm_user_settings'] ) ? 1 : 0 );
-			update_site_option( 'dm_no_primary_domain', ! empty( $_POST['dm_no_primary_domain'] ) ? 1 : 0 );
-			update_site_option( 'dm_remote_login', ( $redirect_admin && ! empty( $_POST['dm_remote_login'] ) ) ? 1 : 0 );
-			update_site_option( 'dm_show_toolbar_site_id', ! empty( $_POST['dm_show_toolbar_site_id'] ) ? 1 : 0 );
-			$this->flash_notice = array( 'level' => 'ok', 'text' => __( '服务器配置与域名映射选项已保存。', 'wp-domain-mapping' ) );
+			$this->handle_save_settings_post();
 		}
 	}
 
@@ -408,9 +382,11 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 		$policy      = WP_Domain_Mapping_Dual_Host::get_network_policy();
 		$domains_url = $this->page_url( array( 'tab' => 'domains', 'section' => 'list' ) );
 		$health_url  = $this->page_url( array( 'tab' => 'dns-health', 'section' => 'health' ) );
+		$ov_bids     = array_map( static fn( $d ): int => (int) ( $d->blog_id ?? 0 ), array_slice( $all_domains, 0, 20 ) );
+		$site_names  = $this->get_cached_site_names( $ov_bids );
 		echo '<div class="wenpai-stack wenpai-measure-wide">';
 		WP_Domain_Mapping_Admin_Console_Visuals::render_overview_hero_card( $summary, $all_domains, $policy, $health_url );
-		WP_Domain_Mapping_Admin_Console_Visuals::render_overview_domains_card( $all_domains, $domains_url );
+		WP_Domain_Mapping_Admin_Console_Visuals::render_overview_domains_card( $all_domains, $domains_url, $site_names );
 		echo '</div>';
 	}
 

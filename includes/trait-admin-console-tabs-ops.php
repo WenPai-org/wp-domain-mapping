@@ -65,6 +65,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 		echo $this->input_row_html( 'dm-set-cname', 'cname', __( '服务器 CNAME 域名', 'wp-domain-mapping' ), $cname, 'cname.wenpai.org', __( '优先级高于 IP，推荐填写统一接入域名用于 CNAME 解析指南。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo $this->switch_row_html( 'dm-set-redir-admin', 'always_redirect_admin', __( '重定向管理后台至原始网络域名', 'wp-domain-mapping' ), 1 === $redirect_admin, __( '保持后台登录走原始网络域名，避免多域 Cookie 冲突。', 'wp-domain-mapping' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		$remote_attrs = array(
+			'data-wenpai-when'          => '#dm-set-redir-admin',
 			'data-wenpai-depends-on'    => 'always_redirect_admin',
 			'data-wenpai-depends-value' => '1',
 		);
@@ -308,7 +309,7 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait {
 					'steps' => array(
 						array( 'title' => __( '为什么未配置 sunrise.php 仍能打开设置页？', 'wp-domain-mapping' ), 'body' => __( "未启用 sunrise.php 时仍可打开后台查看环境自检并预先配置参数；将插件目录中的 sunrise.php 复制到 wp-content/ 并在 wp-config.php 加入 define( 'SUNRISE', 'on' ); 后，域名映射即刻生效。", 'wp-domain-mapping' ) ),
 						array( 'title' => __( '什么是前后台双域路由？', 'wp-domain-mapping' ), 'body' => __( '可将公开访问域名与后台管理域名分离，阻止公开域名直接暴露 wp-login.php，统一走受信任 HTTPS 管理域，并可与文派备案配合实现分站独立备案公示隔离。', 'wp-domain-mapping' ) ),
-						array( 'title' => __( '如何使用 CSV 批量导入与健康巡检？', 'wp-domain-mapping' ), 'body' => __( '在「改写与导入导出 → CSV 导入导出」可导出全网映射或上传标准三列 CSV；在「DNS 与健康 → 域名健康检查」可执行批量检测并配置定时巡检与邮件告警。', 'wp-domain-mapping' ) ),
+						array( 'title' => __( '如何使用 CSV 批量导入与健康巡检？', 'wp-domain-mapping' ), 'body' => __( '在「批量工具 → CSV 导入导出」可导出全网映射或上传标准三列 CSV；在「健康检查 → 域名健康检查」可执行批量检测并配置定时巡检与邮件告警。', 'wp-domain-mapping' ) ),
 					),
 				),
 			),

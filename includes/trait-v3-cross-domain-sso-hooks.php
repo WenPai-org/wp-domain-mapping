@@ -86,6 +86,10 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 
 	/** REST handler: POST /sso/issue. */
 	public function rest_issue_token( $request ) {
+		if ( ! self::is_enabled() ) {
+			return new WP_Error( 'dm_sso_disabled', __( '跨站单点登录尚未启用。', 'wp-domain-mapping' ), array( 'status' => 403 ) );
+		}
+		self::send_no_cache_headers();
 		$rl = self::check_rate_limit( self::get_client_ip(), 'sso_issue' );
 		if ( is_wp_error( $rl ) ) {
 			return $rl;
@@ -107,6 +111,10 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 
 	/** REST handler: POST /sso/exchange. */
 	public function rest_exchange_token( $request ) {
+		if ( ! self::is_enabled() ) {
+			return new WP_Error( 'dm_sso_disabled', __( '跨站单点登录尚未启用。', 'wp-domain-mapping' ), array( 'status' => 403 ) );
+		}
+		self::send_no_cache_headers();
 		$rl = self::check_rate_limit( self::get_client_ip(), 'sso_exchange' );
 		if ( is_wp_error( $rl ) ) {
 			return $rl;
@@ -118,7 +126,7 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 			return $consumed;
 		}
 		if ( function_exists( 'wp_set_auth_cookie' ) ) {
-			wp_set_auth_cookie( (int) $consumed['user_id'], $remember );
+			wp_set_auth_cookie( (int) $consumed['user_id'], $remember, function_exists( 'is_ssl' ) && is_ssl() );
 		}
 		if ( function_exists( 'wp_set_current_user' ) ) {
 			wp_set_current_user( (int) $consumed['user_id'] );
@@ -145,6 +153,7 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Protected by signed HMAC one-time token.
 		if ( ! empty( $_GET[ self::QUERY_TOKEN ] ) ) {
+			self::send_no_cache_headers();
 			$rl = self::check_rate_limit( self::get_client_ip(), 'sso_query' );
 			if ( is_wp_error( $rl ) ) {
 				if ( function_exists( 'wp_die' ) ) {
@@ -159,7 +168,7 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 				return;
 			}
 			if ( function_exists( 'wp_set_auth_cookie' ) ) {
-				wp_set_auth_cookie( (int) $consumed['user_id'], false );
+				wp_set_auth_cookie( (int) $consumed['user_id'], false, function_exists( 'is_ssl' ) && is_ssl() );
 			}
 			if ( function_exists( 'wp_set_current_user' ) ) {
 				wp_set_current_user( (int) $consumed['user_id'] );
@@ -177,8 +186,12 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Main-site initiator validates allowed blog & redirect_to.
 		if ( ! empty( $_GET[ self::QUERY_INIT ] ) && function_exists( 'is_main_site' ) && is_main_site() ) {
+			self::send_no_cache_headers();
 			$target_blog = isset( $_GET['blog_id'] ) ? absint( $_GET['blog_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$redirect_to = isset( $_GET['redirect_to'] ) ? trim( (string) wp_unslash( $_GET['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( '' === $redirect_to && $target_blog > 0 ) {
+				$redirect_to = self::resolve_default_redirect_url( $target_blog );
+			}
 			if ( ! self::is_allowed_blog( $target_blog ) || ! self::is_allowed_redirect_url( $redirect_to, $target_blog ) ) {
 				return;
 			}
@@ -192,6 +205,9 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 			}
 			$rl = self::check_rate_limit( self::get_client_ip(), 'sso_init' );
 			if ( is_wp_error( $rl ) ) {
+				if ( function_exists( 'wp_die' ) ) {
+					wp_die( esc_html__( '单点登录请求过于频繁，请稍后重试。', 'wp-domain-mapping' ), '', array( 'response' => 429 ) );
+				}
 				return;
 			}
 			$tok = self::issue_token( get_current_user_id(), $target_blog, $redirect_to );
@@ -231,7 +247,11 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 		if ( ! self::is_allowed_blog( $blog_id ) ) {
 			return;
 		}
-		$return_url = self::resolve_default_redirect_url( $blog_id );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Validated against mapped/registered host allowlist.
+		$req_redirect = isset( $_GET['redirect_to'] ) ? trim( (string) wp_unslash( $_GET['redirect_to'] ) ) : '';
+		$return_url   = ( '' !== $req_redirect && self::is_allowed_redirect_url( $req_redirect, $blog_id ) )
+			? $req_redirect
+			: self::resolve_default_redirect_url( $blog_id );
 		if ( '' === $return_url || ! self::is_allowed_redirect_url( $return_url, $blog_id ) ) {
 			return;
 		}
@@ -249,6 +269,19 @@ trait WPDM_V3_Cross_Domain_SSO_Hooks_Trait {
 			esc_url( $init_url ),
 			esc_html( (string) $settings['button_label'] )
 		);
+	}
+
+	/** Emits strict no-store and no-referrer headers on SSO token endpoints. */
+	private static function send_no_cache_headers(): void {
+		if ( headers_sent() ) {
+			return;
+		}
+		if ( function_exists( 'nocache_headers' ) ) {
+			nocache_headers();
+		}
+		header( 'Cache-Control: no-store, no-cache, must-revalidate, private' );
+		header( 'Pragma: no-cache' );
+		header( 'Referrer-Policy: no-referrer' );
 	}
 
 	/** Resolves client IP for rate limiting. */

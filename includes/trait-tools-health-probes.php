@@ -221,10 +221,13 @@ trait WP_Domain_Mapping_Tools_Health_Probes_Trait {
             $message .= "\n";
         }
 
-        // Add resolution link
-        $message .= sprintf(
+        // Add canonical resolution link.
+        $health_page_url = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+            ? WP_Domain_Mapping_Admin_Shell_Console::get_instance()->page_url( array( 'tab' => 'dns-health', 'section' => 'health' ) )
+            : network_admin_url( 'settings.php?page=domain-mapping&tab=dns-health&section=health' );
+        $message        .= sprintf(
             __( 'To view and manage these issues, please visit: %s', 'wp-domain-mapping' ),
-            network_admin_url( 'settings.php?page=domain-mapping&tab=health' )
+            $health_page_url
         ) . "\n";
 
         // Send email
@@ -246,7 +249,7 @@ trait WP_Domain_Mapping_Tools_Health_Probes_Trait {
                 delete_site_option( 'dm_health_check_queue' );
                 delete_site_option( 'dm_health_check_progress' );
 
-                error_log( 'WP Domain Mapping: Cleaned up stuck health check that started at ' . $progress['started'] );
+                dm_log_info( 'Cleaned up stuck health check that started at ' . $progress['started'] );
                 return true;
             }
         }
@@ -287,11 +290,15 @@ trait WP_Domain_Mapping_Tools_Health_Probes_Trait {
         if ( ! isset( $_GET['dm_test_cron'] ) || ! current_user_can( 'manage_network_options' ) ) {
             return;
         }
+        $nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( (string) wp_unslash( $_GET['_wpnonce'] ) ) : '';
+        if ( ! wp_verify_nonce( $nonce, 'dm_test_cron' ) ) {
+            wp_die( esc_html__( 'Security check failed.', 'wp-domain-mapping' ), '', array( 'response' => 403 ) );
+        }
 
         // Manually trigger health check
         $this->scheduled_health_check();
 
-        wp_redirect( remove_query_arg( 'dm_test_cron' ) );
+        wp_safe_redirect( remove_query_arg( array( 'dm_test_cron', '_wpnonce' ) ) );
         exit;
     }
 }

@@ -225,8 +225,9 @@ class WP_Domain_Mapping_URL_Rewriter {
 		$diffs         = array();
 		$conflicts     = array();
 		$snapshots     = array();
-		$existing_keys = array();
-		$planned_keys  = array();
+		$existing_keys  = array();
+		$planned_keys   = array();
+		$planned_mapped = array();
 
 		foreach ( $sites as $s ) {
 			$existing_keys[ strtolower( $s['domain'] ) . '|' . $s['path'] ] = (int) $s['blog_id'];
@@ -305,13 +306,14 @@ class WP_Domain_Mapping_URL_Rewriter {
 
 			$mapped_conflict = false;
 			foreach ( $mapped_diff as $md ) {
-				$mc = WP_Domain_Mapping_Checker::check_conflict( $md['new_domain'], $blog_id );
-				if ( $mc['has_conflict'] ) {
+				$mc           = WP_Domain_Mapping_Checker::check_conflict( $md['new_domain'], $blog_id );
+				$batch_owner  = $planned_mapped[ $md['new_domain'] ] ?? 0;
+				if ( $mc['has_conflict'] || ( $batch_owner > 0 && $batch_owner !== $blog_id ) ) {
 					$conflicts[]     = array(
 						'blog_id'       => $blog_id,
 						'site_name'     => $site['site_name'],
 						'target_domain' => $md['new_domain'],
-						'conflict_with' => $mc['owner_blog_id'],
+						'conflict_with' => $mc['has_conflict'] ? $mc['owner_blog_id'] : $batch_owner,
 						'reason'        => 'mapped_domain_conflict',
 					);
 					$mapped_conflict = true;
@@ -323,6 +325,9 @@ class WP_Domain_Mapping_URL_Rewriter {
 			}
 
 			$planned_keys[ $target_key ] = $blog_id;
+			foreach ( $mapped_diff as $md ) {
+				$planned_mapped[ $md['new_domain'] ] = $blog_id;
+			}
 
 			$diffs[] = array(
 				'blog_id'             => $blog_id,
@@ -386,9 +391,12 @@ class WP_Domain_Mapping_URL_Rewriter {
 
 		self::write_blog_url_options( $blog_id, $diff['new_home'], $diff['new_siteurl'] );
 
-		if ( $rewrite_mapped_domains && ! empty( $diff['mapped_domains_diff'] ) && is_object( $wpdb ) ) {
+		$stale_domains = array( $diff['old_domain'], $diff['new_domain'] );
+		if ( $rewrite_mapped_domains && ! empty( $diff['mapped_domains_diff'] ) && is_object( $wpdb ) && ( ! function_exists( 'dm_table_exists' ) || dm_table_exists( 'domains' ) ) ) {
 			$tables = dm_get_table_names();
 			foreach ( $diff['mapped_domains_diff'] as $md ) {
+				$stale_domains[] = (string) $md['old_domain'];
+				$stale_domains[] = (string) $md['new_domain'];
 				$wpdb->update(
 					$tables['domains'],
 					array( 'domain' => $md['new_domain'] ),
@@ -412,7 +420,7 @@ class WP_Domain_Mapping_URL_Rewriter {
 			);
 		}
 
-		self::flush_site_caches( $blog_id );
+		self::flush_site_caches( $blog_id, $stale_domains );
 		dm_log_action( 'batch_rewrite', $diff['new_domain'], $blog_id );
 
 		return true;

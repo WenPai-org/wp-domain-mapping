@@ -147,9 +147,12 @@ class WP_Domain_Mapping_Admin {
     public function add_network_admin_pages() {
         $hub_parent      = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpmultisite_hub_parent_slug', '' ) : '';
         $settings_parent = '' !== $hub_parent ? $hub_parent : 'settings.php';
+        $page_title      = class_exists( 'WP_Domain_Mapping_Admin_Shell_Console' )
+            ? (string) WP_Domain_Mapping_Admin_Shell_Console::get_instance()->resolve_display()['name']
+            : __( '文派多站点域名绑定', 'wp-domain-mapping' );
         $settings_hook   = add_submenu_page(
             $settings_parent,
-            __( '文派多站点域名绑定', 'wp-domain-mapping' ),
+            $page_title,
             __( '域名', 'wp-domain-mapping' ),
             'manage_network_options',
             'domain-mapping',

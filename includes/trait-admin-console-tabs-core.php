@@ -98,9 +98,13 @@ trait WP_Domain_Mapping_Admin_Console_Tabs_Core_Trait {
 		$site_sel_name = $many_sites ? 'site_select' : 'blog_id';
 		$site_select   = '<select id="dm-add-site" name="' . esc_attr( $site_sel_name ) . '" class="dm-row-input dm-site-select"' . ( $many_sites ? '' : ' required' ) . '>';
 		$site_select  .= '<option value="">' . esc_html__( '请选择目标子站', 'wp-domain-mapping' ) . '</option>';
+		$main_site_id   = function_exists( 'get_main_site_id' ) ? (int) get_main_site_id() : 1;
 		$site_names_map = $this->get_cached_site_names( array_merge( array_map( static fn( $s ) => (int) ( $s->blog_id ?? 0 ), $sites_list ), array_map( static fn( $r ) => (int) ( $r->blog_id ?? 0 ), $rows_data ) ) );
 		foreach ( $sites_list as $site_obj ) {
 			$sid          = (int) ( $site_obj->blog_id ?? 0 );
+			if ( $sid === $main_site_id ) {
+				continue;
+			}
 			$sdom         = (string) ( $site_obj->domain ?? '' );
 			$spath        = (string) ( $site_obj->path ?? '/' );
 			$sname        = (string) ( $site_names_map[ $sid ] ?? '' );

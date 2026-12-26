@@ -292,11 +292,14 @@ trait WP_Domain_Mapping_Core_Remote_Login_Trait {
 				}
 
 				if ( (int) $details->blog_id === (int) $wpdb->blogid ) {
-					$wpdb->delete(
+					$deleted = $wpdb->delete(
 						$this->tables['logins'],
 						array( 'id' => $details->id ),
 						array( '%s' )
 					);
+					if ( ! $deleted ) {
+						wp_die( esc_html__( 'Login key already used', 'wp-domain-mapping' ) );
+					}
 
 					$wpdb->query(
 						$wpdb->prepare(
@@ -305,6 +308,9 @@ trait WP_Domain_Mapping_Core_Remote_Login_Trait {
 						)
 					);
 
+					if ( function_exists( 'nocache_headers' ) ) {
+						nocache_headers();
+					}
 					wp_set_auth_cookie( (int) $details->user_id );
 
 					$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/';
@@ -343,12 +349,18 @@ trait WP_Domain_Mapping_Core_Remote_Login_Trait {
 					wp_die( esc_html__( 'Logout key expired', 'wp-domain-mapping' ) );
 				}
 
-				$wpdb->delete(
+				$deleted = $wpdb->delete(
 					$this->tables['logins'],
 					array( 'id' => $details->id ),
 					array( '%s' )
 				);
+				if ( ! $deleted ) {
+					wp_die( esc_html__( 'Logout key already used', 'wp-domain-mapping' ) );
+				}
 
+				if ( function_exists( 'nocache_headers' ) ) {
+					nocache_headers();
+				}
 				$blog = get_blog_details( $target_blog_id );
 				wp_clear_auth_cookie();
 				$target_url = ( is_object( $blog ) && ! empty( $blog->siteurl ) )

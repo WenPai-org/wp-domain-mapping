@@ -75,7 +75,12 @@ if ( function_exists( 'delete_option' ) ) {
 
 global $wpdb;
 if ( is_object( $wpdb ) && method_exists( $wpdb, 'prepare' ) && method_exists( $wpdb, 'query' ) ) {
-	$wpdm_prefixes = array( 'dm_confirm_', 'dm_sso_tok_', 'dm_sso_rl_', 'dm_cookie_domain_check_', 'dm_widget_last_health_check_' );
+	$wpdm_prefixes = array( 'dm_confirm_', 'wpdm_confirm_', 'dm_sso_tok_', 'dm_sso_rl_', 'dm_cookie_domain_check_', 'dm_widget_last_health_check_', 'dm_detected_ip_', 'wpdm_site_names_cache_' );
+	if ( ! empty( $wpdb->sitemeta ) ) {
+		$wpdm_wl_like = method_exists( $wpdb, 'esc_like' ) ? $wpdb->esc_like( 'dm_widget_last_health_check_' ) : 'dm_widget_last_health_check_';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s", $wpdm_wl_like . '%' ) );
+	}
 	foreach ( $wpdm_prefixes as $wpdm_pref ) {
 		$like = method_exists( $wpdb, 'esc_like' ) ? $wpdb->esc_like( $wpdm_pref ) : $wpdm_pref;
 		if ( ! empty( $wpdb->sitemeta ) ) {

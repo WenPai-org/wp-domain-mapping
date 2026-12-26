@@ -34,11 +34,11 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
         $next_run  = 'daily' === $interval ? strtotime( 'tomorrow 2:00 AM' ) : ( time() + 3600 );
         $scheduled = wp_schedule_event( $next_run, $interval, 'dm_domain_health_check' );
 
-        // Log scheduling status
+        // Log scheduling status (WP_DEBUG gated via dm_log_*).
         if ( $scheduled !== false ) {
-            error_log( 'WP Domain Mapping: Health check scheduled for ' . date( 'Y-m-d H:i:s', $next_run ) );
+            dm_log_info( 'Health check scheduled for ' . gmdate( 'Y-m-d H:i:s', $next_run ) );
         } else {
-            error_log( 'WP Domain Mapping: Failed to schedule health check' );
+            dm_log_error( 'Failed to schedule health check' );
         }
 
         // Also set an option to track scheduling status
@@ -65,7 +65,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
         // Clear scheduling status option
         delete_site_option( 'dm_health_check_scheduled' );
 
-        error_log( 'WP Domain Mapping: Health check unscheduled' );
+        dm_log_info( 'Health check unscheduled' );
     }
 
     /**
@@ -257,7 +257,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
         // Clear related cron tasks
         wp_clear_scheduled_hook( 'dm_domain_health_check_batch' );
 
-        error_log( 'WP Domain Mapping: Health check stopped by user' );
+        dm_log_info( 'Health check stopped by user' );
 
         wp_send_json_success( __( 'Health check stopped successfully.', 'wp-domain-mapping' ) );
     }
@@ -266,12 +266,11 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
      * Scheduled health check - improved version
      */
     public function scheduled_health_check() {
-        // Log execution start
-        error_log( 'WP Domain Mapping: Starting scheduled health check at ' . current_time( 'mysql' ) );
+        dm_log_info( 'Starting scheduled health check at ' . current_time( 'mysql' ) );
 
         // Check if health checks are enabled
         if ( ! get_site_option( 'dm_health_check_enabled', true ) ) {
-            error_log( 'WP Domain Mapping: Health check is disabled, skipping' );
+            dm_log_info( 'Health check is disabled, skipping' );
             return;
         }
 
@@ -281,7 +280,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
         // Start batch processing
         $this->start_health_check_batch();
 
-        error_log( 'WP Domain Mapping: Scheduled health check batch started' );
+        dm_log_info( 'Scheduled health check batch started' );
     }
 
     /**
@@ -297,36 +296,50 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
         // Get all domains to check
         $domains = array();
 
-        // Get mapped domains
-        $mapped_domains = $wpdb->get_col( "SELECT domain FROM {$this->tables['domains']}" );
-        if ( $mapped_domains ) {
-            $domains = array_merge( $domains, $mapped_domains );
-        }
-
-        // Add original domains for sites without mapped domains (excluding main site)
-        $sites = get_sites( array(
-            'number' => 0,
-            'site__not_in' => array( get_main_site_id() ) // Exclude main site
-        ) );
-
-        foreach ( $sites as $site ) {
-            // Check if this site has a mapped domain
-            $has_mapped = $wpdb->get_var( $wpdb->prepare(
-                "SELECT COUNT(*) FROM {$this->tables['domains']} WHERE blog_id = %d",
-                $site->blog_id
-            ));
-
-            // If no mapped domain, add original domain
-            if ( ! $has_mapped ) {
-                $domains[] = $site->domain;
+        // Get mapped domains and owning blog IDs in a single query.
+        $mapped_blog_ids = array();
+        if ( dm_table_exists( 'domains' ) ) {
+            $mapped_rows = (array) $wpdb->get_results( "SELECT blog_id, domain FROM {$this->tables['domains']}" );
+            foreach ( $mapped_rows as $mrow ) {
+                if ( is_object( $mrow ) && ! empty( $mrow->domain ) ) {
+                    $domains[]                                  = (string) $mrow->domain;
+                    $mapped_blog_ids[ (int) ( $mrow->blog_id ?? 0 ) ] = true;
+                }
             }
         }
 
+        // Add original domains for non-main sites without mapped domains using bounded pagination.
+        $main_site_id = get_main_site_id();
+        $page_size    = 200;
+        $offset       = 0;
+        do {
+            $slice = get_sites( array(
+                'number'                 => $page_size,
+                'offset'                 => $offset,
+                'site__not_in'           => array( $main_site_id ),
+                'update_site_cache'      => false,
+                'update_site_meta_cache' => false,
+            ) );
+            if ( ! is_array( $slice ) || empty( $slice ) ) {
+                break;
+            }
+            foreach ( $slice as $site ) {
+                $sid = (int) ( $site->blog_id ?? 0 );
+                if ( $sid <= 0 || $sid === $main_site_id || ! empty( $site->deleted ) || isset( $mapped_blog_ids[ $sid ] ) ) {
+                    continue;
+                }
+                if ( ! empty( $site->domain ) ) {
+                    $domains[] = (string) $site->domain;
+                }
+            }
+            $offset += $page_size;
+        } while ( count( $slice ) === $page_size );
+
         // Remove duplicates
-        $domains = array_unique( $domains );
+        $domains = array_values( array_unique( $domains ) );
 
         if ( empty( $domains ) ) {
-            error_log( 'WP Domain Mapping: No domains found for health check' );
+            dm_log_info( 'No domains found for health check' );
             return false;
         }
 
@@ -342,7 +355,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
         // Schedule first batch
         wp_schedule_single_event( time() + 1, 'dm_domain_health_check_batch' );
 
-        error_log( 'WP Domain Mapping: Health check batch started with ' . count( $domains ) . ' domains' );
+        dm_log_info( 'Health check batch started with ' . count( $domains ) . ' domains' );
         return true;
     }
 
@@ -424,7 +437,7 @@ trait WP_Domain_Mapping_Tools_Health_Batch_Trait {
 
             } catch ( Exception $e ) {
                 // Log error but continue processing
-                error_log( 'WP Domain Mapping: Health check error for ' . $domain . ': ' . $e->getMessage() );
+                dm_log_error( 'Health check error for ' . $domain, array( 'exception' => $e->getMessage() ) );
 
                 // Save error result
                 $error_result = array(
