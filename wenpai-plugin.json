@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "slug": "wp-domain-mapping",
+  "name_zh": "文派多站点域名绑定",
+  "name_en": "WP Domain Mapping",
+  "tagline_zh": "为 WordPress 多站点子站绑定独立域名，支持前后台双域路由、DNS 与 SSL 健康巡检、CSV 批量导入导出及批量 URL 改写。",
+  "tier": "A",
+  "brand_style": "wenpai",
+  "channel": "wenpai",
+  "update_uri": "https://updates.wenpai.net",
+  "multisite_profile": "M1",
+  "lifecycle": "active",
+  "version": "3.0.0",
+  "requires_wp": "6.7",
+  "tested_wp": "7.2",
+  "requires_php": "7.4",
+  "urls": {
+    "home": "https://wpmultisite.com/plugins/wp-domain-mapping",
+    "docs": "https://wpcy.com/document",
+    "support": "https://meta.cyberforums.com/new-topic?category_id=2&tags=wp-domain-mapping"
+  },
+  "affiliated_plugins": [
+    "wp-multisite-dashboard",
+    "wpmultisite-core",
+    "wp-china-yes",
+    "wpbee"
+  ],
+  "include_paths": [
+    "wp-domain-mapping.php",
+    "sunrise.php",
+    "uninstall.php",
+    "README.md",
+    "readme.txt",
+    "license.txt",
+    "admin",
+    "assets",
+    "includes",
+    "languages",
+    "lib"
+  ],
+  "visual": {
+    "store_assets_dir": ".wordpress-org",
+    "accent": "#3858e9",
+    "archetype": "multisite-domain-globe"
+  }
+}

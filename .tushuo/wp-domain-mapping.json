@@ -1,0 +1,113 @@
+{
+  "name": "wp-domain-mapping",
+  "title": "文派多站点域名绑定配置教程",
+  "plugin": "wp-domain-mapping",
+  "preset": "tutorial",
+  "scope": "network",
+  "locale": "zh_CN",
+  "sidebar": "expanded",
+  "wpAdminPath": "/wp-admin/network/admin.php?page=domain-mapping&tab=overview",
+  "readyWait": 900,
+  "setup": [
+    {
+      "waitFor": ".wenpai-app",
+      "timeout": 12000
+    }
+  ],
+  "shots": [
+    {
+      "name": "overview",
+      "title": "查看独立域名绑定与证书健康概览",
+      "caption": "概览页实时汇总已绑定独立域名、主域覆盖、SSL 证书健康率及临期证书预警。",
+      "do": [
+        {
+          "waitFor": ".wenpai-app",
+          "timeout": 10000
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".wenpai-app .card:nth-of-type(1)",
+          "label": "检视独立域名数量、HTTPS 覆盖与证书健康环"
+        }
+      ]
+    },
+    {
+      "name": "domains",
+      "title": "添加与管理子站独立域名映射",
+      "caption": "在域名列表页为任意子站绑定独立域名、指定主域并按需调整访问策略。",
+      "do": [
+        {
+          "goto": "/wp-admin/network/admin.php?page=domain-mapping&tab=domains"
+        },
+        {
+          "waitFor": ".wenpai-app",
+          "timeout": 10000
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".wenpai-app .card",
+          "label": "新增独立域名映射并管理现有绑定关系"
+        }
+      ]
+    },
+    {
+      "name": "dns-health",
+      "title": "核查 DNS 解析与 SSL 证书状态",
+      "caption": "集中查看全部绑定域名的 DNS 解析记录与 TLS 证书有效期，提前处理异常域名。",
+      "do": [
+        {
+          "goto": "/wp-admin/network/admin.php?page=domain-mapping&tab=dns-health"
+        },
+        {
+          "waitFor": ".wenpai-app",
+          "timeout": 10000
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".wenpai-app .card",
+          "label": "查看各绑定域名的解析与证书健康巡检结果"
+        }
+      ]
+    },
+    {
+      "name": "dual-host",
+      "title": "配置前后台双域路由与安全策略",
+      "caption": "设置访客前台访问独立域名、管理后台走统一原域的双域隔离与跳转规则。",
+      "do": [
+        {
+          "goto": "/wp-admin/network/admin.php?page=domain-mapping&tab=dual-host"
+        },
+        {
+          "waitFor": ".wenpai-app",
+          "timeout": 10000
+        },
+        {
+          "wait": 400
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".wenpai-app .card",
+          "label": "配置前台独立域与后台原域路由开关"
+        }
+      ]
+    }
+  ],
+  "withPlugins": "wp-multisite-dashboard"
+}
