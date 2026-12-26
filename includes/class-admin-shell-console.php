@@ -19,6 +19,7 @@ require_once __DIR__ . '/trait-admin-console-tabs-core.php';
 require_once __DIR__ . '/trait-admin-console-tabs-dns-health.php';
 require_once __DIR__ . '/trait-admin-console-tabs-tools.php';
 require_once __DIR__ . '/trait-admin-console-tabs-ops.php';
+require_once __DIR__ . '/trait-admin-console-sso-card.php';
 
 class WP_Domain_Mapping_Admin_Shell_Console {
 
@@ -26,6 +27,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 	use WP_Domain_Mapping_Admin_Console_Tabs_Dns_Health_Trait;
 	use WP_Domain_Mapping_Admin_Console_Tabs_Tools_Trait;
 	use WP_Domain_Mapping_Admin_Console_Tabs_Ops_Trait;
+	use WP_Domain_Mapping_Admin_Console_SSO_Card_Trait;
 
 	const PAGE_SLUG    = 'domain-mapping';
 	const NONCE_ACTION = 'wpdm_console_action';
@@ -314,7 +316,7 @@ class WP_Domain_Mapping_Admin_Shell_Console {
 				}
 			}
 			$this->flash_notice = array( 'level' => 'ok', 'text' => __( '双域路由策略已保存。', 'wp-domain-mapping' ) );
-		} elseif ( 'remove_site_admin_host' === $action ) {
+		} elseif ( 'save_sso_settings' === $action ) { $this->handle_save_sso_settings_post(); } elseif ( 'remove_site_admin_host' === $action ) {
 			$site_bid = absint( $_POST['site_blog_id'] ?? 0 );
 			if ( $site_bid > 0 ) {
 				$sres = WP_Domain_Mapping_Dual_Host::set_site_admin_host( $site_bid, '' );

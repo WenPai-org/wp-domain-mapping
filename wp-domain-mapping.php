@@ -45,6 +45,7 @@ require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-tools.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-wenpai-updater.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-domain-checker.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-dual-host.php';
+require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-v3-cross-domain-sso.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-url-rewriter.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-admin-shell-console.php';
 require_once WP_DOMAIN_MAPPING_DIR_PATH . 'includes/class-v3-network-admin.php';
@@ -100,6 +101,13 @@ class WP_Domain_Mapping {
 	public $dual_host;
 
 	/**
+	 * Cross-domain SSO instance.
+	 *
+	 * @var WPDM_V3_Cross_Domain_SSO
+	 */
+	public $sso;
+
+	/**
 	 * Network Admin v3 tools page instance.
 	 *
 	 * @var WP_Domain_Mapping_V3_Network_Admin
@@ -137,6 +145,7 @@ class WP_Domain_Mapping {
 
 		$this->core             = WP_Domain_Mapping_Core::get_instance();
 		$this->dual_host        = WP_Domain_Mapping_Dual_Host::get_instance();
+		$this->sso              = WPDM_V3_Cross_Domain_SSO::get_instance();
 		$this->admin            = WP_Domain_Mapping_Admin::get_instance();
 		$this->tools            = WP_Domain_Mapping_Tools::get_instance();
 		WP_Domain_Mapping_Admin_Shell_Console::get_instance();

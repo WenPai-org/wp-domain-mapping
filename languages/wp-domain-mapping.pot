@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T14:50:33+08:00\n"
+"POT-Creation-Date: 2026-12-26T23:15:04+08:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-domain-mapping\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: wp-domain-mapping.php
 #: admin/user-page.php:36
-#: includes/class-admin-shell-console.php:94
+#: includes/class-admin-shell-console.php:96
 #: includes/class-admin.php:152
 msgid "文派多站点域名绑定"
 msgstr ""
@@ -62,7 +62,7 @@ msgid "已解除域名映射。"
 msgstr ""
 
 #: admin/user-page.php:50
-#: includes/class-admin-shell-console.php:224
+#: includes/class-admin-shell-console.php:226
 msgid "使用文档"
 msgstr ""
 
@@ -220,7 +220,7 @@ msgid "此工具仅可在 WordPress 多站点网络中使用。"
 msgstr ""
 
 #: includes/class-abilities.php:157
-#: includes/class-admin-shell-console.php:186
+#: includes/class-admin-shell-console.php:188
 msgid "需要网络超级管理员权限。"
 msgstr ""
 
@@ -394,158 +394,158 @@ msgstr ""
 msgid "剩 %d 天"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:127
+#: includes/class-admin-shell-console.php:129
 #, php-format
 msgid "已映射域名 %1$d 条，sunrise.php %2$s"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:129
+#: includes/class-admin-shell-console.php:131
 #: includes/trait-admin-console-tabs-ops.php:174
 #: includes/trait-admin-console-tabs-ops.php:286
 msgid "已就绪"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:129
+#: includes/class-admin-shell-console.php:131
 #: includes/trait-admin-console-tabs-ops.php:286
 msgid "待配置"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:156
+#: includes/class-admin-shell-console.php:158
 msgid "已启动域名批量健康检查，正在后台逐批检测 DNS、SSL 与 HTTP 状态。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:160
+#: includes/class-admin-shell-console.php:162
 msgid "域名健康检查已完成。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:164
+#: includes/class-admin-shell-console.php:166
 msgid "巡检与告警设置已保存。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:169
+#: includes/class-admin-shell-console.php:171
 msgid "当前暂无可供检测的映射域名或子站域名。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:174
+#: includes/class-admin-shell-console.php:176
 msgid "未找到符合筛选条件的域名映射记录，无法导出 CSV。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:177
+#: includes/class-admin-shell-console.php:179
 msgid "域名映射已成功导出为 CSV。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:208
+#: includes/class-admin-shell-console.php:210
 msgid "概览"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:209
+#: includes/class-admin-shell-console.php:211
 #: includes/class-admin.php:153
 #: includes/trait-admin-console-tabs-core.php:329
 msgid "域名"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:210
+#: includes/class-admin-shell-console.php:212
 #: includes/class-dashboard-widgets.php:175
 msgid "健康检查"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:211
+#: includes/class-admin-shell-console.php:213
 msgid "双域路由"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:212
+#: includes/class-admin-shell-console.php:214
 msgid "批量工具"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:213
+#: includes/class-admin-shell-console.php:215
 msgid "设置"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:216
+#: includes/class-admin-shell-console.php:218
 msgid "帮助"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:265
+#: includes/class-admin-shell-console.php:267
 msgid "请选择有效站点或输入大于 0 的站点 ID。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:272
+#: includes/class-admin-shell-console.php:274
 #: includes/class-admin.php:258
 msgid "域名格式无效。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:278
+#: includes/class-admin-shell-console.php:280
 #, php-format
 msgid "已为站点 #%1$d 绑定域名 %2$s。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:279
+#: includes/class-admin-shell-console.php:281
 msgid "添加失败，域名可能已存在或数据表未初始化。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:285
+#: includes/class-admin-shell-console.php:287
 #, php-format
 msgid "已将 %s 设为主域名。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:286
+#: includes/class-admin-shell-console.php:288
 msgid "设置主域名失败。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:291
+#: includes/class-admin-shell-console.php:293
 #, php-format
 msgid "已解除域名映射 %s。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:292
+#: includes/class-admin-shell-console.php:294
 msgid "解除域名失败或记录不存在。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:316
+#: includes/class-admin-shell-console.php:318
 msgid "双域路由策略已保存。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:323
+#: includes/class-admin-shell-console.php:325
 #, php-format
 msgid "已移除站点 #%d 的独立后台主机覆盖。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:343
+#: includes/class-admin-shell-console.php:345
 #, php-format
 msgid "预览完成：匹配 %1$d 个站点，冲突 %2$d 个。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:344
+#: includes/class-admin-shell-console.php:346
 #, php-format
 msgid "批量替换完成：已更新 %1$d 个站点，快照编号 %2$s。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:351
+#: includes/class-admin-shell-console.php:353
 #, php-format
 msgid "已从快照 %1$s 还原 %2$d 个站点。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:356
+#: includes/class-admin-shell-console.php:358
 msgid "域名映射、登录令牌与操作日志 3 张数据表已全部初始化完成。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:357
+#: includes/class-admin-shell-console.php:359
 msgid "数据表初始化未完全成功，请检查数据库用户建表权限。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:369
+#: includes/class-admin-shell-console.php:371
 msgid "服务器 IP 地址格式无效，请检查后重试。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:382
+#: includes/class-admin-shell-console.php:384
 msgid "服务器配置与域名映射选项已保存。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:416
+#: includes/class-admin-shell-console.php:418
 msgid "sunrise.php 尚未启用：请将插件目录中的 sunrise.php 复制到 wp-content/sunrise.php，并在 wp-config.php 加入 define( 'SUNRISE', 'on' ); 后生效。"
 msgstr ""
 
-#: includes/class-admin-shell-console.php:477
+#: includes/class-admin-shell-console.php:479
 #, php-format
 msgid "关于「%s」的说明"
 msgstr ""
@@ -828,6 +828,67 @@ msgstr ""
 msgid "更新站点 #%d 的数据库记录失败。"
 msgstr ""
 
+#: includes/class-v3-cross-domain-sso.php:71
+#: includes/trait-admin-console-sso-card.php:75
+msgid "主站账号登录"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:153
+msgid "共享根域名格式无效，请填写合法域名且不要包含协议、端口或路径。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:300
+msgid "用户身份无效，无法签发单点登录令牌。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:303
+msgid "目标站点不存在、已停用或未在允许列表中。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:307
+msgid "跳转地址不在目标站点受信任域名白名单内。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:337
+msgid "单点登录令牌格式无效。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:346
+msgid "单点登录令牌签名校验失败。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:349
+msgid "单点登录令牌与当前目标站点不匹配。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:358
+msgid "单点登录令牌已过期，请重新发起登录。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:363
+msgid "单点登录令牌已失效或已被使用。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:369
+msgid "单点登录令牌已被消费。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:373
+msgid "单点登录令牌校验不一致。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:376
+msgid "单点登录令牌已过期。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:382
+msgid "单点登录令牌载荷无效。"
+msgstr ""
+
+#: includes/class-v3-cross-domain-sso.php:413
+msgid "单点登录请求过于频繁，请稍后再试。"
+msgstr ""
+
 #: includes/functions-diagnostics.php:290
 msgid "Domain cannot be empty"
 msgstr ""
@@ -1086,6 +1147,86 @@ msgstr ""
 
 #: includes/trait-admin-actions.php:412
 msgid "Cannot delete the primary domain. Please set another domain as primary first."
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:27
+msgid "跨站单点登录"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:38
+msgid "启用跨站单点登录"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:40
+msgid "开启后，主站与独立域名子站通过一次性签名令牌安全交换登录态，无需在多域名重复输入密码。"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:48
+msgid "令牌有效期"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:50
+msgid "单次跨站令牌的有效秒数，范围 60 至 300 秒，过期或消费一次后立即失效。"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:56
+msgid "跨站同步退出"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:58
+msgid "退出任一站点时立即吊销该账号全部会话令牌，使所有独立域名同步退出登录。"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:64
+msgid "子站登录页显示快捷入口"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:66
+msgid "在独立域名子站登录表单底部展示主站账号登录按钮，点击后自动经主站验证并返回。"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:73
+msgid "登录按钮文案"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:82
+msgid "允许同步的站点编号"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:84
+msgid "留空表示全部启用站点，如 2, 3"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:85
+msgid "填写允许参与跨站单点登录的子站编号，多个编号用英文逗号分隔；留空默认开放给全网正常站点。"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:91
+msgid "共享根域名"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:94
+msgid "可选。全部子站同属一个主域后缀时填写根域名以共享登录态；独立外部域名请留空。"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:100
+msgid "每分钟请求上限"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:102
+msgid "单个客户端地址每分钟允许发起单点登录签发或交换的最大次数，范围 10 至 120 次。"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:108
+msgid "所有令牌仅限单次消费，并严格校验目标站点受信任域名"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:110
+msgid "保存登录配置"
+msgstr ""
+
+#: includes/trait-admin-console-sso-card.php:135
+msgid "跨站单点登录配置已保存。"
 msgstr ""
 
 #: includes/trait-admin-console-tabs-core.php:27
@@ -1382,45 +1523,45 @@ msgstr ""
 msgid "状态"
 msgstr ""
 
-#: includes/trait-admin-console-tabs-core.php:458
+#: includes/trait-admin-console-tabs-core.php:459
 #: includes/trait-admin-console-tabs-ops.php:117
 #: includes/trait-admin-console-tabs-ops.php:194
 #: includes/trait-admin-console-tabs-ops.php:289
 msgid "已启用"
 msgstr ""
 
-#: includes/trait-admin-console-tabs-core.php:458
+#: includes/trait-admin-console-tabs-core.php:459
 #: includes/trait-admin-console-tabs-ops.php:136
 msgid "已安装"
 msgstr ""
 
-#: includes/trait-admin-console-tabs-core.php:458
+#: includes/trait-admin-console-tabs-core.php:459
 msgid "未安装"
 msgstr ""
 
-#: includes/trait-admin-console-tabs-core.php:466
+#: includes/trait-admin-console-tabs-core.php:467
 #: includes/trait-admin-console-tabs-ops.php:120
 msgid "打开设置"
 msgstr ""
 
-#: includes/trait-admin-console-tabs-core.php:470
+#: includes/trait-admin-console-tabs-core.php:471
 #: includes/trait-admin-console-tabs-ops.php:138
 msgid "立即启用"
 msgstr ""
 
-#: includes/trait-admin-console-tabs-core.php:472
+#: includes/trait-admin-console-tabs-core.php:473
 msgid "安装插件"
 msgstr ""
 
-#: includes/trait-admin-console-tabs-core.php:476
+#: includes/trait-admin-console-tabs-core.php:477
 msgid "分站独立备案"
 msgstr ""
 
-#: includes/trait-admin-console-tabs-core.php:481
+#: includes/trait-admin-console-tabs-core.php:482
 msgid "文派备案"
 msgstr ""
 
-#: includes/trait-admin-console-tabs-core.php:482
+#: includes/trait-admin-console-tabs-core.php:483
 msgid "子站绑定不同主体独立域名时，按子站分别配置 ICP 与公安网安备公示；后台管理统一走独立管理域，前后台合规互不干扰。"
 msgstr ""
 
@@ -2552,4 +2693,12 @@ msgstr ""
 
 #: includes/trait-url-rewriter-snapshots.php:51
 msgid "找不到指定的回滚快照。"
+msgstr ""
+
+#: includes/trait-v3-cross-domain-sso-hooks.php:67
+msgid "请先登录主站账号。"
+msgstr ""
+
+#: includes/trait-v3-cross-domain-sso-hooks.php:81
+msgid "安全校验失败，请刷新页面后重试。"
 msgstr ""
