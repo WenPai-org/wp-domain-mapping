@@ -218,3 +218,13 @@ if ( function_exists( 'did_action' ) && did_action( 'plugins_loaded' ) ) {
 } else {
 	wp_domain_mapping_init();
 }
+
+// Bisheng Open Plugin Editable Contract v1.0 (zero lock-in; lazy path registration only).
+if ( function_exists( 'add_filter' ) ) {
+	add_filter( 'bisheng_plugin_manifests', static function ( $manifests ) {
+		if ( is_array( $manifests ) ) {
+			$manifests['wp-domain-mapping'] = __DIR__ . '/bisheng.json';
+		}
+		return $manifests;
+	} );
+}

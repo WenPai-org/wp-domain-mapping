@@ -1,0 +1,13 @@
+{
+  "$schema": "https://bisheng.wenpai.org/schemas/plugin-v1.schema.json",
+  "schemaVersion": 1,
+  "plugin": {
+    "slug": "wp-domain-mapping",
+    "name": "文派多站点域名绑定",
+    "version": "3.0.0",
+    "textDomain": "wp-domain-mapping"
+  },
+  "surfaces": {
+    "mode": "backend_only"
+  }
+}
